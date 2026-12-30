@@ -1384,7 +1384,6 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
     }
 
     private final Choreographer60FpsContent.FrameCallback mUiThreadChoreographerCallback = this::onChoreographerFrame;
-    private final Runnable checkChoreographerRunnable = this::checkChoreographerInternal;
     private boolean swapBuffersAllowedByChoreographer;
 
     @UiThread
