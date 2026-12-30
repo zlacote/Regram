@@ -142,8 +142,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -1121,7 +1119,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private boolean inputFieldHasText;
     private boolean allowStartRecord;
     private boolean ignoreOnPause;
-    private boolean sensorsStarted;
+    private volatile boolean sensorsStarted;
     private float previousAccValue;
     private float[] gravity = new float[3];
     private float[] gravityFast = new float[3];
@@ -1188,7 +1186,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private MessageObject goingToShowMessageObject;
     private MusicListenReporter reporter;
     private boolean manualRecording;
-    private Timer progressTimer = null;
+    private volatile MessageObject progressMessageObject;
+    private volatile boolean progressTimerActive;
     private final Object progressTimerSync = new Object();
     private boolean downloadingCurrentMessage;
     private boolean playMusicAgain;
@@ -1249,8 +1248,6 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private MessageObject recordReplyingTopMsg;
     private TL_stories.StoryItem recordReplyingStory;
     private SendMessageChatArguments recordSendMessageChatArguments;
-
-    private final Object sync = new Object();
 
     private int sendAfterDone;
     private boolean sendAfterDoneNotify;
@@ -1511,86 +1508,90 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return videoPlayer;
     }
 
-    private void startProgressTimer(final MessageObject currentPlayingMessageObject) {
-        synchronized (progressTimerSync) {
-            if (progressTimer != null) {
+    private final Runnable progressUpdateRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!progressTimerActive) {
+                return;
+            }
+            final MessageObject currentPlayingMessageObject = progressMessageObject;
+            if (currentPlayingMessageObject != null && (audioPlayer != null || videoPlayer != null) && !isPaused) {
                 try {
-                    progressTimer.cancel();
-                    progressTimer = null;
+                    long duration;
+                    long progress;
+                    long bufferedPosition;
+                    if (videoPlayer != null) {
+                        duration = videoPlayer.getDuration();
+                        progress = videoPlayer.getCurrentPosition();
+                        if (progress < 0 || duration <= 0) {
+                            scheduleNext();
+                            return;
+                        }
+                        bufferedPosition = videoPlayer.getBufferedPosition();
+                    } else {
+                        duration = audioPlayer.getDuration();
+                        progress = audioPlayer.getCurrentPosition();
+                        if (duration == C.TIME_UNSET || progress < 0 || seekToProgressPending != 0) {
+                            scheduleNext();
+                            return;
+                        }
+                        bufferedPosition = audioPlayer.getBufferedPosition();
+                    }
+                    final float value = duration >= 0 ? (progress / (float) duration) : 0.0f;
+                    if (videoPlayer != null && value >= 1) {
+                        scheduleNext();
+                        return;
+                    }
+                    final float bufferedValue = bufferedPosition / (float) duration;
+                    lastProgress = progress;
+                    currentPlayingMessageObject.audioPlayerDuration = (int) (duration / 1000);
+                    currentPlayingMessageObject.audioProgress = value;
+                    currentPlayingMessageObject.audioProgressSec = (int) (lastProgress / 1000);
+                    currentPlayingMessageObject.audioPositionMs = lastProgress;
+                    currentPlayingMessageObject.audioDurationMs = duration;
+                    currentPlayingMessageObject.bufferedProgress = bufferedValue;
+                    if (value >= 0 && shouldSavePositionForCurrentAudio != null) {
+                        final long now = SystemClock.elapsedRealtime();
+                        if (now - lastSaveTime >= 1000) {
+                            final String saveFor = shouldSavePositionForCurrentAudio;
+                            lastSaveTime = now;
+                            Utilities.globalQueue.postRunnable(() -> {
+                                SharedPreferences.Editor editor = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE).edit();
+                                editor.putFloat(saveFor, value).apply();
+                            });
+                        }
+                    }
+                    NotificationCenter.getInstance(currentPlayingMessageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, currentPlayingMessageObject.getId(), value);
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
             }
-            final String fileName = currentPlayingMessageObject.getFileName();
-            progressTimer = new Timer();
-            progressTimer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    synchronized (sync) {
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if ((audioPlayer != null || videoPlayer != null) && !isPaused) {
-                                try {
-                                    long duration;
-                                    long progress;
-                                    float value;
-                                    float bufferedValue;
-                                    if (videoPlayer != null) {
-                                        duration = videoPlayer.getDuration();
-                                        progress = videoPlayer.getCurrentPosition();
-                                        if (progress < 0 || duration <= 0) {
-                                            return;
-                                        }
-                                        bufferedValue = videoPlayer.getBufferedPosition() / (float) duration;
-                                        value = progress / (float) duration;
-                                        if (value >= 1) {
-                                            return;
-                                        }
-                                    } else {
-                                        duration = audioPlayer.getDuration();
-                                        progress = audioPlayer.getCurrentPosition();
-                                        value = duration >= 0 ? (progress / (float) duration) : 0.0f;
-                                        bufferedValue = audioPlayer.getBufferedPosition() / (float) duration;
-                                        if (duration == C.TIME_UNSET || progress < 0 || seekToProgressPending != 0) {
-                                            return;
-                                        }
-                                    }
-                                    lastProgress = progress;
-                                    currentPlayingMessageObject.audioPlayerDuration = (int) (duration / 1000);
-                                    currentPlayingMessageObject.audioProgress = value;
-                                    currentPlayingMessageObject.audioProgressSec = (int) (lastProgress / 1000);
-                                    currentPlayingMessageObject.audioPositionMs = lastProgress;
-                                    currentPlayingMessageObject.audioDurationMs = duration;
-                                    currentPlayingMessageObject.bufferedProgress = bufferedValue;
-                                    if (value >= 0 && shouldSavePositionForCurrentAudio != null && SystemClock.elapsedRealtime() - lastSaveTime >= 1000) {
-                                        final String saveFor = shouldSavePositionForCurrentAudio;
-                                        lastSaveTime = SystemClock.elapsedRealtime();
-                                        Utilities.globalQueue.postRunnable(() -> {
-                                            SharedPreferences.Editor editor = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE).edit();
-                                            editor.putFloat(saveFor, value).apply();
-                                        });
-                                    }
-                                    NotificationCenter.getInstance(currentPlayingMessageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, currentPlayingMessageObject.getId(), value);
-                                } catch (Exception e) {
-                                    FileLog.e(e);
-                                }
-                            }
-                        });
-                    }
-                }
-            }, 0, 17);
+            scheduleNext();
+        }
+
+        private void scheduleNext() {
+            if (progressTimerActive) {
+                AndroidUtilities.runOnUIThread(this, 17);
+            }
+        }
+    };
+
+    private void startProgressTimer(final MessageObject currentPlayingMessageObject) {
+        synchronized (progressTimerSync) {
+            AndroidUtilities.cancelRunOnUIThread(progressUpdateRunnable);
+            progressMessageObject = currentPlayingMessageObject;
+            progressTimerActive = currentPlayingMessageObject != null;
+            if (progressTimerActive) {
+                AndroidUtilities.runOnUIThread(progressUpdateRunnable);
+            }
         }
     }
 
     private void stopProgressTimer() {
         synchronized (progressTimerSync) {
-            if (progressTimer != null) {
-                try {
-                    progressTimer.cancel();
-                    progressTimer = null;
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-            }
+            progressTimerActive = false;
+            progressMessageObject = null;
+            AndroidUtilities.cancelRunOnUIThread(progressUpdateRunnable);
         }
     }
 
@@ -2709,12 +2710,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             all.remove(currentIndex);
         }
 
-        int count = all.size();
-        for (int a = 0; a < count; a++) {
-            int index = Utilities.random.nextInt(all.size());
-            shuffledPlaylist.add(all.get(index));
-            all.remove(index);
+        for (int a = all.size() - 1; a > 0; a--) {
+            Collections.swap(all, a, Utilities.random.nextInt(a + 1));
         }
+        shuffledPlaylist.addAll(all);
         if (messageObject != null) {
             shuffledPlaylist.add(messageObject);
             currentPlaylistNum = shuffledPlaylist.size() - 1;
