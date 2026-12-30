@@ -1257,7 +1257,15 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
      * the rows dismissing it pour it back into the button. Without the button laid out, as a popup.
      */
     public void showSimpleMenu(View button, ItemOptions options) {
-        if (!(options.getLayout() instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) || !button.isLaidOut() || !container.isAttachedToWindow()) {
+        showSimpleMenu(button, options, false);
+    }
+
+    /**
+     * As {@link #showSimpleMenu(View, ItemOptions)}; with {@code down} the menu always grows down out of the button
+     * and rises over it only as far as it has to, staying on the screen.
+     */
+    public void showSimpleMenu(View button, ItemOptions options, boolean down) {
+        if (!(options.getLayout() instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) || !button.isAttachedToWindow() || button.getWidth() <= 0 || !container.isAttachedToWindow()) { // not isLaidOut(): reset when the sheet's screen comes back
             options.show();
             return;
         }
@@ -1269,6 +1277,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             simpleButtonMenuHost = new SimpleButtonMenuHost(overlay, simpleMenuGlass, resourcesProvider);
         }
         simpleButtonMenuHost.setButton(button);
+        simpleButtonMenuHost.setMenuDown(down);
         // without a popup window ItemOptions#dismiss only runs this
         options.setOnDismiss(() -> overlay.close(true));
         overlay.open(simpleButtonMenuHost, (ActionBarPopupWindow.ActionBarPopupWindowLayout) options.getLayout());
@@ -1536,6 +1545,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     public int getTopOffset(int tag) {
                         return AndroidUtilities.statusBarHeight;
                     }
+
+                    @Override
+                    public int getBottomOffset(int tag) {
+                        return getBulletinBottomOffset();
+                    }
                 });
             }
 
@@ -1592,6 +1606,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     protected void onInsetsChanged() {
 
+    }
+
+    @Nullable
+    protected WindowInsets getLastInsets() {
+        return lastInsets;
     }
 
     protected void mainContainerDispatchDraw(Canvas canvas) {
@@ -2760,6 +2779,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 //        }
         AndroidUtilities.setNavigationBarColor(this, overlayDrawNavBarColor);
         AndroidUtilities.setLightNavigationBar(this, AndroidUtilities.computePerceivedBrightness(overlayDrawNavBarColor) > .721);
+    }
+
+    /** How much higher than the container's bottom its bulletins stand: for a sheet that goes under the navigation bar. */
+    protected int getBulletinBottomOffset() {
+        return 0;
     }
 
     public ViewGroup getContainerView() {

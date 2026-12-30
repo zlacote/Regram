@@ -29,6 +29,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.FileLog;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 
@@ -37,8 +38,16 @@ import java.util.ArrayList;
 public class MessageContainsEmojiButton extends FrameLayout implements NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
 
     private int currentAccount;
+<<<<<<< HEAD
     private final Theme.ResourcesProvider resourcesProvider;
     private TLRPC.InputStickerSet inputStickerSet;
+||||||| 21f7d109
+    private Theme.ResourcesProvider resourcesProvider;
+    private TLRPC.InputStickerSet inputStickerSet;
+=======
+    private Theme.ResourcesProvider resourcesProvider;
+    private TLGen_InputStickerSet inputStickerSet;
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private Rect emojiDrawableBounds = new Rect();
     private AnimatedEmojiDrawable emojiDrawable;
@@ -94,7 +103,7 @@ public class MessageContainsEmojiButton extends FrameLayout implements Notificat
         }
     }
 
-    public MessageContainsEmojiButton(int currentAccount, Context context, Theme.ResourcesProvider resourcesProvider, @NonNull ArrayList<TLRPC.InputStickerSet> inputStickerSets, int type) {
+    public MessageContainsEmojiButton(int currentAccount, Context context, Theme.ResourcesProvider resourcesProvider, @NonNull ArrayList<TLGen_InputStickerSet> inputStickerSets, int type) {
         super(context);
 
         this.resourcesProvider = resourcesProvider;

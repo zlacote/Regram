@@ -47,6 +47,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.BackDrawable;
@@ -692,7 +693,13 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         title = DialogObject.setDialogPhotoTitle(userCell.getImageView(), object);
                     }
                     userCell.dialogFileEntities = dialogFileEntities;
+<<<<<<< HEAD
                     userCell.getImageView().setRoundRadius(ExteraConfig.getAvatarCorners(38, false, object instanceof TLRPC.Chat && ((TLRPC.Chat) object).forum));
+||||||| 21f7d109
+                    userCell.getImageView().setRoundRadius(dp(object instanceof TLRPC.Chat && ((TLRPC.Chat) object).forum ? 12 : 19));
+=======
+                    userCell.getImageView().setRoundRadius(dp(object instanceof TLGen_Chat && ((TLGen_Chat) object).forum ? 12 : 19));
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     userCell.setTextAndValue(title, AndroidUtilities.formatFileSize(dialogFileEntities.totalSize), position < getItemCount() - 1);
                     userCell.setChecked(cacheModel.isSelected(dialogFileEntities.dialogId), animated);
                     break;
@@ -983,8 +990,8 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
             TLRPC.TL_message message = new TLRPC.TL_message();
             message.out = true;
             message.id = position;
-            message.peer_id = new TLRPC.TL_peerUser();
-            message.from_id = new TLRPC.TL_peerUser();
+            message.peer_id = new TLGen_Peer_peerUser();
+            message.from_id = new TLGen_Peer_peerUser();
             message.peer_id.user_id = message.from_id.user_id = UserConfig.getInstance(parentFragment.getCurrentAccount()).getClientUserId();
             message.date = (int) (System.currentTimeMillis() / 1000);
             message.message = "";

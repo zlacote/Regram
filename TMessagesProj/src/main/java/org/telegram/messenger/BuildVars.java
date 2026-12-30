@@ -46,9 +46,17 @@ public class BuildVars {
     public static boolean IS_BILLING_UNAVAILABLE = PM_BUILD;
 
     // works only on official app ids, disable on your forks
+<<<<<<< HEAD
     public static boolean SUPPORTS_PASSKEYS = Build.VERSION.SDK_INT >= 34;
     // the second main tab: News, or Contacts as before them
 
+||||||| 21f7d109
+    public static boolean SUPPORTS_PASSKEYS = true;
+    // the second main tab: News, or Contacts as before them
+
+=======
+    public static boolean SUPPORTS_PASSKEYS = true;
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public static boolean SUPPORTS_FPNV = true;
 
     static {
@@ -67,6 +75,34 @@ public class BuildVars {
     }
 
     private static boolean hasDirectCurrency() {
+<<<<<<< HEAD
+||||||| 21f7d109
+        if (!BillingController.getInstance().isReady() || BillingController.PREMIUM_PRODUCT_DETAILS == null) {
+            return false;
+        }
+        for (ProductDetails.SubscriptionOfferDetails offerDetails : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
+            for (ProductDetails.PricingPhase phase : offerDetails.getPricingPhases().getPricingPhaseList()) {
+                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).directPaymentsCurrency) {
+                    if (Objects.equals(phase.getPriceCurrencyCode(), cur)) {
+                        return true;
+                    }
+                }
+            }
+        }
+=======
+        if (!BillingController.getInstance().isReady() || BillingController.PREMIUM_PRODUCT_DETAILS == null) {
+            return false;
+        }
+        for (ProductDetails.SubscriptionOfferDetails offerDetails : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
+            for (ProductDetails.PricingPhase phase : offerDetails.getPricingPhases().getPricingPhaseList()) {
+                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).config.directPaymentsCurrency.get()) {
+                    if (Objects.equals(phase.getPriceCurrencyCode(), cur)) {
+                        return true;
+                    }
+                }
+            }
+        }
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         return false;
     }
 

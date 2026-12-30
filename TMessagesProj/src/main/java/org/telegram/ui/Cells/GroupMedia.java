@@ -32,6 +32,7 @@ import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.AnimatedFloat;
@@ -103,6 +104,8 @@ public class GroupMedia {
             }
             if (cell.needDrawAvatarOutside()) {
                 maxWidth -= dp(52);
+            } else {
+                maxWidth -= cell.getCompactAvatarColumnWidth();
             }
         }
 
@@ -110,10 +113,16 @@ public class GroupMedia {
                 ? 1000f / layout.width
                 : 1f;
         for (int i = 0; i < paidMedia.extended_media.size(); ++i) {
+<<<<<<< HEAD
             final TLRPC.MessageExtendedMedia media = paidMedia.extended_media.get(i);
             final GroupedMessagePosition pos = layout.getPosition(media);
             final int holderWidth = (int) (pos.pw / 1000f * widthScale * maxWidth);
             final int holderHeight = (int) (pos.ph * layout.maxSizeHeight);
+||||||| 21f7d109
+            final TLRPC.MessageExtendedMedia media = paidMedia.extended_media.get(i);
+=======
+            final TLGen_MessageExtendedMedia media = paidMedia.extended_media.get(i);
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             MediaHolder holder = i >= holders.size() ? null : holders.get(i);
             if (holder == null) {
                 holder = new MediaHolder(cell, messageObject, media, paidMedia.extended_media.size() != 1, holderWidth, holderHeight);
@@ -155,7 +164,7 @@ public class GroupMedia {
 //            }
 //        }
 //        for (int i = 0; i < paidMedia.extended_media.size(); ++i) {
-//            final TLRPC.MessageExtendedMedia media = paidMedia.extended_media.get(i);
+//            final TLGen_MessageExtendedMedia media = paidMedia.extended_media.get(i);
 //            final GroupedMessagePosition pos = layout.getPosition(media);
 //            boolean found = false;
 //            for (int j = 0; j < holders.size(); ++j) {
@@ -215,6 +224,8 @@ public class GroupMedia {
             }
             if (cell.needDrawAvatarOutside()) {
                 maxWidth -= dp(52);
+            } else {
+                maxWidth -= cell.getCompactAvatarColumnWidth();
             }
         }
 
@@ -340,7 +351,7 @@ public class GroupMedia {
     public ImageReceiver getPhotoImage(int index) {
         if (layout == null) return null;
         if (index < 0 || index >= layout.medias.size()) return null;
-        TLRPC.MessageExtendedMedia media = layout.medias.get(index);
+        TLGen_MessageExtendedMedia media = layout.medias.get(index);
         for (int i = 0; i < holders.size(); ++i) {
             if (holders.get(i).media == media)
                 return holders.get(i).imageReceiver;
@@ -352,9 +363,9 @@ public class GroupMedia {
         if (layout == null) return null;
         for (int i = 0; i < holders.size(); ++i) {
             final MediaHolder holder = holders.get(i);
-            final TLRPC.MessageExtendedMedia extendedMedia = holder.media;
-            if (extendedMedia instanceof TLRPC.TL_messageExtendedMedia) {
-                TLRPC.MessageMedia media = ((TLRPC.TL_messageExtendedMedia) extendedMedia).media;
+            final TLGen_MessageExtendedMedia extendedMedia = holder.media;
+            if (extendedMedia instanceof TLGen_MessageExtendedMedia_messageExtendedMedia) {
+                TLRPC.MessageMedia media = ((TLGen_MessageExtendedMedia_messageExtendedMedia) extendedMedia).media;
                 if (media.photo != null) {
                     for (int j = 0; j < media.photo.sizes.size(); ++j) {
                         if (media.photo.sizes.get(j).location == location)
@@ -649,7 +660,7 @@ public class GroupMedia {
         public String filename;
 
         public boolean album, video, autoplay;
-        public TLRPC.MessageExtendedMedia media;
+        public TLGen_MessageExtendedMedia media;
         public String attachPath;
 
         public final RadialProgress2 radialProgress;
@@ -679,19 +690,19 @@ public class GroupMedia {
         public MediaHolder(
             ChatMessageCell cell,
             MessageObject msg,
-            TLRPC.MessageExtendedMedia media,
+            TLGen_MessageExtendedMedia media,
             boolean album,
             int w, int h
         ) {
             this.cell = cell;
             this.album = album;
             this.video = false;
-            if (media instanceof TLRPC.TL_messageExtendedMedia) {
-                TLRPC.MessageMedia messageMedia = ((TLRPC.TL_messageExtendedMedia) media).media;
+            if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMedia) {
+                TLRPC.MessageMedia messageMedia = ((TLGen_MessageExtendedMedia_messageExtendedMedia) media).media;
                 video = messageMedia instanceof TLRPC.TL_messageMediaDocument && MessageObject.isVideoDocument(messageMedia.document);
                 duration = (int) Math.max(1, Math.round(MessageObject.getDocumentDuration(messageMedia.document)));
-            } else if (media instanceof TLRPC.TL_messageExtendedMediaPreview) {
-                TLRPC.TL_messageExtendedMediaPreview p = (TLRPC.TL_messageExtendedMediaPreview) media;
+            } else if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMediaPreview) {
+                TLGen_MessageExtendedMedia_messageExtendedMediaPreview p = (TLGen_MessageExtendedMedia_messageExtendedMediaPreview) media;
                 video = (p.flags & 4) != 0;
                 duration = p.video_duration;
             }
@@ -713,6 +724,7 @@ public class GroupMedia {
             this.radialProgress.setIcon(icon = getDefaultIcon(), false, false);
         }
 
+<<<<<<< HEAD
         public void updateMedia(TLRPC.MessageExtendedMedia media, MessageObject msg) {
             updateMedia(media, msg, w, h);
         }
@@ -722,23 +734,30 @@ public class GroupMedia {
             this.w = w;
             this.h = h;
             if (this.media == media && !sizeChanged)
+||||||| 21f7d109
+        public void updateMedia(TLRPC.MessageExtendedMedia media, MessageObject msg) {
+            if (this.media == media)
+=======
+        public void updateMedia(TLGen_MessageExtendedMedia media, MessageObject msg) {
+            if (this.media == media)
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 return;
             this.media = media;
 
             autoplay = false;
             String filter = w + "_" + h;
-            if (media instanceof TLRPC.TL_messageExtendedMediaPreview) {
+            if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMediaPreview) {
                 hidden = true;
                 filename = null;
 
-                TLRPC.TL_messageExtendedMediaPreview mediaPreview = (TLRPC.TL_messageExtendedMediaPreview) media;
+                TLGen_MessageExtendedMedia_messageExtendedMediaPreview mediaPreview = (TLGen_MessageExtendedMedia_messageExtendedMediaPreview) media;
                 imageReceiver.setImage(ImageLocation.getForObject(mediaPreview.thumb, msg.messageOwner), filter + "_b2", null, null, msg, 0);
 
                 ColorMatrix colorMatrix = new ColorMatrix();
                 colorMatrix.setSaturation(1.4f);
                 AndroidUtilities.adjustBrightnessColorMatrix(colorMatrix, -.1f);
                 this.imageReceiver.setColorFilter(new ColorMatrixColorFilter(colorMatrix));
-            } else if (media instanceof TLRPC.TL_messageExtendedMedia) {
+            } else if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMedia) {
                 hidden = msg.isRepostPreview;
                 if (hidden) {
                     filter += "_b3";
@@ -747,7 +766,7 @@ public class GroupMedia {
 
                 this.imageReceiver.setColorFilter(null);
 
-                TLRPC.TL_messageExtendedMedia extMedia = (TLRPC.TL_messageExtendedMedia) media;
+                TLGen_MessageExtendedMedia_messageExtendedMedia extMedia = (TLGen_MessageExtendedMedia_messageExtendedMedia) media;
                 TLRPC.MessageMedia messageMedia = extMedia.media;
                 filename = MessageObject.getFileName(messageMedia);
                 if (messageMedia instanceof TLRPC.TL_messageMediaPhoto) {
@@ -886,14 +905,14 @@ public class GroupMedia {
 
         public long groupId;
         public boolean hasSibling;
-        public ArrayList<TLRPC.MessageExtendedMedia> medias = new ArrayList<>();
+        public ArrayList<TLGen_MessageExtendedMedia> medias = new ArrayList<>();
         public ArrayList<GroupedMessagePosition> posArray = new ArrayList<>();
-        public HashMap<TLRPC.MessageExtendedMedia, GroupedMessagePosition> positions = new HashMap<>();
+        public HashMap<TLGen_MessageExtendedMedia, GroupedMessagePosition> positions = new HashMap<>();
 
         int width, maxX, maxY;
         float height;
 
-        public GroupedMessagePosition getPosition(TLRPC.MessageExtendedMedia media) {
+        public GroupedMessagePosition getPosition(TLGen_MessageExtendedMedia media) {
             if (media == null) {
                 return null;
             }
@@ -964,17 +983,17 @@ public class GroupMedia {
             hasSibling = false;
 
             for (int a = 0; a < count;) {
-                final TLRPC.MessageExtendedMedia media = medias.get(a);
+                final TLGen_MessageExtendedMedia media = medias.get(a);
 
                 final GroupedMessagePosition position = new GroupedMessagePosition();
                 position.last = a == count - 1;
-                if (media instanceof TLRPC.TL_messageExtendedMediaPreview) {
-                    TLRPC.TL_messageExtendedMediaPreview m = (TLRPC.TL_messageExtendedMediaPreview) media;
+                if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMediaPreview) {
+                    TLGen_MessageExtendedMedia_messageExtendedMediaPreview m = (TLGen_MessageExtendedMedia_messageExtendedMediaPreview) media;
                     position.photoWidth = m.w;
                     position.photoHeight = m.h;
-                } else if (media instanceof TLRPC.TL_messageExtendedMedia) {
+                } else if (media instanceof TLGen_MessageExtendedMedia_messageExtendedMedia) {
                     TLRPC.PhotoSize photoSize;
-                    TLRPC.TL_messageExtendedMedia m = (TLRPC.TL_messageExtendedMedia) media;
+                    TLGen_MessageExtendedMedia_messageExtendedMedia m = (TLGen_MessageExtendedMedia_messageExtendedMedia) media;
                     if (m.media instanceof TLRPC.TL_messageMediaPhoto) {
                         TLRPC.TL_messageMediaPhoto photo = (TLRPC.TL_messageMediaPhoto) m.media;
                         photoSize = photo.photo == null ? null : FileLoader.getClosestPhotoSizeWithSize(photo.photo.sizes, AndroidUtilities.getPhotoSize());
@@ -1306,7 +1325,15 @@ public class GroupMedia {
                         pos.edge = true;
                     }
                 }
+<<<<<<< HEAD
                 if (!isOut && applyAvatarOffset) {
+||||||| 21f7d109
+                TLRPC.MessageExtendedMedia media = medias.get(a);
+                if (!isOut && true /* media.needDrawAvatarInternal()*/) {
+=======
+                TLGen_MessageExtendedMedia media = medias.get(a);
+                if (!isOut && true /* media.needDrawAvatarInternal()*/) {
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     if (pos.edge) {
                         if (pos.spanSize != 1000) {
                             pos.spanSize += avatarOffset;
@@ -1425,12 +1452,12 @@ public class GroupMedia {
             return max;
         }
 
-        public TLRPC.MessageExtendedMedia findMediaWithFlags(int flags) {
+        public TLGen_MessageExtendedMedia findMediaWithFlags(int flags) {
             if (!medias.isEmpty() && positions.isEmpty()) {
                 calculate(applyAvatarOffset);
             }
             for (int i = 0; i < medias.size(); i++) {
-                TLRPC.MessageExtendedMedia media = medias.get(i);
+                TLGen_MessageExtendedMedia media = medias.get(i);
                 GroupedMessagePosition position = positions.get(media);
                 if (position != null && (position.flags & (flags)) == flags) {
                     return media;

@@ -81,11 +81,19 @@ public class CrossOutDrawable extends Drawable {
                 progress = 0;
             }
         }
+<<<<<<< HEAD
         int newColor = colorKey < 0 ? ColorUtils.blendARGB(Color.WHITE, Color.BLACK, inversionProgress) : Theme.getColor(colorKey);
+||||||| 21f7d109
+        int newColor = colorKey < 0 ? Color.WHITE : Theme.getColor(colorKey);
+=======
+        int newColor = colorKey < 0 ? Color.WHITE : Theme.getColor(colorKey, resourcesProvider);
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (color != newColor) {
             color = newColor;
             paint.setColor(newColor);
-            iconDrawable.setColorFilter(new PorterDuffColorFilter(newColor, PorterDuff.Mode.MULTIPLY));
+            if (externalFilter == null) {
+                iconDrawable.setColorFilter(new PorterDuffColorFilter(newColor, PorterDuff.Mode.MULTIPLY));
+            }
         }
         if (progress == 0) {
             iconDrawable.draw(canvas);
@@ -117,9 +125,18 @@ public class CrossOutDrawable extends Drawable {
     public void setAlpha(int i) {
     }
 
+    private ColorFilter externalFilter;
+
+    /** With no colour key, the owner's filter tints the icon and the line, as on a plain ImageView. */
     @Override
     public void setColorFilter(@Nullable ColorFilter colorFilter) {
-
+        if (colorKey >= 0) {
+            return;
+        }
+        externalFilter = colorFilter;
+        iconDrawable.setColorFilter(colorFilter);
+        paint.setColorFilter(colorFilter);
+        invalidateSelf();
     }
 
     @Override
@@ -141,6 +158,15 @@ public class CrossOutDrawable extends Drawable {
     @Override
     public int getOpacity() {
         return PixelFormat.TRANSPARENT;
+    }
+
+    private Theme.ResourcesProvider resourcesProvider;
+
+    /** The chat's theme, so the icon takes the same colour as the composer's other icons. */
+    public CrossOutDrawable setResourcesProvider(Theme.ResourcesProvider resourcesProvider) {
+        this.resourcesProvider = resourcesProvider;
+        color = 0;
+        return this;
     }
 
     public void setColorKey(int colorKey) {

@@ -34,7 +34,7 @@ import org.json.JSONObject;
 import org.telegram.utils.proxy.ProxySettings;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.SwipeGestureSettingsView;
@@ -215,7 +215,6 @@ public class SharedConfig {
     public static byte[] pushAuthKey;
     public static byte[] pushAuthKeyId;
     public static boolean forceForumTabs;
-    public static boolean fastWallpaperDisabled;
     public static boolean frameMetricsEnabled;
 
     public static String directShareHash;
@@ -256,9 +255,6 @@ public class SharedConfig {
     public static boolean disableVoiceAudioEffects;
     public static boolean forceDisableTabletMode;
     public static boolean updateStickersOrderOnSend = true;
-    public static boolean bigCameraForRound;
-    public static Boolean useCamera2Force;
-    public static boolean useNewBlur;
     public static boolean useSurfaceInStories;
     public static boolean photoViewerBlur = true;
     public static boolean payByInvoice;
@@ -288,8 +284,15 @@ public class SharedConfig {
     public static boolean adaptableColorInBrowser = true;
     public static boolean onlyLocalInstantView = false;
     public static boolean directShare = true;
+<<<<<<< HEAD
     public static boolean inAppCamera = true;
     public static boolean roundCamera16to9 = true;
+||||||| 21f7d109
+    public static boolean inappCamera = true;
+    public static boolean roundCamera16to9 = true;
+=======
+    public static boolean inappCamera = true;
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public static boolean noSoundHintShowed = false;
     public static boolean streamMedia = true;
     public static boolean streamAllVideo = false;
@@ -298,6 +301,23 @@ public class SharedConfig {
     public static boolean pauseMusicOnRecord = false;
     public static boolean pauseMusicOnMedia = false;
     public static boolean compactMode = false;
+    private static int bubblesForced;
+    private static boolean bubblesForcedSaved;
+
+    /** Lays out and draws what follows as bubbles whatever the message style (previews built for bubbles); pair with {@link #popBubbles()}. */
+    public static void pushBubbles() {
+        if (bubblesForced++ == 0) {
+            bubblesForcedSaved = compactMode;
+            compactMode = false;
+        }
+    }
+
+    public static void popBubbles() {
+        if (bubblesForced > 0 && --bubblesForced == 0) {
+            compactMode = bubblesForcedSaved;
+        }
+    }
+
     public static boolean noiseSupression;
     public static boolean debugWebView;
     /** Experimental: a widget frame unchanged for a third of a second is drawn from a compositing layer. */
@@ -327,7 +347,7 @@ public class SharedConfig {
     public static boolean photoHighQualityDefault;
     public static boolean photoLiveDefault;
 
-    public static TLRPC.TL_help_appUpdate pendingAppUpdate;
+    public static TLGen_help_AppUpdate_appUpdate pendingAppUpdate;
     public static int pendingAppUpdateBuildVersion;
     public static long lastUpdateCheckTime;
 
@@ -542,7 +562,7 @@ public class SharedConfig {
                     byte[] arr = Base64.decode(update, Base64.DEFAULT);
                     if (arr != null) {
                         SerializedData data = new SerializedData(arr);
-                        pendingAppUpdate = (TLRPC.TL_help_appUpdate) TLRPC.help_AppUpdate.TLdeserialize(data, data.readInt32(false), false);
+                        pendingAppUpdate = (TLGen_help_AppUpdate_appUpdate) TLGen_help_AppUpdate.TLdeserialize(data, data.readInt32(false), false);
                         data.cleanup();
                     }
                 }
@@ -586,7 +606,6 @@ public class SharedConfig {
             playOrderReversed = !shuffleMusic && preferences.getBoolean("playOrderReversed", false);
             inAppCamera = preferences.getBoolean("inappCamera", true);
             hasCameraCache = preferences.contains("cameraCache");
-            roundCamera16to9 = true;
             repeatMode = preferences.getInt("repeatMode", 0);
             fontSize = preferences.getInt("fons_size", AndroidUtilities.isTablet() && !AndroidUtilities.isFold() ? 18 : 16);
             fontSizeIsDefault = !preferences.contains("fons_size");
@@ -596,7 +615,6 @@ public class SharedConfig {
             useSystemEmoji = preferences.getBoolean("useSystemEmoji", false);
             useSystemBoldFont = preferences.getBoolean("useSystemBoldFont", false);
             forceForumTabs = preferences.getBoolean("forceForumTabs", false);
-            fastWallpaperDisabled = preferences.getBoolean("fastWallpaperDisabled", false);
             frameMetricsEnabled = preferences.getBoolean("frameMetricsEnabled", false);
             if (useSystemBoldFont) {
                 AndroidUtilities.mediumTypeface = null;
@@ -604,8 +622,15 @@ public class SharedConfig {
             streamMedia = preferences.getBoolean("streamMedia", true);
             saveStreamMedia = preferences.getBoolean("saveStreamMedia", true);
             pauseMusicOnRecord = preferences.getBoolean("pauseMusicOnRecord", true);
+<<<<<<< HEAD
             pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", true);
             // compact mode is still in development: private beta only
+||||||| 21f7d109
+            pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", false);
+            // compact mode is still in development: private beta only
+=======
+            pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", false);
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             compactMode = preferences.getBoolean("compactMode", false);
             forceDisableTabletMode = preferences.getBoolean("forceDisableTabletMode", false);
             streamAllVideo = preferences.getBoolean("streamAllVideo", BuildVars.DEBUG_VERSION);
@@ -653,9 +678,6 @@ public class SharedConfig {
             isFloatingDebugActive = preferences.getBoolean("floatingDebugActive", false);
             updateStickersOrderOnSend = preferences.getBoolean("updateStickersOrderOnSend", true);
             dayNightWallpaperSwitchHint = preferences.getInt("dayNightWallpaperSwitchHint", 0);
-            bigCameraForRound = preferences.getBoolean("bigCameraForRound", false);
-            useNewBlur = preferences.getBoolean("useNewBlur", true);
-            useCamera2Force = !preferences.contains("useCamera2Force_2") ? null : preferences.getBoolean("useCamera2Force_2", false);
             useSurfaceInStories = preferences.getBoolean("useSurfaceInStories", Build.VERSION.SDK_INT >= 30);
             payByInvoice = preferences.getBoolean("payByInvoice", false);
             photoViewerBlur = preferences.getBoolean("photoViewerBlur", true);
@@ -772,7 +794,7 @@ public class SharedConfig {
         return pendingAppUpdateBuildVersion == currentVersion;
     }
 
-    public static boolean setNewAppVersionAvailable(TLRPC.TL_help_appUpdate update) {
+    public static boolean setNewAppVersionAvailable(TLGen_help_AppUpdate_appUpdate update) {
         String updateVersionString = null;
         int versionCode = 0;
         try {
@@ -1119,14 +1141,6 @@ public class SharedConfig {
         editor.apply();
     }
 
-    public static void toggleFastWallpaperDisabled() {
-        fastWallpaperDisabled = !fastWallpaperDisabled;
-        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putBoolean("fastWallpaperDisabled", fastWallpaperDisabled);
-        editor.apply();
-    }
-
     public static void toggleFrameMetricsEnabled() {
         frameMetricsEnabled = !frameMetricsEnabled;
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
@@ -1363,9 +1377,19 @@ public class SharedConfig {
         editor.apply();
     }
 
-    /** Compact mode of a dialog: the app's setting, and agent bot chats are always compact. */
-    public static boolean isCompactMode(int currentAccount, long dialogId) {
-        return compactMode || dialogId > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialogId);
+    // [STYLE-PICKER] Bubbles: every chat in bubbles, Plain: every chat without bubbles; the values are the picker's order
+    public static final int MESSAGE_STYLE_BUBBLES = 0;
+    public static final int MESSAGE_STYLE_PLAIN = 1;
+
+    public static int getMessageStyle() {
+        return compactMode ? MESSAGE_STYLE_PLAIN : MESSAGE_STYLE_BUBBLES;
+    }
+
+    public static void setMessageStyle(int style) {
+        compactMode = style == MESSAGE_STYLE_PLAIN;
+        MessagesController.getGlobalMainSettings().edit()
+            .putBoolean("compactMode", compactMode)
+            .apply();
     }
 
     public static void toggleCompactMode() {
@@ -1374,10 +1398,6 @@ public class SharedConfig {
         SharedPreferences.Editor editor = preferences.edit();
         editor.putBoolean("compactMode", compactMode);
         editor.apply();
-    }
-
-    public static void toggleChatBlur() {
-        LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR);
     }
 
     public static void toggleForceDisableTabletMode() {
@@ -1393,14 +1413,6 @@ public class SharedConfig {
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         SharedPreferences.Editor editor = preferences.edit();
         editor.putBoolean("inappCamera", inAppCamera);
-        editor.apply();
-    }
-
-    public static void toggleRoundCamera16to9() {
-        roundCamera16to9 = !roundCamera16to9;
-        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putBoolean("roundCamera16to9", roundCamera16to9);
         editor.apply();
     }
 
@@ -1622,7 +1634,13 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
+<<<<<<< HEAD
         return true;
+||||||| 21f7d109
+        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
+=======
+        return LiteMode.isBlurSupported() && (getDevicePerformanceClass() >= PERFORMANCE_CLASS_AVERAGE || BuildVars.DEBUG_PRIVATE_VERSION);
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public static boolean chatBlurEnabled() {
@@ -1682,32 +1700,7 @@ public class SharedConfig {
         return getDevicePerformanceClass() <= PERFORMANCE_CLASS_AVERAGE;
     }
 
-    public static void toggleRoundCamera() {
-        bigCameraForRound = !bigCameraForRound;
-        ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
-                .edit()
-                .putBoolean("bigCameraForRound", bigCameraForRound)
-                .apply();
-    }
 
-    public static void toggleUseNewBlur() {
-        useNewBlur = !useNewBlur;
-        ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
-                .edit()
-                .putBoolean("useNewBlur", useNewBlur)
-                .apply();
-    }
-
-    public static boolean isUsingCamera2(int currentAccount) {
-        return useCamera2Force == null ? !MessagesController.getInstance(currentAccount).androidDisableRoundCamera2 : useCamera2Force;
-    }
-
-    public static void toggleUseCamera2(int currentAccount) {
-        ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
-                .edit()
-                .putBoolean("useCamera2Force_2", useCamera2Force = !isUsingCamera2(currentAccount))
-                .apply();
-    }
 
 
     @Deprecated

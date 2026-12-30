@@ -41,7 +41,7 @@ import com.exteragram.messenger.utils.ui.material.SwitchUiHelper;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.BaseCell;
+import org.telegram.ui.Cells.RippleDrawableSafe;
 
 import me.vkryl.android.animator.BoolAnimator;
 
@@ -229,7 +229,19 @@ public class Switch extends View implements Theme.Colorable {
                 new int[][]{StateSet.WILD_CARD},
                 new int[]{0}
             );
+<<<<<<< HEAD
             rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+||||||| 21f7d109
+            rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+            if (Build.VERSION.SDK_INT >= 23) {
+                rippleDrawable.setRadius(AndroidUtilities.dp(18));
+            }
+=======
+            rippleDrawable = new RippleDrawableSafe(colorStateList, null, maskDrawable);
+            if (Build.VERSION.SDK_INT >= 23) {
+                rippleDrawable.setRadius(AndroidUtilities.dp(18));
+            }
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             rippleDrawable.setCallback(this);
         }
         if (Build.VERSION.SDK_INT >= 23) {

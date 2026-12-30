@@ -51,6 +51,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BackupImageView;
@@ -62,8 +63,32 @@ import java.io.File;
 
 public class UpdateAppAlertDialog extends BottomSheet {
 
+<<<<<<< HEAD:TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java
     protected final TLRPC.TL_help_appUpdate appUpdate;
     private final int accountNum;
+||||||| 21f7d109:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
+    private TLRPC.TL_help_appUpdate appUpdate;
+    private int accountNum;
+    private RadialProgress radialProgress;
+    private FrameLayout radialProgressView;
+    private AnimatorSet progressAnimation;
+
+    private Drawable shadowDrawable;
+    private TextView textView;
+    private TextView messageTextView;
+    private NestedScrollView scrollView;
+=======
+    private TLGen_help_AppUpdate_appUpdate appUpdate;
+    private int accountNum;
+    private RadialProgress radialProgress;
+    private FrameLayout radialProgressView;
+    private AnimatorSet progressAnimation;
+
+    private Drawable shadowDrawable;
+    private TextView textView;
+    private TextView messageTextView;
+    private NestedScrollView scrollView;
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
 
     private final Drawable shadowDrawable;
     private final int bottomContentHeight;
@@ -78,7 +103,169 @@ public class UpdateAppAlertDialog extends BottomSheet {
     private AnimatorSet shadowAnimation;
     private int scrollOffsetY;
 
+<<<<<<< HEAD:TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java
     public UpdateAppAlertDialog(Activity context, TLRPC.TL_help_appUpdate update, int account) {
+||||||| 21f7d109:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
+    private int[] location = new int[2];
+
+    private boolean animationInProgress;
+
+    public class BottomSheetCell extends FrameLayout {
+
+        private View background;
+        private TextView[] textView = new TextView[2];
+        private boolean hasBackground;
+
+        public BottomSheetCell(Context context, boolean withoutBackground) {
+            super(context);
+
+            hasBackground = !withoutBackground;
+            setBackground(null);
+
+            background = new View(context);
+            if (hasBackground) {
+                background.setBackground(Theme.AdaptiveRipple.filledRectByKey(Theme.key_featuredStickers_addButton, 4));
+            }
+            addView(background, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 0, 16, withoutBackground ? 0 : 16, 16, 16));
+
+            for (int a = 0; a < 2; a++) {
+                textView[a] = new TextView(context);
+                textView[a].setLines(1);
+                textView[a].setSingleLine(true);
+                textView[a].setGravity(Gravity.CENTER_HORIZONTAL);
+                textView[a].setEllipsize(TextUtils.TruncateAt.END);
+                textView[a].setGravity(Gravity.CENTER);
+                if (hasBackground) {
+                    textView[a].setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
+                    textView[a].setTypeface(AndroidUtilities.bold());
+                } else {
+                    textView[a].setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton));
+                }
+                textView[a].setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                textView[a].setPadding(0, 0, 0, hasBackground ? 0 : AndroidUtilities.dp(13));
+                addView(textView[a], LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+                if (a == 1) {
+                    textView[a].setAlpha(0.0f);
+                }
+            }
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(hasBackground ? 80 : 50), MeasureSpec.EXACTLY));
+        }
+
+        public void setText(CharSequence text, boolean animated) {
+            if (!animated) {
+                textView[0].setText(text);
+            } else {
+                textView[1].setText(text);
+                animationInProgress = true;
+                AnimatorSet animatorSet = new AnimatorSet();
+                animatorSet.setDuration(180);
+                animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+                animatorSet.playTogether(
+                        ObjectAnimator.ofFloat(textView[0], View.ALPHA, 1.0f, 0.0f),
+                        ObjectAnimator.ofFloat(textView[0], View.TRANSLATION_Y, 0, -AndroidUtilities.dp(10)),
+                        ObjectAnimator.ofFloat(textView[1], View.ALPHA, 0.0f, 1.0f),
+                        ObjectAnimator.ofFloat(textView[1], View.TRANSLATION_Y, AndroidUtilities.dp(10), 0)
+                );
+                animatorSet.addListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        animationInProgress = false;
+                        TextView temp = textView[0];
+                        textView[0] = textView[1];
+                        textView[1] = temp;
+                    }
+                });
+                animatorSet.start();
+            }
+        }
+    }
+
+    public UpdateAppAlertDialog(Context context, TLRPC.TL_help_appUpdate update, int account) {
+=======
+    private int[] location = new int[2];
+
+    private boolean animationInProgress;
+
+    public class BottomSheetCell extends FrameLayout {
+
+        private View background;
+        private TextView[] textView = new TextView[2];
+        private boolean hasBackground;
+
+        public BottomSheetCell(Context context, boolean withoutBackground) {
+            super(context);
+
+            hasBackground = !withoutBackground;
+            setBackground(null);
+
+            background = new View(context);
+            if (hasBackground) {
+                background.setBackground(Theme.AdaptiveRipple.filledRectByKey(Theme.key_featuredStickers_addButton, 4));
+            }
+            addView(background, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 0, 16, withoutBackground ? 0 : 16, 16, 16));
+
+            for (int a = 0; a < 2; a++) {
+                textView[a] = new TextView(context);
+                textView[a].setLines(1);
+                textView[a].setSingleLine(true);
+                textView[a].setGravity(Gravity.CENTER_HORIZONTAL);
+                textView[a].setEllipsize(TextUtils.TruncateAt.END);
+                textView[a].setGravity(Gravity.CENTER);
+                if (hasBackground) {
+                    textView[a].setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
+                    textView[a].setTypeface(AndroidUtilities.bold());
+                } else {
+                    textView[a].setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton));
+                }
+                textView[a].setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                textView[a].setPadding(0, 0, 0, hasBackground ? 0 : AndroidUtilities.dp(13));
+                addView(textView[a], LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+                if (a == 1) {
+                    textView[a].setAlpha(0.0f);
+                }
+            }
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(hasBackground ? 80 : 50), MeasureSpec.EXACTLY));
+        }
+
+        public void setText(CharSequence text, boolean animated) {
+            if (!animated) {
+                textView[0].setText(text);
+            } else {
+                textView[1].setText(text);
+                animationInProgress = true;
+                AnimatorSet animatorSet = new AnimatorSet();
+                animatorSet.setDuration(180);
+                animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+                animatorSet.playTogether(
+                        ObjectAnimator.ofFloat(textView[0], View.ALPHA, 1.0f, 0.0f),
+                        ObjectAnimator.ofFloat(textView[0], View.TRANSLATION_Y, 0, -AndroidUtilities.dp(10)),
+                        ObjectAnimator.ofFloat(textView[1], View.ALPHA, 0.0f, 1.0f),
+                        ObjectAnimator.ofFloat(textView[1], View.TRANSLATION_Y, AndroidUtilities.dp(10), 0)
+                );
+                animatorSet.addListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        animationInProgress = false;
+                        TextView temp = textView[0];
+                        textView[0] = textView[1];
+                        textView[1] = temp;
+                    }
+                });
+                animatorSet.start();
+            }
+        }
+    }
+
+    public UpdateAppAlertDialog(Context context, TLGen_help_AppUpdate_appUpdate update, int account) {
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
         super(context, false);
         this.appUpdate = update;
         this.accountNum = account;

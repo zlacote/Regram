@@ -21,7 +21,7 @@ import androidx.customview.widget.ExploreByTouchHelper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotificationCenter;
-import org.telegram.tgnet.tl.TL_iv;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ArticleViewer;
 import org.telegram.ui.Cells.TextSelectionHelper;
 
@@ -114,7 +114,7 @@ public class TableLayout extends View {
     public class Child {
         private LayoutParams layoutParams;
         public CellText textLayout;
-        private TL_iv.pageTableCell cell;
+        private TLGen_PageTableCell cell;
         private int index;
 
         public int textWidth;
@@ -402,7 +402,7 @@ public class TableLayout extends View {
     }
 
     public interface TableLayoutDelegate {
-        CellText createTextLayout(TL_iv.pageTableCell cell, int maxWidth);
+        CellText createTextLayout(TLGen_PageTableCell cell, int maxWidth);
         Paint getLinePaint();
         Paint getHalfLinePaint();
         Paint getHeaderPaint();
@@ -446,7 +446,19 @@ public class TableLayout extends View {
         invalidateStructure();
     }
 
+<<<<<<< HEAD
     public void addChild(TL_iv.pageTableCell cell, int x, int y, int colspan, int rowspan) {
+||||||| 21f7d109
+    public void addChild(TL_iv.pageTableCell cell, int x, int y, int colspan) {
+        if (colspan == 0) {
+            colspan = 1;
+        }
+=======
+    public void addChild(TLGen_PageTableCell cell, int x, int y, int colspan) {
+        if (colspan == 0) {
+            colspan = 1;
+        }
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         Child child = new Child(childrens.size());
         child.cell = cell;
         LayoutParams layoutParams = new LayoutParams();

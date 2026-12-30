@@ -31,12 +31,12 @@ import org.telegram.messenger.Utilities;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.ui.ActionBar.ServiceType;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LinkManager;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.ColoredImageSpan;
-import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.Components.Text;
 import org.telegram.ui.Stars.StarsIntroActivity;
 
@@ -44,6 +44,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 class ChatMessageBotButtons {
+
+    private static final int COMPACT_KEYBOARD_BOTTOM = 4;
 
     private final ChatMessageCell cell;
 
@@ -75,10 +77,21 @@ class ChatMessageBotButtons {
             separators = 0;
         }
         cell.substractBackgroundHeight = cell.keyboardHeight = dp(44 + 4) * rows + dp(1) + separatorHeight * separators;
+<<<<<<< HEAD
         int botButtonsBackgroundWidth = cell.isWidePostsBackground() && !groupedMedia
                 ? cell.getWidePostsBubbleWidth()
                 : cell.backgroundWidth;
         cell.widthForButtons = botButtonsBackgroundWidth - dp(cell.mediaBackground ? 0 : 9);
+||||||| 21f7d109
+        cell.widthForButtons = cell.backgroundWidth - dp(cell.mediaBackground ? 0 : 9);
+=======
+        if (cell.isCompactLayout()) {
+            // Plain: no bubble edge closes the keyboard, so it keeps the air a text message leaves below itself
+            cell.keyboardHeight += dp(COMPACT_KEYBOARD_BOTTOM);
+            cell.substractBackgroundHeight = cell.keyboardHeight;
+        }
+        cell.widthForButtons = cell.backgroundWidth - dp(cell.mediaBackground ? 0 : 9);
+>>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         boolean fullWidth = false;
         if (messageObject.wantedBotKeyboardWidth > cell.widthForButtons) {
             int maxButtonWidth = -dp(10 + (cell.isSideMenued ? ChatActivity.SIDE_MENU_WIDTH : drawAvatar ? 52 : 0));
@@ -349,9 +362,6 @@ class ChatMessageBotButtons {
     }
 
     void drawButtons(Canvas canvas, ArrayList<BotButton> botButtons, int alpha) {
-        if (SizeNotifierFrameLayout.drawingBlur) {
-            return;
-        }
         final int widthForButtons = cell.getWidthForButtons();
         int addX;
         if (cell.currentMessageObject != null && cell.currentMessageObject.isOutOwner()) {
@@ -397,14 +407,11 @@ class ChatMessageBotButtons {
                 final int separatorsCount = Math.round((totalWidth - blockWidth) / dp(8.66f));
                 final float partWidth = (totalWidth - blockWidth) / separatorsCount;
 
-                cell.applyServiceShaderMatrix();
+                cell.setServicePosition();
                 final float br = dp(1);
                 for (int n = 0; n < separatorsCount + 1; n++) {
                     cell.rect.set(x1 + partWidth * n, y, x1 + partWidth * n + blockWidth, y + button.height);
-                    canvas.drawRoundRect(cell.rect, br, br, cell.getThemedPaint(Theme.key_paint_chatActionBackground));
-                    if (cell.hasGradientService()) {
-                        canvas.drawRoundRect(cell.rect, br, br, Theme.chat_actionBackgroundGradientDarkenPaint);
-                    }
+                    canvas.drawRoundRect(cell.rect, br, br, cell.getServicePaint(ServiceType.ACTION, 1f));
                 }
 
                 continue;
@@ -416,7 +423,7 @@ class ChatMessageBotButtons {
                 button.x * widthForButtons + addX + button.width * widthForButtons,
                 y + button.height
             );
-            cell.applyServiceShaderMatrix();
+            cell.setServicePosition();
 
             final TL_keyboard.TL_inlineButtonTypeUrl buttonTypeUrl = TLKeyboardHelper.getType(button.button, TL_keyboard.TL_inlineButtonTypeUrl.class);
             boolean drawProgress = cell.drawButtonProgress(button.button);
@@ -428,7 +435,7 @@ class ChatMessageBotButtons {
                 }
             }
 
-            if (button.draw(canvas, cell.rect, drawProgress, cell.hasInvoicePreview && cell.hasInvoicePrice, cell.isCompactLayout(), cell.resourcesProvider)) {
+            if (button.draw(canvas, cell.rect, drawProgress, cell.hasInvoicePreview && cell.hasInvoicePrice, cell.isCompactLayout(), cell.resourcesProvider, cell.getServiceFill())) {
                 invalidate = true;
             }
         }
