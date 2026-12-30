@@ -2326,7 +2326,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         selectedMenuItem.setTranslationX(dp(1));
         ThemeBind.selectorBackground(selectedMenuItem, Theme.createSelectorDrawable(getThemedColor(Theme.key_dialogButtonSelector), 6), null, ThemeBind.of(Theme.key_dialogButtonSelector), resourcesProvider);
         selectedMenuItem.setOnClickListener(v -> selectedMenuItem.toggleSubMenu());
-        setupSimpleSubMenu(selectedMenuItem);
 
         // the live photos switch's action; the header's button is the one shown
         motionItem = new ActionBarMenuItem(context, null, 0, getThemedColor(Theme.key_dialogTextBlack), false, resourcesProvider);
@@ -2493,7 +2492,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         optionsItem.setOnClickListener(v -> {
             optionsItem.toggleSubMenu();
         });
-        setupSimpleSubMenu(optionsItem);
 
 
         // the half state's title of the gallery and the pickers ("N selected", "Choose photo"): shown by the header
@@ -6637,7 +6635,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             @Override
             public void onAnimationCancel(Animator animation) {
                 if (currentSheetAnimation != null && currentSheetAnimation.equals(animation)) {
-                    onAnimationEnd.run();
                     currentSheetAnimation = null;
                     currentSheetAnimationType = 0;
                 }

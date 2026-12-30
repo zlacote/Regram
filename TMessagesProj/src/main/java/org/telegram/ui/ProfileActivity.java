@@ -18855,4 +18855,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         keys.add(Theme.key_chat_lockIcon);
         keys.add(Theme.key_avatar_actionBarSelectorBlue);
     }
+
+    private float computePreviousAvatarX(ChatAvatarContainer avatarContainer) {
+        return ViewPositionWatcher.computeRectInParent(avatarContainer.avatarImageView, getPreviousTransitionRoot(), previousAvatarRect) ? previousAvatarRect.left : 0;
+    }
 }

@@ -16,6 +16,7 @@ package com.exteragram.messenger.profilecolor.debug;
 
 import org.telegram.tlgen.TLGen_Birthday;
 import org.telegram.tlgen.TLGen_BotInfo;
+import org.telegram.tlgen.TLGen_BotInfo_botInfo;
 import org.telegram.tlgen.TLGen_BusinessWeeklyOpen;
 import org.telegram.tlgen.TLGen_BusinessWorkHours;
 import org.telegram.tlgen.TLGen_BusinessLocation;
@@ -239,7 +240,7 @@ public final class ProfileColorDebugData {
                 full.business_location.address = "221B Baker Street, London";
                 full.flags2 |= 2;
             } else {
-                full.bot_info = new TLGen_BotInfo();
+                full.bot_info = new TLGen_BotInfo_botInfo();
                 full.bot_info.user_id = id;
                 full.bot_info.description = "A bot for testing profile colors.";
                 full.flags |= 8;

@@ -19178,8 +19178,6 @@ public class MessagesController extends BaseController implements NotificationCe
                             dialogId = -update.peer.channel_id;
                         }
                         savePeerSettings(dialogId, update.settings, true);
-                    } else if (baseUpdate instanceof TLGen_Update_updatePeerLocated) {
-                        getNotificationCenter().postNotificationName(NotificationCenter.newPeopleNearbyAvailable, baseUpdate);
                     } else if (baseUpdate instanceof TLGen_Update_updateMessageReactions) {
                         TLGen_Update_updateMessageReactions update = (TLGen_Update_updateMessageReactions) baseUpdate;
                         long dialogId = MessageObject.getPeerId(update.peer);

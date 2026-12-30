@@ -152,6 +152,10 @@ public class ApplicationLoader extends Application implements Provider {
         return BuildConfig.APPLICATION_ID;
     }
 
+    public static boolean isStandaloneBuild() {
+        return applicationLoaderInstance.isStandalone();
+    }
+
     protected boolean isStandalone() {
         return false;
     }

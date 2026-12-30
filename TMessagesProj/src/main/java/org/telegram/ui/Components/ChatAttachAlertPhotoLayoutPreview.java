@@ -878,6 +878,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
             invalidate();
         }
         if (pendingAnchor != NO_ANCHOR) {
+            final LayoutParams layoutParams = (LayoutParams) getLayoutParams();
             // with this measure's padding, before the list's layout: the first drawn frame is already at the anchor
             layoutManager.scrollToPositionWithOffset(0, pendingAnchor == ANCHOR_PINNED ? -paddingTop : Math.min(0, pendingAnchor - layoutParams.topMargin - paddingTop));
         }

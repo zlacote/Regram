@@ -2219,16 +2219,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
         @Override
         protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
-            release(unusedLineDrawables);
-            release(lineDrawables);
-            release(lineDrawablesTmp);
-        }
-
-        private void release(ArrayList<DrawingInBackgroundLine> lineDrawables) {
-            for (int i = 0; i < lineDrawables.size(); i++) {
-                lineDrawables.get(i).onDetachFromWindow();
-            }
-            lineDrawables.clear();
         }
 
         private final ColorFilter whiteFilter = new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
