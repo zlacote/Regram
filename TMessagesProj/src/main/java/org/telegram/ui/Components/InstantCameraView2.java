@@ -3067,14 +3067,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         } finally {
             if (bitmap != lastBitmap) bitmap.recycle();
         }
-        if (persist) {
-            try (FileOutputStream stream = new FileOutputStream(
-                    new File(ApplicationLoader.getFilesDirFixed(), "icthumb.jpg")
-            )) {
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
-            } catch (Throwable ignore) {
-            }
-        }
     }
 
     private Bitmap captureCameraSnapshot(int size) {

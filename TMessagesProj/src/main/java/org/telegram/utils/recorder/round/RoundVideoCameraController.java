@@ -1048,6 +1048,7 @@ final class RoundVideoCameraController extends RoundVideoCamera {
                 outputSize,
                 frameHeight,
                 frameHeight > outputSize ? videoBitrate * 3 / 2 : videoBitrate,
+                audioBitrate,
                 frameRate,
                 diagnostics,
                 callback::onError,

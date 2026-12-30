@@ -444,8 +444,7 @@ public class ConnectionsManager extends BaseController {
                 });
                 return;
             }
-            object = modifiedRequest;
-            object = FeedRequestNormalizer.normalize(currentAccount, object);
+            object = (TLMethod<?>) FeedRequestNormalizer.normalize(currentAccount, modifiedRequest);
 
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
             object.serializeToStream(buffer);
@@ -457,7 +456,7 @@ public class ConnectionsManager extends BaseController {
                 startRequestTime = System.currentTimeMillis();
             }
             long finalStartRequestTime = startRequestTime;
-            TLObject finalObject = object;
+            TLMethod<?> finalObject = object;
             listen(requestToken, object, finalStartRequestTime, (response, errorCode, errorText, networkType, timestamp, requestMsgId, dcId) -> {
                 try {
                     TLObject resp = null;
