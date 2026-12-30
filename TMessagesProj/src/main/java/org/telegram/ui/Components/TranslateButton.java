@@ -113,7 +113,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
         menuView.setScaleType(ImageView.ScaleType.CENTER);
         menuView.setImageResource(R.drawable.msg_mini_customize);
         menuView.setOnClickListener(e -> {
-            if (TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId)) {
+            if (MessagesController.getInstance(currentAccount).getTranslateController().hasDialogAccess(dialogId)) {
                 onMenuClick();
             } else {
                 onCloseClick();
@@ -314,7 +314,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
             popupLayout.getSwipeBack().openForeground(swipeBackIndex);
         });
 
-        if (TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId) && detectedLanguageNameAccusative != null) {
+        if (MessagesController.getInstance(currentAccount).getTranslateController().hasDialogAccess(dialogId) && detectedLanguageNameAccusative != null) {
             final ActionBarMenuSubItem dontTranslateButton = new ActionBarMenuSubItem(getContext(), false, false, resourcesProvider);
             String text;
             if (accusative[0]) {
@@ -429,7 +429,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
             }
             textView.setText(TextUtils.concat(translateIcon, " ", text));
         }
-        menuView.setImageResource(TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId) ? R.drawable.msg_mini_customize : R.drawable.msg_close);
+        menuView.setImageResource(MessagesController.getInstance(currentAccount).getTranslateController().hasDialogAccess(dialogId) ? R.drawable.msg_mini_customize : R.drawable.msg_close);
     }
 
     public static void showCocoonAlert(Context context, Theme.ResourcesProvider resourcesProvider) {
