@@ -570,17 +570,13 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     }
 
     private void showStyleHint() {
-<<<<<<< HEAD
         if (tabs == null || tabs.getSelectedTab() != TAB_STYLE) {
             return;
         }
         if (MessagesController.getGlobalMainSettings().getBoolean(STYLE_HINT_SHOWN_KEY, false)) {
             return;
         }
-||||||| 21f7d109
-=======
         if (styleTabs != null && styleTabs.getSelectedTone() != null) return; // [AI-ALWAYS] the chat's style is already picked
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (styleHint != null) {
             styleHint.hide();
             styleHint = null;
@@ -1635,29 +1631,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         if (!followsAppLanguage && !TextUtils.isEmpty(to_lang)) {
             addChecked(o, list, true, TranslateAlert2.capitalFirst(TranslateAlert2.languageName(to_lang)), null);
         }
-<<<<<<< HEAD
         int previousSelectionsLimit = followsAppLanguage ? 2 : 1;
         for (final String languageCode : recentLanguages) {
             if (previousSelectionsLimit <= 0 || !followsAppLanguage && TextUtils.equals(languageCode, to_lang)) {
                 continue;
-||||||| 21f7d109
-        for (final TranslateController.Language lng : suggestedLanguages) {
-            if (!TextUtils.equals(lng.code, to_lang)) {
-                addChecked(o, list, false, lng.displayName, () -> {
-                    cancelRequest();
-                    to_lang = lng.code;
-                    TranslateAlert2.setToLanguage(to_lang);
-                    request();
-                });
-=======
-        for (final TranslateController.Language lng : suggestedLanguages) {
-            if (!TextUtils.equals(lng.code, to_lang)) {
-                addChecked(o, list, false, lng.displayName, () -> {
-                    cancelRequest();
-                    to_lang = lng.code; // [AI-ALWAYS] local to the sheet / per-chat setting, not the app-wide translate language
-                    request();
-                });
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             addChecked(o, list, false, TranslateAlert2.capitalFirst(TranslateAlert2.languageName(languageCode)), () -> {
                 cancelRequest();
@@ -1682,15 +1659,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         for (final TranslateController.Language lng : allLanguages) {
             addChecked(o, list, !followsAppLanguage && TextUtils.equals(lng.code, to_lang), lng.displayName, () -> {
                 cancelRequest();
-<<<<<<< HEAD
                 TranslatorUtils.setSendTargetLanguage(lng.code);
                 to_lang = TranslatorUtils.getResolvedSendTargetLanguageCode();
-||||||| 21f7d109
-                to_lang = lng.code;
-                TranslateAlert2.setToLanguage(to_lang);
-=======
-                to_lang = lng.code;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 request();
             });
         }

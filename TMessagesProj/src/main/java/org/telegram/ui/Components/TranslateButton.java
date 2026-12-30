@@ -113,14 +113,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
         menuView.setScaleType(ImageView.ScaleType.CENTER);
         menuView.setImageResource(R.drawable.msg_mini_customize);
         menuView.setOnClickListener(e -> {
-<<<<<<< HEAD
             if (TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId)) {
-||||||| 21f7d109
-            final TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
-            if (UserConfig.getInstance(currentAccount).isPremium() || chat != null && chat.autotranslation) {
-=======
-            if (MessagesController.getInstance(currentAccount).getTranslateController().hasDialogAccess(dialogId)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 onMenuClick();
             } else {
                 onCloseClick();
@@ -436,13 +429,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
             }
             textView.setText(TextUtils.concat(translateIcon, " ", text));
         }
-<<<<<<< HEAD
         menuView.setImageResource(TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId) ? R.drawable.msg_mini_customize : R.drawable.msg_close);
-||||||| 21f7d109
-        menuView.setImageResource(UserConfig.getInstance(currentAccount).isPremium() || chat != null && chat.autotranslation ? R.drawable.msg_mini_customize : R.drawable.msg_close);
-=======
-        menuView.setImageResource(translateController.hasDialogAccess(dialogId) ? R.drawable.msg_mini_customize : R.drawable.msg_close);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public static void showCocoonAlert(Context context, Theme.ResourcesProvider resourcesProvider) {

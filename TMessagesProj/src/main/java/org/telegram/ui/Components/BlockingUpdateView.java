@@ -55,13 +55,7 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
 
     private AnimatorSet progressAnimation;
 
-<<<<<<< HEAD
-    private final TLRPC.TL_help_appUpdate appUpdate;
-||||||| 21f7d109
-    private TLRPC.TL_help_appUpdate appUpdate;
-=======
     private TLGen_help_AppUpdate_appUpdate appUpdate;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private String fileName;
     private int accountNum;
     private int pressCount;
@@ -281,13 +275,7 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
         progressAnimation.start();
     }
 
-<<<<<<< HEAD
     public void show(int account, boolean check) {
-||||||| 21f7d109
-    public void show(int account, TLRPC.TL_help_appUpdate update, boolean check) {
-=======
-    public void show(int account, TLGen_help_AppUpdate_appUpdate update, boolean check) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         pressCount = 0;
         accountNum = account;
         if (appUpdate.document instanceof TLRPC.TL_document) {
@@ -303,7 +291,6 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
         NotificationCenter.getInstance(accountNum).addWeakObserver(this, NotificationCenter.fileLoaded);
         NotificationCenter.getInstance(accountNum).addWeakObserver(this, NotificationCenter.fileLoadFailed);
         NotificationCenter.getInstance(accountNum).addWeakObserver(this, NotificationCenter.fileLoadProgressChanged);
-<<<<<<< HEAD
         if (check) {
             UpdaterUtils.getAppUpdate((response, error) -> {
                 if (response != null) {
@@ -313,43 +300,6 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
                             SharedConfig.pendingAppUpdate = null;
                             SharedConfig.saveConfig();
                         });
-||||||| 21f7d109
-        if (check && ApplicationLoader.isStandaloneBuild()) {
-            TLRPC.TL_help_getAppUpdate req = new TLRPC.TL_help_getAppUpdate();
-            try {
-                req.source = ApplicationLoader.applicationContext.getPackageManager().getInstallerPackageName(ApplicationLoader.applicationContext.getPackageName());
-            } catch (Exception ignore) {
-
-            }
-            if (req.source == null) {
-                req.source = "";
-            }
-            ConnectionsManager.getInstance(accountNum).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                if (response instanceof TLRPC.TL_help_appUpdate) {
-                    final TLRPC.TL_help_appUpdate res = (TLRPC.TL_help_appUpdate) response;
-                    if (!res.can_not_skip) {
-                        setVisibility(GONE);
-                        SharedConfig.pendingAppUpdate = null;
-                        SharedConfig.saveConfig();
-=======
-        if (check && ApplicationLoader.isStandaloneBuild()) {
-            TLMethod_help_getAppUpdate req = new TLMethod_help_getAppUpdate();
-            try {
-                req.source = ApplicationLoader.applicationContext.getPackageManager().getInstallerPackageName(ApplicationLoader.applicationContext.getPackageName());
-            } catch (Exception ignore) {
-
-            }
-            if (req.source == null) {
-                req.source = "";
-            }
-            ConnectionsManager.getInstance(accountNum).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                if (response instanceof TLGen_help_AppUpdate_appUpdate) {
-                    final TLGen_help_AppUpdate_appUpdate res = (TLGen_help_AppUpdate_appUpdate) response;
-                    if (!res.can_not_skip) {
-                        setVisibility(GONE);
-                        SharedConfig.pendingAppUpdate = null;
-                        SharedConfig.saveConfig();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     }
                 }
             });

@@ -364,15 +364,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             addView(sizeBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 38, Gravity.LEFT | Gravity.TOP, 5, 5, 39, 0));
 
             messagesCell = new ThemePreviewMessagesCell(context, parentLayout, 0);
-<<<<<<< HEAD
-            messagesCell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-            addView(messagesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 48 + (showCompactMode ? 50 : 0), 0, 0));
-||||||| 21f7d109
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                messagesCell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-            }
-            addView(messagesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 53 + (showCompactMode ? 50 : 0), 0, 0));
-=======
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 messagesCell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             }
@@ -574,7 +565,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 canvas.drawRect(0, bh, revealBitmap.getWidth(), h - revealRect.top, revealFillPaint);
             }
             canvas.restore();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
 
         @Override
@@ -2867,18 +2857,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         } else {
                             Theme.ThemeAccent accent = accentsAdapter.getAccent(position);
 
-<<<<<<< HEAD
-                            if (MonetAccentHelper.hasRemotePatternWallpaper(accent) && accent.id != Theme.DEFALT_THEME_ACCENT_ID) {
-                                Theme.PatternsLoader.createLoader(false);
-                            }
-
-||||||| 21f7d109
-                            if (!TextUtils.isEmpty(accent.patternSlug) && accent.id != Theme.DEFALT_THEME_ACCENT_ID) {
-                                Theme.PatternsLoader.createLoader(false);
-                            }
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                             if (currentTheme.currentAccentId != accent.id) {
                                 Theme.switchThemeWithReveal(currentTheme, currentType == THEME_TYPE_NIGHT, accent.id, view1);
                                 EmojiThemes.saveCustomTheme(currentTheme, accent.id);
@@ -3340,13 +3318,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             } else if (position == bubbleRadiusRow) {
                 return TYPE_BUBBLE_RADIUS;
             } else if (position == backgroundRow || position == editThemeRow || position == createNewThemeRow ||
-<<<<<<< HEAD
-                        position == liteModeRow || position == stickersRow || position == browseThemesRow) {
-||||||| 21f7d109
-                        position == liteModeRow || position == stickersRow) {
-=======
-                        position == liteModeRow || position == stickersRow || position == speechRow) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        position == liteModeRow || position == stickersRow || position == browseThemesRow || position == speechRow) {
                 return TYPE_TEXT_PREFERENCE;
             } else if (position == swipeGestureRow) {
                 return TYPE_SWIPE_GESTURE;

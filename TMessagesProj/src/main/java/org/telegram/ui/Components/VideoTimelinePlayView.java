@@ -425,11 +425,8 @@ public class VideoTimelinePlayView extends View {
         return true;
     }
 
-<<<<<<< HEAD
     private int videoPathGeneration;
 
-||||||| 21f7d109
-=======
     private boolean dragTo(float x) {
         float handleX = x - pressDx;
         if (precisionZoom.isActive()) {
@@ -492,20 +489,15 @@ public class VideoTimelinePlayView extends View {
         return false;
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public void setVideoPath(String path, long pathOffset, float left, float right, long livePhotoTimestampUs) {
         destroy();
         final int generation = ++videoPathGeneration;
         isLivePhoto = pathOffset > 0;
-<<<<<<< HEAD
         videoLength = 0;
         videoWidth = 0;
         videoHeight = 0;
-||||||| 21f7d109
-=======
         videoPath = path;
         videoPathOffset = pathOffset;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         progressLeft = left;
         progressRight = right;
         if (playProgress < progressLeft) {
@@ -689,31 +681,6 @@ public class VideoTimelinePlayView extends View {
     }
 
     public void destroy() {
-<<<<<<< HEAD
-        videoPathGeneration++;
-        if (mediaMetadataRetriever != null || fd != null) {
-            releaseRetriever(mediaMetadataRetriever, fd);
-            mediaMetadataRetriever = null;
-            fd = null;
-||||||| 21f7d109
-        synchronized (sync) {
-            try {
-                if (fd != null) {
-                    fd.close();
-                    fd = null;
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-            try {
-                if (mediaMetadataRetriever != null) {
-                    mediaMetadataRetriever.release();
-                    mediaMetadataRetriever = null;
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-=======
         cancelPrecisionLongPress();
         precisionZoom.reset();
         timeHint.hide();
@@ -735,7 +702,6 @@ public class VideoTimelinePlayView extends View {
             } catch (Exception e) {
                 FileLog.e(e);
             }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
         for (int a = 0; a < frames.size(); a++) {
             BitmapFrame bitmap = frames.get(a);

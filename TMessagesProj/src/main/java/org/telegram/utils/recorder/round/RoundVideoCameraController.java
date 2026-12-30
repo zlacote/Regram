@@ -1046,18 +1046,9 @@ final class RoundVideoCameraController extends RoundVideoCamera {
                 writer,
                 timelineOffsetUs,
                 outputSize,
-<<<<<<< HEAD
-                videoBitrate,
-                audioBitrate,
-                encoderFrameRate > 0 ? encoderFrameRate : activeFrameRate.getValue(),
-||||||| 21f7d109
-                videoBitrate,
-                encoderFrameRate > 0 ? encoderFrameRate : activeFrameRate.getValue(),
-=======
                 frameHeight,
                 frameHeight > outputSize ? videoBitrate * 3 / 2 : videoBitrate,
                 frameRate,
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 diagnostics,
                 callback::onError,
                 callback::onAudioAmplitude,
@@ -2246,14 +2237,8 @@ final class RoundVideoCameraController extends RoundVideoCamera {
     }
 
     private void applyZoom(@NonNull CaptureRequest.Builder builder) {
-<<<<<<< HEAD
-        float ratio = getCurrentZoomRatio();
-||||||| 21f7d109
-        float ratio = 1f + zoomProgress * (maximumZoomRatio - 1f);
-=======
         // Zoom is applied only after dual-active ended, see applyZoomRequest().
         float ratio = dualActiveMode ? 1f : 1f + zoomProgress * (maximumZoomRatio - 1f);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Range<Float> range = characteristics == null
                     ? null
@@ -2976,13 +2961,9 @@ final class RoundVideoCameraController extends RoundVideoCamera {
     /** Stops the capture sessions, the GL processor and the surfaces; returns the devices still to be closed. */
     private ArrayList<CameraDevice> releaseSessionsAndSurfaces() {
         cancelCommonStartWait();
-<<<<<<< HEAD
         clearFocusRegion();
-||||||| 21f7d109
-=======
         Handler handler = cameraHandler;
         if (handler != null) handler.removeCallbacks(firstFrameTimeoutRunnable);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         switchingCamera = false;
         afterClose = AfterClose.NONE;
         // Opens still in flight are superseded: their devices are closed when they arrive.

@@ -106,34 +106,14 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isFeatureAvailable(long dialogId) {
-<<<<<<< HEAD
         return isChatTranslateEnabled() && TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId);
-||||||| 21f7d109
-        if (!isChatTranslateEnabled()) {
-            return false;
-        }
-        final TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
-        return (
-            UserConfig.getInstance(currentAccount).isPremium() ||
-            chat != null && chat.autotranslation
-        );
-=======
-        if (!isChatTranslateEnabled()) {
-            return false;
-        }
-        return hasDialogAccess(dialogId);
     }
 
-    /**
-     * Whether this user may translate the whole chat: with Premium, in a channel with autotranslation, or in one opened
-     * from News translated (feed_translations_neighbors_nopremium).
-     */
     public boolean hasDialogAccess(long dialogId) {
         if (getUserConfig().isPremium()) return true;
         final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
         if (chat != null && chat.autotranslation) return true;
         return newsDialogs.contains(dialogId) && getMessagesController().newsNeighborsTranslationAllowed();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private Boolean chatTranslateEnabled;
@@ -1202,7 +1182,6 @@ public class TranslateController extends BaseController {
 
         loadingSummarizations.add(id);
 
-<<<<<<< HEAD
         if (TelegramAiReplacement.replacesSummaries(currentAccount)) {
             TelegramAiReplacement.summarize(message.messageOwner.message, language != null ? language : message.messageOwner.summary_from_language, text -> {
                 loadingSummarizations.remove(id);
@@ -1221,11 +1200,6 @@ public class TranslateController extends BaseController {
         }
 
         final TLRPC.TL_messages_summarizeText req = new TLRPC.TL_messages_summarizeText();
-||||||| 21f7d109
-        final TLRPC.TL_messages_summarizeText req = new TLRPC.TL_messages_summarizeText();
-=======
-        final TLMethod_messages_summarizeText req = new TLMethod_messages_summarizeText();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         req.peer = MessagesController.getInstance(currentAccount).getInputPeer(message.getDialogId());
         req.id = messageId;
         if (language != null) {
@@ -1653,7 +1627,6 @@ public class TranslateController extends BaseController {
                     }
                 }
 
-<<<<<<< HEAD
                 final ArrayList<TLRPC.TL_textWithEntities> pollSources = collectPollSources(pendingTranslation1);
 
                 if (TranslatorUtils.isAlternativeProvider()) {
@@ -1671,48 +1644,9 @@ public class TranslateController extends BaseController {
                 }
 
                 final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
-||||||| 21f7d109
-                final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
-=======
-                final TLMethod_messages_translateText req = new TLMethod_messages_translateText();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 req.flags |= 2;
-<<<<<<< HEAD
                 req.text = pollSources;
-||||||| 21f7d109
-                for (Pair<PollText, PollText> pair : pendingTranslation1.messageTexts) {
-                    final PollText src = pair.first;
-                    final PollText alreadyTranslated = pair.second;
-                    if (src.question != null && (alreadyTranslated == null || alreadyTranslated.question == null)) {
-                        req.text.add(src.question);
-                    }
-                    if (src.answers.size() != (alreadyTranslated == null ? 0 : alreadyTranslated.answers.size())) {
-                        for (TLRPC.PollAnswer answer : src.answers) {
-                            req.text.add(answer.text);
-                        }
-                    }
-                    if (src.solution != null && (alreadyTranslated == null || alreadyTranslated.solution == null)) {
-                        req.text.add(src.solution);
-                    }
-                }
-=======
-                for (Pair<PollText, PollText> pair : pendingTranslation1.messageTexts) {
-                    final PollText src = pair.first;
-                    final PollText alreadyTranslated = pair.second;
-                    if (src.question != null && (alreadyTranslated == null || alreadyTranslated.question == null)) {
-                        req.text.add(src.question);
-                    }
-                    if (src.answers.size() != (alreadyTranslated == null ? 0 : alreadyTranslated.answers.size())) {
-                        for (TLRPC.PollAnswer answer : src.answers) {
-                            req.text.add(answer.text);
-                        }
-                    }
-                    if (src.solution != null && (alreadyTranslated == null || alreadyTranslated.solution == null)) {
-                        req.text.add(src.solution);
-                    }
-                }
                 if (newsDialogs.contains(dialogId)) req.ref = NEWS_REF;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 req.to_lang = normalizeLanguage(pendingTranslation1.language);
 
                 final int reqId = getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {

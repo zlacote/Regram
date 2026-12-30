@@ -228,13 +228,7 @@ public class TranscribeButton {
         boolean processClick, toOpen = !shouldBeOpen;
         if (!shouldBeOpen) {
             processClick = !loading;
-<<<<<<< HEAD
-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || VoiceRecognitionController.isCustomRecognitionEnabled()) && parent.getMessageObject().isSent()) {
-||||||| 21f7d109
-            if ((premium || canTranscribeTrial(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
-=======
-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            if ((premium || canTranscribeTrial(parent.getMessageObject()) || VoiceRecognitionController.isCustomRecognitionEnabled() || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
                 setLoading(true, true);
             }
         } else {
@@ -248,28 +242,6 @@ public class TranscribeButton {
         }
         pressed = false;
         if (processClick) {
-<<<<<<< HEAD
-            if (toOpen) {
-                clickedToOpen = true;
-||||||| 21f7d109
-            if (!premium && toOpen) {
-                if (canTranscribeTrial(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
-                    transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
-                } else {
-                    if (parent.getDelegate() != null) {
-                        if (MessagesController.getInstance(parent.currentAccount).transcribeAudioTrialWeeklyNumber > 0) {
-                            parent.getDelegate().needShowPremiumBulletin(3);
-                        } else {
-                            parent.getDelegate().needShowPremiumBulletin(0);
-                        }
-                    }
-                }
-            } else {
-                if (toOpen) {
-                    clickedToOpen = true;
-                }
-                transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
-=======
             if (!premium && toOpen) {
                 if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
                     transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
@@ -287,7 +259,6 @@ public class TranscribeButton {
                     clickedToOpen = true;
                 }
                 transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
         }
@@ -802,15 +773,9 @@ public class TranscribeButton {
                 if (transcribeOperationsByDialogPosition == null) {
                     transcribeOperationsByDialogPosition = new HashMap<>();
                 }
-<<<<<<< HEAD
-                transcribeOperationsByDialogPosition.put(reqInfoHash(messageObject), messageObject);
-||||||| 21f7d109
-                transcribeOperationsByDialogPosition.put((Integer) reqInfoHash(messageObject), messageObject);
-=======
                 final Integer cloudKey = reqInfoHash(messageObject);
                 transcribeOperationsByDialogPosition.put(cloudKey, messageObject);
                 cloudAbandoned.remove(cloudKey);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 int flags = 0;
                 if (!UserConfig.getInstance(account).isPremium()) {
                     flags |= ConnectionsManager.RequestFlagDoNotWaitFloodWait;
@@ -825,28 +790,12 @@ public class TranscribeButton {
                     }
                     String text;
                     long id = 0;
-<<<<<<< HEAD
-                    boolean isFinal;
-                    var res = (TLRPC.TL_messages_transcribedAudio) response;
-                    if (res != null) {
-                        text = res.text;
-                        id = res.transcription_id;
-                        isFinal = !res.pending;
-||||||| 21f7d109
-                    boolean isFinal = false;
-                    if (res instanceof TLRPC.TL_messages_transcribedAudio) {
-                        TLRPC.TL_messages_transcribedAudio r = (TLRPC.TL_messages_transcribedAudio) res;
-                        text = r.text;
-                        id = r.transcription_id;
-                        isFinal = !r.pending;
-=======
                     boolean isFinal = false;
                     if (res instanceof TLGen_messages_TranscribedAudio) {
                         TLGen_messages_TranscribedAudio r = (TLGen_messages_TranscribedAudio) res;
                         text = r.text;
                         id = r.transcription_id;
                         isFinal = !r.pending;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         if (TextUtils.isEmpty(text)) {
                             text = !isFinal ? null : "";
                         }

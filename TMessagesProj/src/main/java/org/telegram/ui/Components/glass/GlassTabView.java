@@ -405,12 +405,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private boolean lastIsSelected;
     private int lastIconAnimationRaw;
     private long lastBotIconId;
-<<<<<<< HEAD
     private CrossfadeDrawable staticIconDrawable;
     private Drawable staticIconOutline;
     private Drawable staticIconFilled;
-||||||| 21f7d109
-=======
     /**
      * The attach strip's tabs (views that are rebound and re-attached): a state set without an animation shows its
      * final frame at once and never plays, also when the view is attached again.
@@ -419,7 +416,6 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     /** The icon rests at the final frame of the selected state {@code restingSelected} (see showIconStateNow). */
     private boolean iconAtRest;
     private boolean restingSelected;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private void checkPlayAnimation(boolean animated) {
         final boolean isSelected = isSelectedAnimator.getValue();
@@ -887,12 +883,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tabAnimationBot = null;
         lastIconAnimationRaw = 0;
         lastBotIconId = 0;
-<<<<<<< HEAD
         staticIconDrawable = null;
-||||||| 21f7d109
-=======
         iconAtRest = false;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         imageView.clearAnimationDrawable();
         checkPlayAnimation(false);
     }

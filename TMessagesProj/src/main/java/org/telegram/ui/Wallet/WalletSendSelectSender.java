@@ -393,15 +393,9 @@ public class WalletSendSelectSender extends UniversalFragment {
         pasteButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         pasteButton.setTypeface(AndroidUtilities.bold());
         pasteButton.setGravity(Gravity.CENTER);
-<<<<<<< HEAD
-        pasteButton.setSingleLine(true);
-        pasteButton.setPadding(dp(12), 0, dp(12), 0);
-||||||| 21f7d109
-=======
         pasteButton.setSingleLine(true);
         pasteButton.setMinWidth(dp(58));
         pasteButton.setPadding(dp(10), 0, dp(10), 0);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         final int pasteColor = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlueText), 0.10f);
         ThemeBind.selectorBackground(pasteButton, Theme.createSimpleSelectorRoundRectDrawable(
                 dp(16),
@@ -494,11 +488,6 @@ public class WalletSendSelectSender extends UniversalFragment {
             animateRecipientButton(scanButton, empty, animated);
         }
         final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) recipientEdit.getLayoutParams();
-<<<<<<< HEAD
-        final int rightMargin = pasteButtonVisible ? dp(62 + 8) + getPasteButtonWidth() : dp(scanButtonVisible ? 60 : 8);
-||||||| 21f7d109
-        final int rightMargin = dp(pasteButtonVisible ? 128 : scanButtonVisible ? 60 : 8);
-=======
         final int rightMargin;
         if (pasteButtonVisible) {
             pasteButton.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -506,7 +495,6 @@ public class WalletSendSelectSender extends UniversalFragment {
         } else {
             rightMargin = dp(scanButtonVisible ? 60 : 8);
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (params.rightMargin != rightMargin) {
             params.rightMargin = rightMargin;
             recipientEdit.setLayoutParams(params);

@@ -468,7 +468,6 @@ public class ReplyMessageLine {
                     colorId = 0;
                 }
             } else if (messageObject.replyMessageObject.isFromChannel()) {
-<<<<<<< HEAD
                 TLObject author = messageObject.replyMessageObject.getFromPeerObject();
                 if (author instanceof TLRPC.User) {
                     TLRPC.User user = (TLRPC.User) author;
@@ -482,22 +481,6 @@ public class ReplyMessageLine {
                     if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat.color instanceof TLRPC.TL_peerColorCollectible) {
                         return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
                     }
-||||||| 21f7d109
-                TLRPC.Chat chat = MessagesController.getInstance(messageObject.currentAccount).getChat(messageObject.replyMessageObject.messageOwner.from_id.channel_id);
-                if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat != null && chat.color instanceof TLRPC.TL_peerColorCollectible) {
-                    return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
-                }
-                if (chat != null) {
-=======
-                TLGen_Chat chat = MessagesController.getInstance(messageObject.currentAccount).getChat(messageObject.replyMessageObject.messageOwner.from_id.channel_id);
-                if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat != null && chat.color instanceof TLRPC.TL_peerColorCollectible) {
-                    return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
-                }
-                if (chat != null && chat.color instanceof TLRPC.TL_peerColorCollectible) {
-                    outCollectible = (TLRPC.TL_peerColorCollectible) chat.color;
-                }
-                if (chat != null) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     colorId = ChatObject.getColorId(chat);
                     emojiDocumentId = ChatObject.getEmojiId(chat);
                 } else {
@@ -506,32 +489,22 @@ public class ReplyMessageLine {
             } else {
                 colorId = 0;
             }
-<<<<<<< HEAD
             if (!ExteraConfig.getReplyColors()) {
                 hasColor2 = hasColor3 = false;
                 color1 = color2 = color3 = Theme.getColor(Theme.key_chat_inReplyLine, resourcesProvider);
                 nameColor = Theme.getColor(Theme.key_chat_inReplyNameText, resourcesProvider);
             } else {
                 resolveColor(messageObject.replyMessageObject, colorId, resourcesProvider);
+                if (outCollectible != null) {
+                    final ArrayList<Integer> colors = dark && (outCollectible.flags & 2) != 0 ? outCollectible.dark_colors : outCollectible.colors;
+                    hasColor2 = colors != null && colors.size() >= 2;
+                    hasColor3 = colors != null && colors.size() >= 3;
+                    emojiDocumentId = outCollectible.background_emoji_id;
+                    stickerDocumentId = outCollectible.gift_emoji_id;
+                }
                 nameColor = color1;
             }
             backgroundColor = !ExteraConfig.getReplyBackground() ? Color.TRANSPARENT : Theme.multAlpha(color1, 0.10f);
-||||||| 21f7d109
-            resolveColor(messageObject.replyMessageObject, colorId, resourcesProvider);
-            backgroundColor = Theme.multAlpha(color1, 0.10f);
-            nameColor = color1;
-=======
-            resolveColor(messageObject.replyMessageObject, colorId, resourcesProvider);
-            if (outCollectible != null) {
-                final ArrayList<Integer> colors = dark && (outCollectible.flags & 2) != 0 ? outCollectible.dark_colors : outCollectible.colors;
-                hasColor2 = colors != null && colors.size() >= 2;
-                hasColor3 = colors != null && colors.size() >= 3;
-                emojiDocumentId = outCollectible.background_emoji_id;
-                stickerDocumentId = outCollectible.gift_emoji_id;
-            }
-            backgroundColor = Theme.multAlpha(color1, 0.10f);
-            nameColor = color1;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         } else {
             hasColor2 = false;
             hasColor3 = false;

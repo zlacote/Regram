@@ -47,26 +47,7 @@ class WebRtcAudioTrack {
 
   // By default, WebRTC creates audio tracks with a usage attribute
   // corresponding to voice communications, such as telephony or VoIP.
-<<<<<<< HEAD:TMessagesProj/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
-  private static final int DEFAULT_USAGE = getDefaultUsageAttribute();
-
-  private static int getDefaultUsageAttribute() {
-    return AudioAttributes.USAGE_VOICE_COMMUNICATION;
-  }
-||||||| 21f7d109:TMessagesProj/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
-  private static final int DEFAULT_USAGE = getDefaultUsageAttribute();
-
-  private static int getDefaultUsageAttribute() {
-    if (Build.VERSION.SDK_INT >= 21) {
-      return AudioAttributes.USAGE_VOICE_COMMUNICATION;
-    } else {
-      // Not used on SDKs lower than L.
-      return 0;
-    }
-  }
-=======
   private static final int DEFAULT_USAGE = AudioAttributes.USAGE_VOICE_COMMUNICATION;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
 
   // Indicates the AudioTrack has started playing audio.
   private static final int AUDIO_TRACK_START = 0;
@@ -156,76 +137,10 @@ class WebRtcAudioTrack {
         // next call to AudioTrack.write() will fail.
         byteBuffer.rewind();
 
-<<<<<<< HEAD:TMessagesProj/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
-        // Calculate the playback delay
-        long playbackHeadPosition = audioTrack.getPlaybackHeadPosition();
-        long delayInFrames = writtenFrames - playbackHeadPosition;
-        long delayInMs = (delayInFrames * 1000) / sampleRate;
-
-        // The byte buffer must be rewinded since byteBuffer.position() is
-        // increased at each call to AudioTrack.write(). If we don't do this,
-        // next call to AudioTrack.write() will fail.
-        byteBuffer.rewind();
-
-        // Calculate the time to sleep to maintain a steady playback rate
-        targetTimeNs += CALLBACK_BUFFER_SIZE_MS * 1_000_000L; // 10ms in nanoseconds
-        long currentTimeNs = System.nanoTime();
-        long sleepTimeNs = targetTimeNs - currentTimeNs;
-        if (sleepTimeNs > 0) {
-          try {
-            Thread.sleep(sleepTimeNs / 1_000_000L, (int) (sleepTimeNs % 1_000_000L));
-          } catch (InterruptedException e) {
-            FileLog.e(e);
-          }
-        } else {
-          // Missed deadline
-          targetTimeNs = System.nanoTime(); // Reset target time to current time
-        }
-      }
-    }
-
-    private int writeBytes(AudioTrack audioTrack, ByteBuffer byteBuffer, int sizeInBytes) {
-      return audioTrack.write(byteBuffer, sizeInBytes, AudioTrack.WRITE_BLOCKING);
-||||||| 21f7d109:TMessagesProj/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
-        // Calculate the playback delay
-        long playbackHeadPosition = audioTrack.getPlaybackHeadPosition();
-        long delayInFrames = writtenFrames - playbackHeadPosition;
-        long delayInMs = (delayInFrames * 1000) / sampleRate;
-
-        // The byte buffer must be rewinded since byteBuffer.position() is
-        // increased at each call to AudioTrack.write(). If we don't do this,
-        // next call to AudioTrack.write() will fail.
-        byteBuffer.rewind();
-
-        // Calculate the time to sleep to maintain a steady playback rate
-        targetTimeNs += CALLBACK_BUFFER_SIZE_MS * 1_000_000L; // 10ms in nanoseconds
-        long currentTimeNs = System.nanoTime();
-        long sleepTimeNs = targetTimeNs - currentTimeNs;
-        if (sleepTimeNs > 0) {
-          try {
-            Thread.sleep(sleepTimeNs / 1_000_000L, (int) (sleepTimeNs % 1_000_000L));
-          } catch (InterruptedException e) {
-            FileLog.e(e);
-          }
-        } else {
-          // Missed deadline
-          targetTimeNs = System.nanoTime(); // Reset target time to current time
-        }
-      }
-    }
-
-    private int writeBytes(AudioTrack audioTrack, ByteBuffer byteBuffer, int sizeInBytes) {
-      if (Build.VERSION.SDK_INT >= 21) {
-        return audioTrack.write(byteBuffer, sizeInBytes, AudioTrack.WRITE_BLOCKING);
-      } else {
-        return audioTrack.write(byteBuffer.array(), byteBuffer.arrayOffset(), sizeInBytes);
-      }
-=======
         // TODO(henrika): it is possible to create a delay estimate here by
         // counting number of written frames and subtracting the result from
         // audioTrack.getPlaybackHeadPosition().
       }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
     }
 
     // Stops the inner thread loop which results in calling AudioTrack.stop().

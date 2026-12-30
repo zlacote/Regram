@@ -416,137 +416,7 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
                     }
                     finishFragment();
                 } else if (id == done_button) {
-<<<<<<< HEAD
-                    if (currentStep == 0) {
-                        if (getParentActivity() == null) {
-                            return;
-                        }
-                        if (donePressed) {
-                            showDoneCancelDialog();
-                            return;
-                        }
-                        if (nameTextView.length() == 0) {
-                            nameTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                            AndroidUtilities.shakeView(nameTextView);
-                            return;
-                        }
-                        donePressed = true;
-                        AndroidUtilities.runOnUIThread(enableDoneLoading, 200);
-                        if (imageUpdater.isUploadingImage()) {
-                            createAfterUpload = true;
-                            return;
-                        }
-                        doneRequestId = MessagesController.getInstance(currentAccount).createChat(nameTextView.getText().toString(), new ArrayList<>(), descriptionTextView.getText().toString(), ChatObject.CHAT_TYPE_CHANNEL, false, null, null, -1, ChannelCreateActivity.this);
-                    } else if (currentStep == 1) {
-                        if (!isPrivate) {
-                            if (descriptionTextView.length() == 0) {
-                                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                                builder.setTitle(LocaleController.getString(R.string.ChannelPublicEmptyUsernameTitle));
-                                builder.setMessage(LocaleController.getString(R.string.ChannelPublicEmptyUsername));
-                                builder.setPositiveButton(LocaleController.getString(R.string.Close), null);
-                                showDialog(builder.create());
-                                return;
-                            } else {
-                                if (!lastNameAvailable) {
-                                    checkTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                                    AndroidUtilities.shakeView(checkTextView);
-                                    return;
-                                } else {
-                                    AndroidUtilities.runOnUIThread(enableDoneLoading, 200);
-                                    MessagesController.getInstance(currentAccount).updateChannelUserName(ChannelCreateActivity.this, chatId, lastCheckName, () -> {
-                                        updateDoneProgress(false);
-                                        if (onFinishListener != null) {
-                                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                                        }
-                                    }, () -> {
-                                        updateDoneProgress(false);
-                                        if (onFinishListener != null) {
-                                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                                        }
-                                    });
-                                }
-                            }
-                        } else if (onFinishListener != null) {
-                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                        }
-                        if (onFinishListener == null) {
-                            Bundle args = new Bundle();
-                            args.putInt("step", 2);
-                            args.putLong("chatId", chatId);
-                            args.putInt("chatType", ChatObject.CHAT_TYPE_CHANNEL);
-                            presentFragment(new GroupCreateActivity(args), true);
-                        }
-                    }
-||||||| 21f7d109
-                    if (currentStep == 0) {
-                        if (getParentActivity() == null) {
-                            return;
-                        }
-                        if (donePressed) {
-                            showDoneCancelDialog();
-                            return;
-                        }
-                        if (nameTextView.length() == 0) {
-                            Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-                            if (v != null) {
-                                v.vibrate(200);
-                            }
-                            AndroidUtilities.shakeView(nameTextView);
-                            return;
-                        }
-                        donePressed = true;
-                        AndroidUtilities.runOnUIThread(enableDoneLoading, 200);
-                        if (imageUpdater.isUploadingImage()) {
-                            createAfterUpload = true;
-                            return;
-                        }
-                        doneRequestId = MessagesController.getInstance(currentAccount).createChat(nameTextView.getText().toString(), new ArrayList<>(), descriptionTextView.getText().toString(), ChatObject.CHAT_TYPE_CHANNEL, false, null, null, -1, ChannelCreateActivity.this);
-                    } else if (currentStep == 1) {
-                        if (!isPrivate) {
-                            if (descriptionTextView.length() == 0) {
-                                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                                builder.setTitle(LocaleController.getString(R.string.ChannelPublicEmptyUsernameTitle));
-                                builder.setMessage(LocaleController.getString(R.string.ChannelPublicEmptyUsername));
-                                builder.setPositiveButton(LocaleController.getString(R.string.Close), null);
-                                showDialog(builder.create());
-                                return;
-                            } else {
-                                if (!lastNameAvailable) {
-                                    Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-                                    if (v != null) {
-                                        v.vibrate(200);
-                                    }
-                                    AndroidUtilities.shakeView(checkTextView);
-                                    return;
-                                } else {
-                                    AndroidUtilities.runOnUIThread(enableDoneLoading, 200);
-                                    MessagesController.getInstance(currentAccount).updateChannelUserName(ChannelCreateActivity.this, chatId, lastCheckName, () -> {
-                                        updateDoneProgress(false);
-                                        if (onFinishListener != null) {
-                                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                                        }
-                                    }, () -> {
-                                        updateDoneProgress(false);
-                                        if (onFinishListener != null) {
-                                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                                        }
-                                    });
-                                }
-                            }
-                        } else if (onFinishListener != null) {
-                            onFinishListener.run(ChannelCreateActivity.this, chatId);
-                        }
-                        if (onFinishListener == null) {
-                            Bundle args = new Bundle();
-                            args.putInt("step", 2);
-                            args.putLong("chatId", chatId);
-                            args.putInt("chatType", ChatObject.CHAT_TYPE_CHANNEL);
-                            presentFragment(new GroupCreateActivity(args), true);
-                        }
-                    }
-=======
                     onDonePressed();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
             }
         });
@@ -844,18 +714,9 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
             descriptionTextView = new EditTextBoldCursor(context);
             descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             ThemeBind.textColor(descriptionTextView, Theme.key_windowBackgroundWhiteBlackText);
-<<<<<<< HEAD
             descriptionTextView.setBackground(null);
             int padding = AndroidUtilities.dp(16);
             descriptionTextView.setPadding(padding, padding, padding, padding);
-||||||| 21f7d109
-            descriptionTextView.setBackgroundDrawable(null);
-            ThemeBind.lineColors(descriptionTextView, Theme.key_windowBackgroundWhiteInputField, Theme.key_windowBackgroundWhiteInputFieldActivated, Theme.key_text_RedRegular, getResourceProvider());
-            descriptionTextView.setPadding(0, 0, 0, AndroidUtilities.dp(6));
-=======
-            descriptionTextView.setBackgroundDrawable(null);
-            descriptionTextView.setPadding(0, 0, 0, AndroidUtilities.dp(6));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             descriptionTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
             descriptionTextView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT);
             descriptionTextView.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -863,15 +724,9 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
             ThemeBind.cursorColor(descriptionTextView, Theme.key_windowBackgroundWhiteBlackText);
             descriptionTextView.setCursorSize(AndroidUtilities.dp(20));
             descriptionTextView.setCursorWidth(1.5f);
-<<<<<<< HEAD
             descriptionTextView.setOnFocusChangeListener((v, hasFocus) -> descriptionFieldContainer.animateSelection(hasFocus ? 1 : 0));
             descriptionFieldContainer.addView(descriptionTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
             descriptionFieldContainer.attachEditText(descriptionTextView);
-||||||| 21f7d109
-            linearLayout.addView(descriptionTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 18, 24, 0));
-=======
-            descriptionContainer.addView(descriptionTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 21, 15, 21, 9));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             descriptionTextView.setOnEditorActionListener((textView, i, keyEvent) -> {
                 if (i == EditorInfo.IME_ACTION_DONE) {
                     onDonePressed();

@@ -633,21 +633,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
                 globalGradientView.setParentSize(((View) SharedPhotoVideoCell2.this.getParent()).getMeasuredWidth(), SharedPhotoVideoCell2.this.getMeasuredHeight(), -getX());
                 globalGradientView.updateColors();
                 globalGradientView.updateGradient();
-<<<<<<< HEAD
-                float padPlus = 0;
-                if (crossfadeProgress > 0.5f && crossfadeToColumnsCount != 9 && currentParentColumnsCount != 9) {
-                    padPlus += 1;
-                }
-                canvas.drawRect(leftpadding + padPlus, padPlus, leftpadding + padPlus + imageWidth, padPlus + imageHeight, globalGradientView.getPaint());
-||||||| 21f7d109
-                float padPlus = 0;
-                if (crossfadeProgress > 0.5f && crossfadeToColumnsCount != 9 && currentParentColumnsCount != 9) {
-                    padPlus += 1;
-                }
-                canvas.drawRect(leftpadding + padPlus, padding + padPlus, leftpadding + padPlus + imageWidth, padding + padPlus + imageHeight, globalGradientView.getPaint());
-=======
-                canvas.drawRect(leftpadding, padding, leftpadding + imageWidth, padding + imageHeight, globalGradientView.getPaint());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                canvas.drawRect(leftpadding, 0, leftpadding + imageWidth, imageHeight, globalGradientView.getPaint());
             }
             invalidate();
         }
@@ -702,44 +688,16 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
             imageReceiver.setImageCoords(cx - w / 2f, cy - h / 2f, w, h);
             blurImageReceiver.setImageCoords(cx - w / 2f, cy - h / 2f, w, h);
         } else {
-<<<<<<< HEAD
-            float padPlus = 0;
-            if (crossfadeProgress > 0.5f && crossfadeToColumnsCount != 9 && currentParentColumnsCount != 9) {
-                padPlus = 1;
-            }
-            imageReceiver.setImageCoords(leftpadding + padPlus, padPlus, imageWidth, imageHeight);
-            blurImageReceiver.setImageCoords(leftpadding + padPlus, padPlus, imageWidth, imageHeight);
-||||||| 21f7d109
-            float padPlus = 0;
-            if (crossfadeProgress > 0.5f && crossfadeToColumnsCount != 9 && currentParentColumnsCount != 9) {
-                padPlus = 1;
-            }
-            imageReceiver.setImageCoords(leftpadding + padPlus, padding + padPlus, imageWidth, imageHeight);
-            blurImageReceiver.setImageCoords(leftpadding + padPlus, padding + padPlus, imageWidth, imageHeight);
-=======
-            imageReceiver.setImageCoords(leftpadding, padding, imageWidth, imageHeight);
-            blurImageReceiver.setImageCoords(leftpadding, padding, imageWidth, imageHeight);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            imageReceiver.setImageCoords(leftpadding, 0, imageWidth, imageHeight);
+            blurImageReceiver.setImageCoords(leftpadding, 0, imageWidth, imageHeight);
         }
         // the radii as drawn: at a zoom's scale the cell is drawn smaller or larger
         final float corner = dp(18) / zoomScale, small = dp(1) / zoomScale, checked = dp(8) / zoomScale;
         imageReceiver.setRoundRadius(
-<<<<<<< HEAD
-            (int) lerp(isFirst && isTop ? dp(18) : dp(1), dp(12), checkBoxProgress),
-            (int) lerp(isLast  && isTop ? dp(18) : dp(1), dp(12), checkBoxProgress),
-            (int) lerp(dp(1), dp(12), checkBoxProgress),
-            (int) lerp(dp(1), dp(12), checkBoxProgress)
-||||||| 21f7d109
-            lerp(isFirst && isTop ? dp(18) : dp(1), dp(8), checkBoxProgress),
-            lerp(isLast  && isTop ? dp(18) : dp(1), dp(8), checkBoxProgress),
-            lerp(dp(1), dp(8), checkBoxProgress),
-            lerp(dp(1), dp(8), checkBoxProgress)
-=======
             (int) lerp(isFirst && isTop ? corner : small, checked, checkBoxProgress),
             (int) lerp(isLast  && isTop ? corner : small, checked, checkBoxProgress),
             (int) lerp(small, checked, checkBoxProgress),
             (int) lerp(small, checked, checkBoxProgress)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         );
         blurImageReceiver.setRoundRadius(imageReceiver.getRoundRadius());
         if (check2) {

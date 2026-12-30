@@ -2109,21 +2109,7 @@ public class MessageObject {
             replyMessageObject = new MessageObject(currentAccount, message.replyMessage, null, users, chats, sUsers, sChats, false, checkMediaExists, eid);
         }
 
-<<<<<<< HEAD
-||||||| 21f7d109
-        TLRPC.User fromUser = null;
-        if (message.from_id instanceof TLRPC.TL_peerUser) {
-            fromUser = getUser(users, sUsers, message.from_id.user_id);
-        }
-
-=======
-        TLGen_User fromUser = null;
-        if (message.from_id instanceof TLGen_Peer_peerUser) {
-            fromUser = getUser(users, sUsers, message.from_id.user_id);
-        }
-
         applySavedTranscription(message);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         updateMessageText(users, chats, sUsers, sChats);
         setType();
         if (generateLayout) {
@@ -3132,21 +3118,9 @@ public class MessageObject {
             } else {
                 messageText = replaceWithLink(getString(R.string.EventLogChangedEmojiPack), "un1", fromUser);
             }
-<<<<<<< HEAD
-        } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionChangeStickerSet) {
-            TLRPC.InputStickerSet newStickerset = ((TLRPC.TL_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
-            if (newStickerset == null || newStickerset instanceof TLRPC.TL_inputStickerSetEmpty) {
-||||||| 21f7d109
-        } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionChangeStickerSet) {
-            TLRPC.InputStickerSet newStickerset = ((TLRPC.TL_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
-            TLRPC.InputStickerSet oldStickerset = ((TLRPC.TL_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
-            if (newStickerset == null || newStickerset instanceof TLRPC.TL_inputStickerSetEmpty) {
-=======
         } else if (event.action instanceof TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionChangeStickerSet) {
             TLGen_InputStickerSet newStickerset = ((TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
-            TLGen_InputStickerSet oldStickerset = ((TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
             if (newStickerset == null || newStickerset instanceof TLGen_InputStickerSet_inputStickerSetEmpty) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 messageText = replaceWithLink(getString(R.string.EventLogRemovedStickersSet), "un1", fromUser);
             } else {
                 messageText = replaceWithLink(getString(R.string.EventLogChangedStickersSet), "un1", fromUser);
@@ -11431,25 +11405,9 @@ public class MessageObject {
         if (document == null) {
             return false;
         }
-<<<<<<< HEAD
-||||||| 21f7d109
-        TLRPC.InputStickerSet set = MessageObject.getInputStickerSet(document);
-=======
-        TLGen_InputStickerSet set = MessageObject.getInputStickerSet(document);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         for (int a = 0, N = document.attributes.size(); a < N; a++) {
             TLRPC.DocumentAttribute attribute = document.attributes.get(a);
             if (attribute instanceof TLRPC.TL_documentAttributeCustomEmoji) {
-<<<<<<< HEAD
-||||||| 21f7d109
-                if (attribute.stickerset instanceof TLRPC.TL_inputStickerSetID && attribute.stickerset.id == 1269403972611866647L) {
-                    return true;
-                }
-=======
-                if (attribute.stickerset instanceof TLGen_InputStickerSet_inputStickerSetID && attribute.stickerset.id == 1269403972611866647L) {
-                    return true;
-                }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 return ((TLRPC.TL_documentAttributeCustomEmoji) attribute).text_color;
             }
         }

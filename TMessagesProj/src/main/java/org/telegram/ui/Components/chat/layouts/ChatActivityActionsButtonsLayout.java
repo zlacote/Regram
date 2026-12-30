@@ -109,7 +109,6 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
     }
 
     private void addTextView(ButtonHolder button, String text, @DrawableRes int iconRes, boolean iconLeft) {
-<<<<<<< HEAD
         TextView textView = new TextView(getContext());
         textView.setText(text);
         textView.setGravity(Gravity.CENTER_VERTICAL);
@@ -118,34 +117,9 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
         textView.setCompoundDrawablePadding(AndroidUtilities.dp(6));
         ThemeBind.textColor(textView, Theme.key_glass_defaultText, resourcesProvider);
         textView.setTypeface(AndroidUtilities.bold());
-||||||| 21f7d109
-        TextView forwardButton = new TextView(getContext());
-        forwardButton.setText(text);
-        forwardButton.setGravity(Gravity.CENTER_VERTICAL);
-        forwardButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        forwardButton.setPadding(AndroidUtilities.dp(21), 0, AndroidUtilities.dp(21), 0);
-        forwardButton.setCompoundDrawablePadding(AndroidUtilities.dp(6));
-        ThemeBind.textColor(forwardButton, Theme.key_glass_defaultText, resourcesProvider);
-        forwardButton.setTypeface(AndroidUtilities.bold());
-=======
-        TextView forwardButton = new TextView(getContext());
-        forwardButton.setText(text);
-        forwardButton.setGravity(Gravity.CENTER_VERTICAL);
-        forwardButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        forwardButton.setPadding(AndroidUtilities.dp(21), 0, AndroidUtilities.dp(21), 0);
-        forwardButton.setCompoundDrawablePadding(AndroidUtilities.dp(6));
-        forwardButton.setTypeface(AndroidUtilities.bold());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         Drawable image = getContext().getResources().getDrawable(iconRes).mutate();
-<<<<<<< HEAD
         ThemeBind.drawableColorFilter(this, image, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         textView.setCompoundDrawablesWithIntrinsicBounds(iconLeft ? image : null, null, iconLeft ? null : image, null);
-||||||| 21f7d109
-        ThemeBind.drawableColorFilter(this, image, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
-        forwardButton.setCompoundDrawablesWithIntrinsicBounds(iconLeft ? image : null, null, iconLeft ? null : image, null);
-=======
-        forwardButton.setCompoundDrawablesWithIntrinsicBounds(iconLeft ? image : null, null, iconLeft ? null : image, null);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         button.textView = textView;
         button.icon = image;

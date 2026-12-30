@@ -4260,7 +4260,6 @@ public class EmojiView extends FrameLayout implements
             return;
         }
         emojiPackAlertOpened = true;
-<<<<<<< HEAD
         AndroidUtilities.runOnUIThread(() -> {
             if (getContext() == null) {
                 emojiPackAlertOpened = false;
@@ -4341,13 +4340,6 @@ public class EmojiView extends FrameLayout implements
             return;
         }
         TLRPC.TL_inputStickerSetID inputStickerSetID = new TLRPC.TL_inputStickerSetID();
-||||||| 21f7d109
-        ArrayList<TLRPC.InputStickerSet> inputStickerSets = new ArrayList<>(1);
-        TLRPC.TL_inputStickerSetID inputStickerSetID = new TLRPC.TL_inputStickerSetID();
-=======
-        ArrayList<TLGen_InputStickerSet> inputStickerSets = new ArrayList<>(1);
-        TLGen_InputStickerSet_inputStickerSetID inputStickerSetID = new TLGen_InputStickerSet_inputStickerSetID();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         inputStickerSetID.id = set.id;
         inputStickerSetID.access_hash = set.access_hash;
         openEmojiPackAlert(inputStickerSetID, null);
@@ -5582,7 +5574,6 @@ public class EmojiView extends FrameLayout implements
 
         SharedPreferences preferences = MessagesController.getEmojiSettings(currentAccount);
         featuredStickerSets.clear();
-<<<<<<< HEAD
         ArrayList<TLRPC.StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
 //        for (int a = 0, N = featured.size(); a < N; a++) {
 //            TLRPC.StickerSetCovered set = featured.get(a);
@@ -5591,25 +5582,6 @@ public class EmojiView extends FrameLayout implements
 //            }
 //            featuredStickerSets.add(set);
 //        }
-||||||| 21f7d109
-        ArrayList<TLRPC.StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
-        for (int a = 0, N = featured.size(); a < N; a++) {
-            TLRPC.StickerSetCovered set = featured.get(a);
-            if (mediaDataController.isStickerPackInstalled(set.set.id)) {
-                continue;
-            }
-            featuredStickerSets.add(set);
-        }
-=======
-        ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
-        for (int a = 0, N = featured.size(); a < N; a++) {
-            TLGen_StickerSetCovered set = featured.get(a);
-            if (mediaDataController.isStickerPackInstalled(set.set.id)) {
-                continue;
-            }
-            featuredStickerSets.add(set);
-        }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (trendingAdapter != null) {
             trendingAdapter.notifyDataSetChanged();
         }
@@ -7955,28 +7927,12 @@ public class EmojiView extends FrameLayout implements
             final MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
             ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedEmojiSets();
             featuredEmojiSets.clear();
-<<<<<<< HEAD
 //            for (int a = 0, N = featured.size(); a < N; a++) {
 //                TLRPC.StickerSetCovered set = featured.get(a);
 //                if ((!mediaDataController.isStickerPackInstalled(set.set.id) || installedEmojiSets.contains(set.set.id))) {
 //                    featuredEmojiSets.add(set);
 //                }
 //            }
-||||||| 21f7d109
-            for (int a = 0, N = featured.size(); a < N; a++) {
-                TLRPC.StickerSetCovered set = featured.get(a);
-                if (!mediaDataController.isStickerPackInstalled(set.set.id) || installedEmojiSets.contains(set.set.id)) {
-                    featuredEmojiSets.add(set);
-                }
-            }
-=======
-            for (int a = 0, N = featured.size(); a < N; a++) {
-                TLGen_StickerSetCovered set = featured.get(a);
-                if (!mediaDataController.isStickerPackInstalled(set.set.id) || installedEmojiSets.contains(set.set.id)) {
-                    featuredEmojiSets.add(set);
-                }
-            }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
             processEmoji(updateEmojipack);
             updateRows();

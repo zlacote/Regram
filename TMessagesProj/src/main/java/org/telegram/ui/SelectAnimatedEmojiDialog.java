@@ -1219,39 +1219,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     }
 
     private void onRecentLongClick() {
-<<<<<<< HEAD
-        AlertDialog alertDialog = new AlertDialog.Builder(getContext())
-                .setTitle(LocaleController.getString(R.string.ClearRecentReactionsAlertTitle))
-                .setMessage(LocaleController.getString(R.string.ClearRecentReactionsAlertMessage))
-                .setPositiveButton(LocaleController.getString(R.string.ClearButton), (dialog, which) -> {
-                    if (onRecentClearedListener != null) {
-                        onRecentClearedListener.onRecentCleared();
-                    }
-                })
-                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                .create();
-        alertDialog.show();
-        TextView button = (TextView) alertDialog.getButton(DialogInterface.BUTTON_POSITIVE);
-        if (button != null) {
-            button.setTextColor(Theme.getColor(Theme.key_text_RedBold));
-        }
-||||||| 21f7d109
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), null);
-        builder.setTitle(LocaleController.getString(R.string.ClearRecentEmojiStatusesTitle));
-        builder.setMessage(LocaleController.getString(R.string.ClearRecentEmojiStatusesText));
-        builder.setPositiveButton(LocaleController.getString(R.string.Clear), (dialogInterface, i) -> {
-            ConnectionsManager.getInstance(currentAccount).sendRequest(new TL_account.clearRecentEmojiStatuses(), null);
-            MediaDataController.getInstance(currentAccount).clearRecentEmojiStatuses();
-            updateRows(false, true);
-        });
-        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-        builder.setDimEnabled(false);
-        builder.setOnDismissListener(di -> {
-            setDim(0, true);
-        });
-        builder.show();
-        setDim(1f, true);
-=======
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), null);
         builder.setTitle(LocaleController.getString(R.string.ClearRecentEmojiStatusesTitle));
         builder.setMessage(LocaleController.getString(R.string.ClearRecentEmojiStatusesText));
@@ -1267,7 +1234,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         });
         builder.show();
         setDim(1f, true);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private boolean isLongPressEnabled = true;
@@ -4658,39 +4624,11 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     ImageReceiver imageReceiver;
                     if (imageView.empty) {
                         Drawable drawable = getPremiumStar();
-<<<<<<< HEAD
-                        float scale = badgePicker || type == TYPE_SET_REPLY_ICON || type == TYPE_EMOJI_STATUS_CHANNEL_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_SET_REPLY_ICON_BOTTOM || type == TYPE_AI_STYLE_ICON ? 1.3f : 1f;
-                        if (imageView.pressedProgress != 0 || imageView.selectedProgress > 0) {
-                            scale *= 0.8f + 0.2f * (1f - Math.max(imageView.selectedProgress * .8f, imageView.pressedProgress));
-                        }
-||||||| 21f7d109
-                        float scale = type == TYPE_SET_REPLY_ICON || type == TYPE_EMOJI_STATUS_CHANNEL_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_SET_REPLY_ICON_BOTTOM ? 1.3f : 1f;
-                        if (imageView.pressedProgress != 0 || imageView.selectedProgress > 0) {
-                            scale *= 0.8f + 0.2f * (1f - Math.max(imageView.selectedProgress * .8f, imageView.pressedProgress));
-                        }
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         if (drawable == null) {
                             continue;
                         }
                         drawable.setAlpha(255);
                         imageView.setDrawable(drawable);
-<<<<<<< HEAD
-                        imageView.imageReceiverToDraw = null;
-                        if (drawable instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawable).getImageReceiver() != null) {
-                            drawable.setColorFilter(premiumStarColorFilter);
-                            imageReceiver = ((AnimatedEmojiDrawable) drawable).getImageReceiver();
-                            imageReceiver.setEmojiPaused(SelectAnimatedEmojiDialog.this.paused);
-                            imageView.backgroundThreadDrawHolder[threadIndex] = imageReceiver.setDrawInBackgroundThread(imageView.backgroundThreadDrawHolder[threadIndex], threadIndex);
-                            imageView.backgroundThreadDrawHolder[threadIndex].time = time;
-                            imageView.backgroundThreadDrawHolder[threadIndex].setBounds(imageView.drawableBounds);
-                            imageView.imageReceiverToDraw = imageReceiver;
-                        }
-                        drawInBackgroundViews.add(imageView);
-||||||| 21f7d109
-                        drawInBackgroundViews.add(imageView);
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     } else {
                         float alpha = 1;
                         boolean animatedExpandIn = animateExpandStartTime > 0 && (SystemClock.elapsedRealtime() - animateExpandStartTime) < animateExpandDuration();
@@ -4743,82 +4681,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         imageView.imageReceiverToDraw = imageReceiver;
 
                         imageView.update(time);
-<<<<<<< HEAD
-
-                        int topOffset = 0; // (int) (imageView.getHeight() * .03f);
-                        int w = imageView.getWidth() - imageView.getPaddingLeft() - imageView.getPaddingRight();
-                        int h = imageView.getHeight() - imageView.getPaddingTop() - imageView.getPaddingBottom();
-                        AndroidUtilities.rectTmp2.set(imageView.getPaddingLeft(), imageView.getPaddingTop(), imageView.getWidth() - imageView.getPaddingRight(), imageView.getHeight() - imageView.getPaddingBottom());
-                        if (imageView.selected && type != TYPE_TOPIC_ICON && type != TYPE_AVATAR_CONSTRUCTOR) {
-                            AndroidUtilities.rectTmp2.set(
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerX() - AndroidUtilities.rectTmp2.width() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerY() - AndroidUtilities.rectTmp2.height() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerX() + AndroidUtilities.rectTmp2.width() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerY() + AndroidUtilities.rectTmp2.height() / 2f * 0.86f)
-                            );
-                        }
-                        AndroidUtilities.rectTmp2.offset(imageView.getLeft() + (int) imageView.getTranslationX() - startOffset, topOffset);
-                        imageView.backgroundThreadDrawHolder[threadIndex].setBounds(AndroidUtilities.rectTmp2);
-
-                        imageView.skewAlpha = 1f;
-                        imageView.skewIndex = i;
-
-                        drawInBackgroundViews.add(imageView);
-                    }
-                }
-            }
-
-            @Override
-            public void drawInBackground(Canvas canvas) {
-                for (int i = 0; i < drawInBackgroundViews.size(); i++) {
-                    ImageViewEmoji imageView = drawInBackgroundViews.get(i);
-                    if (!imageView.notDraw) {
-                        if (imageView.empty && imageView.imageReceiverToDraw == null) {
-                            imageView.drawable.setBounds(imageView.drawableBounds);
-                            imageView.drawable.draw(canvas);
-                        } else if (imageView.imageReceiverToDraw != null) {
-//                            imageView.drawable.setColorFilter(premiumStarColorFilter);
-                            imageView.imageReceiverToDraw.draw(canvas, imageView.backgroundThreadDrawHolder[threadIndex]);
-                        }
-||||||| 21f7d109
-
-                        int topOffset = 0; // (int) (imageView.getHeight() * .03f);
-                        int w = imageView.getWidth() - imageView.getPaddingLeft() - imageView.getPaddingRight();
-                        int h = imageView.getHeight() - imageView.getPaddingTop() - imageView.getPaddingBottom();
-                        AndroidUtilities.rectTmp2.set(imageView.getPaddingLeft(), imageView.getPaddingTop(), imageView.getWidth() - imageView.getPaddingRight(), imageView.getHeight() - imageView.getPaddingBottom());
-                        if (imageView.selected && type != TYPE_TOPIC_ICON && type != TYPE_AVATAR_CONSTRUCTOR) {
-                            AndroidUtilities.rectTmp2.set(
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerX() - AndroidUtilities.rectTmp2.width() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerY() - AndroidUtilities.rectTmp2.height() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerX() + AndroidUtilities.rectTmp2.width() / 2f * 0.86f),
-                                    (int) Math.round(AndroidUtilities.rectTmp2.centerY() + AndroidUtilities.rectTmp2.height() / 2f * 0.86f)
-                            );
-                        }
-                        AndroidUtilities.rectTmp2.offset(imageView.getLeft() + (int) imageView.getTranslationX() - startOffset, topOffset);
-                        imageView.backgroundThreadDrawHolder[threadIndex].setBounds(AndroidUtilities.rectTmp2);
-
-                        imageView.skewAlpha = 1f;
-                        imageView.skewIndex = i;
-
-                        drawInBackgroundViews.add(imageView);
-                    }
-                }
-            }
-
-            @Override
-            public void drawInBackground(Canvas canvas) {
-                for (int i = 0; i < drawInBackgroundViews.size(); i++) {
-                    ImageViewEmoji imageView = drawInBackgroundViews.get(i);
-                    if (!imageView.notDraw) {
-                        if (imageView.empty) {
-                            imageView.drawable.setBounds(imageView.drawableBounds);
-                            imageView.drawable.draw(canvas);
-                        } else if (imageView.imageReceiverToDraw != null) {
-//                            imageView.drawable.setColorFilter(premiumStarColorFilter);
-                            imageView.imageReceiverToDraw.draw(canvas, imageView.backgroundThreadDrawHolder[threadIndex]);
-                        }
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     }
                 }
             }

@@ -572,13 +572,9 @@ public final class RoundVideoSession {
     }
 
     private static final long DEFAULT_MAXIMUM_DURATION_MS = 60_000L;
-<<<<<<< HEAD
     private static final int DEFAULT_AUDIO_BITRATE = 64_000;
-||||||| 21f7d109
-=======
     /** Timescale of the video track MP4Builder writes, the unit of the display events' pts. */
     private static final int VIDEO_TIMESCALE = 90_000;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private static final long MINIMUM_TRIM_DURATION_MS = 800L;
     private static final long PREVIEW_PROGRESS_DELAY_MS = 33L;
 
@@ -1217,7 +1213,6 @@ public final class RoundVideoSession {
                 }
 
                 @Override
-<<<<<<< HEAD
                 public void onAudioAmplitude(double amplitude) {
                     mainHandler.post(() -> {
                         if (state == State.RECORDING) listener.onAudioAmplitude(amplitude);
@@ -1225,14 +1220,11 @@ public final class RoundVideoSession {
                 }
 
                 @Override
-||||||| 21f7d109
-=======
                 public void onKeyframe(long timelineUs, @NonNull Bitmap bitmap) {
                     mainHandler.post(() -> addKeyframe(timelineUs, bitmap));
                 }
 
                 @Override
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 public void onSegmentInterrupted(@NonNull Exception error) {
                     mainHandler.post(() -> handleSegmentInterrupted(error));
                 }

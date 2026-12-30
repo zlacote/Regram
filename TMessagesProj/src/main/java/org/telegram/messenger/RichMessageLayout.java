@@ -4398,61 +4398,7 @@ public class RichMessageLayout {
                 tableLayout.setCellPadding(dp(5), dp(5), dp(5));
             }
             tableLayout.setMinimumCellHeight(dp(block.compact ? 18 : 36));
-<<<<<<< HEAD
             tableLayout.addRows(block.rows);
-||||||| 21f7d109
-
-            int maxCols = 0;
-            if (!block.rows.isEmpty()) {
-                final TL_iv.pageTableRow row0 = block.rows.get(0);
-                for (int c = 0; c < row0.cells.size(); ++c) {
-                    final TL_iv.pageTableCell cell = row0.cells.get(c);
-                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
-                }
-            }
-            for (int r = 0; r < block.rows.size(); ++r) {
-                final TL_iv.pageTableRow row = block.rows.get(r);
-                int cols = 0;
-                for (int c = 0; c < row.cells.size(); ++c) {
-                    final TL_iv.pageTableCell cell = row.cells.get(c);
-                    final int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    final int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
-                    }
-                    cols += colspan;
-                }
-            }
-            tableLayout.setColumnCount(maxCols);
-=======
-
-            int maxCols = 0;
-            if (!block.rows.isEmpty()) {
-                final TLGen_PageTableRow row0 = block.rows.get(0);
-                for (int c = 0; c < row0.cells.size(); ++c) {
-                    final TLGen_PageTableCell cell = row0.cells.get(c);
-                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
-                }
-            }
-            for (int r = 0; r < block.rows.size(); ++r) {
-                final TLGen_PageTableRow row = block.rows.get(r);
-                int cols = 0;
-                for (int c = 0; c < row.cells.size(); ++c) {
-                    final TLGen_PageTableCell cell = row.cells.get(c);
-                    final int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    final int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
-                    }
-                    cols += colspan;
-                }
-            }
-            tableLayout.setColumnCount(maxCols);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
             tableLayout.measure(
                 View.MeasureSpec.makeMeasureSpec(this.maxWidth, View.MeasureSpec.UNSPECIFIED),
@@ -7827,43 +7773,6 @@ public class RichMessageLayout {
 
             String author = currentMessageObject != null ? currentMessageObject.getMusicAuthor(false) : null;
             String title = currentMessageObject != null ? currentMessageObject.getMusicTitle(false) : null;
-<<<<<<< HEAD
-            if (!TextUtils.isEmpty(title) || !TextUtils.isEmpty(author)) {
-                SpannableStringBuilder stringBuilder;
-                if (!TextUtils.isEmpty(title) && !TextUtils.isEmpty(author)) {
-                    stringBuilder = new SpannableStringBuilder(String.format("%s - %s", author, title));
-                } else if (!TextUtils.isEmpty(title)) {
-                    stringBuilder = new SpannableStringBuilder(title);
-                } else {
-                    stringBuilder = new SpannableStringBuilder(author);
-                }
-                if (!TextUtils.isEmpty(author)) {
-                    final TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold());
-                    stringBuilder.setSpan(span, 0, author.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-                }
-                audioTimePaint.setTextSize(dp(16));
-                final int titleWidth = seekBarWidth + dp(50);
-                final CharSequence stringFinal = TextUtils.ellipsize(stringBuilder, audioTimePaint, titleWidth, TextUtils.TruncateAt.END);
-                titleLayout = new StaticLayout(stringFinal, audioTimePaint, titleWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-||||||| 21f7d109
-            if (!TextUtils.isEmpty(title) || !TextUtils.isEmpty(author)) {
-                SpannableStringBuilder stringBuilder;
-                if (!TextUtils.isEmpty(title) && !TextUtils.isEmpty(author)) {
-                    stringBuilder = new SpannableStringBuilder(String.format("%s - %s", author, title));
-                } else if (!TextUtils.isEmpty(title)) {
-                    stringBuilder = new SpannableStringBuilder(title);
-                } else {
-                    stringBuilder = new SpannableStringBuilder(author);
-                }
-                if (!TextUtils.isEmpty(author)) {
-                    final TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold());
-                    stringBuilder.setSpan(span, 0, author.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-                }
-                audioTimePaint.setTextSize(dp(16));
-                final int titleWidth = seekBarWidth + dp(50);
-                final CharSequence stringFinal = TextUtils.ellipsize(stringBuilder, Theme.chat_audioTitlePaint, titleWidth, TextUtils.TruncateAt.END);
-                titleLayout = new StaticLayout(stringFinal, audioTimePaint, titleWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-=======
             if (TextUtils.isEmpty(title)) {
                 title = author;
                 author = null;
@@ -7874,7 +7783,6 @@ public class RichMessageLayout {
                 titlePaint.setTypeface(AndroidUtilities.bold());
                 final CharSequence titleFinal = TextUtils.ellipsize(title.replace('\n', ' '), titlePaint, textWidth, TextUtils.TruncateAt.END);
                 titleLayout = new StaticLayout(titleFinal, titlePaint, textWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 seekBarY = buttonY + (size - dp(30)) / 2 + dp(11);
             } else {
                 titleLayout = null;
@@ -8082,12 +7990,8 @@ public class RichMessageLayout {
                 root.isOut() ? Theme.key_chat_outMediaIconSelected : Theme.key_chat_inMediaIconSelected
             );
             radialProgress.setProgressColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileProgress : Theme.key_chat_inFileProgress));
-<<<<<<< HEAD
             radialProgress.setResourcesProvider(root.resourcesProvider);
-||||||| 21f7d109
-=======
             radialProgress.setMiniProgressBackgroundColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outLoader : Theme.key_chat_inLoader));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             radialProgress.draw(canvas);
 
             final boolean showSeekbar = MediaController.getInstance().isPlayingMessage(currentMessageObject);

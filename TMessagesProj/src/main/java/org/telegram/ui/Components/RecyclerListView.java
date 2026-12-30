@@ -1763,36 +1763,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         }
     }
 
-<<<<<<< HEAD
-    @Override
-    protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        try {
-            super.onLayout(changed, l, t, r, b);
-            if (fastScroll != null) {
-                selfOnLayout = true;
-                int topPadding = fastScroll.usePadding ? getPaddingTop() : fastScroll.topOffset;
-                t += topPadding;
-                if (fastScroll.isRtl) {
-                    fastScroll.layout(0, t, fastScroll.getMeasuredWidth(), t + fastScroll.getMeasuredHeight());
-                } else {
-                    int x = getMeasuredWidth() - fastScroll.getMeasuredWidth();
-                    fastScroll.layout(x, t, x + fastScroll.getMeasuredWidth(), t + fastScroll.getMeasuredHeight());
-                }
-                selfOnLayout = false;
-||||||| 21f7d109
-    @Override
-    protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        super.onLayout(changed, l, t, r, b);
-        if (fastScroll != null) {
-            selfOnLayout = true;
-            int topPadding = fastScroll.usePadding ? getPaddingTop() : fastScroll.topOffset;
-            t += topPadding;
-            if (fastScroll.isRtl) {
-                fastScroll.layout(0, t, fastScroll.getMeasuredWidth(), t + fastScroll.getMeasuredHeight());
-            } else {
-                int x = getMeasuredWidth() - fastScroll.getMeasuredWidth();
-                fastScroll.layout(x, t, x + fastScroll.getMeasuredWidth(), t + fastScroll.getMeasuredHeight());
-=======
     private void layoutFastScroll(int t) {
         if (fastScroll != null) {
             selfOnLayout = true;
@@ -1803,30 +1773,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             } else {
                 int x = getMeasuredWidth() - fastScroll.getMeasuredWidth();
                 fastScroll.layout(x, t, x + fastScroll.getMeasuredWidth(), t + fastScroll.getMeasuredHeight());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
-<<<<<<< HEAD
-            checkSection(false);
-            if (pendingHighlightPosition != null) {
-                highlightRowInternal(pendingHighlightPosition, 700, false);
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-            resetLayoutStateAfterException();
-            post(() -> {
-                try {
-                    getAdapter().notifyDataSetChanged();
-                } catch (Exception e2) {
-                    FileLog.e(e2);
-                }
-            });
-||||||| 21f7d109
-            selfOnLayout = false;
-        }
-        checkSection(false);
-        if (pendingHighlightPosition != null) {
-            highlightRowInternal(pendingHighlightPosition, 700, false);
-=======
             selfOnLayout = false;
         }
     }
@@ -1851,7 +1798,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         checkSection(false);
         if (pendingHighlightPosition != null) {
             highlightRowInternal(pendingHighlightPosition, 700, false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 

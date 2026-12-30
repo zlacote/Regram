@@ -11890,20 +11890,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         firstFrameView.setScaleType(ImageView.ScaleType.FIT_XY);
         aspectRatioFrameLayout.addView(firstFrameView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER));
 
-<<<<<<< HEAD
         videoSubtitlesView = VideoSubtitlesHelper.createSubtitlesView(parentActivity);
-        aspectRatioFrameLayout.addView(videoSubtitlesView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 16, 0, 16, 16));
+        aspectRatioFrameLayout.addView(videoSubtitlesView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         updateVideoSubtitlesMaxWidth(0);
 
-        pipPlaceholderView = new View(parentActivity);
-        aspectRatioFrameLayout.addView(pipPlaceholderView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
-||||||| 21f7d109
-        pipPlaceholderView = new View(parentActivity);
-        aspectRatioFrameLayout.addView(pipPlaceholderView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (sendPhotoType == SELECT_TYPE_AVATAR) {
             flashView = new View(parentActivity);
             flashView.setBackgroundColor(0xffffffff);
@@ -15279,7 +15269,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         } else if (fileLocation != null) {
             avatarsDialogId = object != null ? object.dialogId : 0;
             canEditAvatar = object != null && object.canEdit;
-<<<<<<< HEAD
             ImageLocation mainAvatarLocation = null;
             if (avatarsDialogId > 0) {
                 TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
@@ -15290,25 +15279,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
             if (imageLocation == null) {
                 imageLocation = mainAvatarLocation;
-||||||| 21f7d109
-            if (imageLocation == null && avatarsDialogId != 0) {
-                if (avatarsDialogId > 0) {
-                    TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
-                    imageLocation = ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_BIG);
-                } else {
-                    TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
-                    imageLocation = ImageLocation.getForUserOrChat(currentAccount, chat, ImageLocation.TYPE_BIG);
-                }
-=======
-            if (imageLocation == null && avatarsDialogId != 0) {
-                if (avatarsDialogId > 0) {
-                    TLGen_User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
-                    imageLocation = ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_BIG);
-                } else {
-                    TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
-                    imageLocation = ImageLocation.getForUserOrChat(currentAccount, chat, ImageLocation.TYPE_BIG);
-                }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             if (imageLocation == null) {
                 return;
@@ -15663,12 +15633,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             TransitionManager.beginDelayedTransition(itemsLayout, transitionSet);
         }
         menuItem.hideSubItem(gallery_menu_report);
-<<<<<<< HEAD
         updateSentFrom(null);
-||||||| 21f7d109
-=======
         menuItem.hideSubItem(gallery_menu_edit_caption);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         CharSequence title = null;
         editing = false;
@@ -22631,19 +22597,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         return true;
     }
 
-<<<<<<< HEAD
     private boolean enableSwipeToPiP() {
         // костыль с проверкой видимости, но тут реально хуй знает как ограничить везде, кроме просмотра видео в чате
         return (pipItem.getVisibility() == View.VISIBLE || menuItem.getVisibility() == View.VISIBLE && (menuItem.isSubItemVisible(gallery_menu_pip))) && ExteraConfig.getSwipeToPip() && pipAvailable && textureUploaded && videoPlayer != null && videoPlayer.getRepeatCount() == 0 && parentActivity != null && AndroidUtilities.checkInlinePermissions(parentActivity) && !(changingTextureView || switchingInlineMode || isInline);
     }
 
-||||||| 21f7d109
-    private boolean enableSwipeToPiP() {
-        return false;
-    }
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     @Override
     public boolean onDoubleTapEvent(MotionEvent e) {
         return false;
