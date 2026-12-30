@@ -868,7 +868,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        items.add(SettingCell.Factory.of(-2, 0xFF000000, 0xFF000000, R.drawable.ic_foreground, "Regram"));
+        items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, R.drawable.settings_features, getString(R.string.Preferences)));
 
         items.add(UItem.asShadow(null));
 
@@ -1001,6 +1002,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case -2:
+                presentSettingFragment(new com.regram.messenger.RegramPreferencesActivity());
+                break;
             case -1:
                 presentSettingFragment(new MainPreferencesActivity());
                 break;

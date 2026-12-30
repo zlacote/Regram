@@ -216,6 +216,10 @@ var disableNotificationDelay by BooleanPref(false)
 var filterZalgo by BooleanPref(true)
 var downloadSpeedBoost by IntegerPref(0)
 var uploadSpeedBoost by BooleanPref(false)
+// 0 keeps the limit the server suggests
+var largeQueueMaxActiveOperations by IntegerPref(0)
+var smallQueueMaxActiveOperations by IntegerPref(0)
+var downloadOriginalPriorityOrder by BooleanPref(true)
 var hidePhoneNumber by BooleanPref(false)
 var showIdAndDc by IntegerPref(1)
 var defaultProfileTab by EnumPref(DefaultProfileTab.DEFAULT)
@@ -230,7 +234,7 @@ fun setProxyDisabledOn(condition: ProxyDisableCondition, disable: Boolean) {
     doNotUseProxy = if (disable) doNotUseProxy or condition.flag else doNotUseProxy and condition.flag.inv()
 }
 
-var customSavePath by StringPref("exteraGram")
+var customSavePath by StringPref("Regram")
 
 var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()

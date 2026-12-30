@@ -272,7 +272,7 @@ public class LocaleUtils {
         try {
             return ApplicationLoader.applicationContext.getString(R.string.exteraAppName);
         } catch (Exception e) {
-            return "exteraGram";
+            return "Regram";
         }
     }
 

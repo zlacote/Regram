@@ -76,7 +76,16 @@ public class UpdaterUtils {
     @SuppressLint("StaticFieldLeak")
     private static AlertDialog dialog;
 
+    // Regram has no update feed yet; the one below belongs to exteraGram.
+    private static final boolean UPDATES_ENABLED = false;
+
     public static void getAppUpdate(Utilities.Callback2<TLGen_help_AppUpdate_appUpdate, TLRPC.TL_error> callback) {
+        if (!UPDATES_ENABLED) {
+            var disabled = new TLRPC.TL_error();
+            disabled.text = "NO_UPDATE_FEED";
+            callback.run(null, disabled);
+            return;
+        }
         RemoteUtils.getMessages((res, err) -> {
             if (err != null || res == null) {
                 callback.run(null, err);

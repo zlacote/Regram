@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="RegramDownloads">Загрузки</string>
+    <string name="RegramLargeDownloads">Одновременно больших файлов</string>
+    <string name="RegramSmallDownloads">Одновременно маленьких файлов</string>
+    <string name="RegramDownloadOrder">Классический порядок загрузки</string>
+    <string name="RegramDownloadsInfo">Сколько файлов качается одновременно. Если классический порядок выключен, только что запрошенный файл встаёт впереди ожидающих с тем же приоритетом.</string>
+</resources>

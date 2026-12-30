@@ -837,6 +837,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
             // the host draws the button's glass under the menu's until it is shown (see getGlassAlpha)
             bar.getMenuHostView().invalidate();
         }
+        clipPath.rewind();
+        clipPath.addRoundRect(bulgedRect, shapeRadii, Path.Direction.CW);
+        drawShadow(canvas, m * glassAlpha);
         if (glass != null) {
             // from the color of the button's glass (a tinted header) to the menu's
             glassColorsFactor = pillGlass ? Utilities.clamp01(m) : 1f;
@@ -868,8 +871,6 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         if (anchorTint != 0 && m < 1f) {
             anchorTintPaint.setColor(anchorTint);
             anchorTintPaint.setAlpha((int) (Color.alpha(anchorTint) * (1f - m)));
-            clipPath.rewind();
-            clipPath.addRoundRect(bulgedRect, shapeRadii, Path.Direction.CW);
             canvas.drawPath(clipPath, anchorTintPaint);
         }
 

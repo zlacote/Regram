@@ -48,7 +48,10 @@ public class FileLoaderPriorityQueue {
             }
         }
         for (int i = 0; i < allOperations.size(); i++) {
-            if (operation.getPriority() > allOperations.get(i).getPriority()) {
+            final boolean goesBefore = com.exteragram.messenger.ExteraConfig.getDownloadOriginalPriorityOrder()
+                    ? operation.getPriority() > allOperations.get(i).getPriority()
+                    : operation.getPriority() >= allOperations.get(i).getPriority();
+            if (goesBefore) {
                 index = i;
                 break;
             }
@@ -91,7 +94,10 @@ public class FileLoaderPriorityQueue {
         int activeCount = 0;
         int lastPriority = 0;
         boolean pauseAllNextOperations = false;
-        int max = type == TYPE_LARGE ? MessagesController.getInstance(currentAccount).config.largeQueueMaxActiveOperations.get() : MessagesController.getInstance(currentAccount).config.smallQueueMaxActiveOperations.get();
+        final int chosen = type == TYPE_LARGE
+                ? com.exteragram.messenger.ExteraConfig.getLargeQueueMaxActiveOperations()
+                : com.exteragram.messenger.ExteraConfig.getSmallQueueMaxActiveOperations();
+        int max = chosen > 0 ? chosen : type == TYPE_LARGE ? MessagesController.getInstance(currentAccount).config.largeQueueMaxActiveOperations.get() : MessagesController.getInstance(currentAccount).config.smallQueueMaxActiveOperations.get();
         int baseMax = max;
         int stalledSlots = 0;
         boolean hasActive = false;

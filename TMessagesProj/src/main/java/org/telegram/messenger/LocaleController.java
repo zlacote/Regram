@@ -1614,7 +1614,7 @@ public class LocaleController {
             return "LOC_ERR:" + key;
         }
         if (res == R.string.AppUpdate || "AppUpdate".equals(key)) {
-            value = value.replaceAll("Telegram", "exteraGram");
+            value = value.replaceAll("Telegram", "Regram");
         }
         return value;
     }
@@ -5058,6 +5058,15 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        String name = key;
+        if (name == null && stringRes != 0 && ApplicationLoader.applicationContext != null) {
+            name = ApplicationLoader.applicationContext.getResources().getResourceEntryName(stringRes);
+        }
+        return com.regram.messenger.Branding.apply(name, findString(key, stringRes, fallback));
+    }
+
+    @Nullable
+    private String findString(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
