@@ -245,7 +245,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             throw Exception(SAFE_MODE_ENABLE_ERROR)
         }
         if (!sdkInitialized) {
-            throw Exception("Python plugin SDK is not initialized")
+            throw Exception("Python plugin SDK is not initialized" + (AppUtils.lastPluginSdkError?.let { ": $it" } ?: ""))
         }
         basePluginClass?.let { return it }
 
@@ -397,6 +397,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             SDK_BETA = sdkIsBeta?.toJava(Boolean::class.java) ?: SDK_BETA
         } catch (e: Throwable) {
             FileLog.e("Failed to initialize Python SDK bootstrap", e)
+            AppUtils.lastPluginSdkError = e.stackTraceToString()
             try {
                 Updater.restoreSdkFromApk()
             } catch (restoreError: Throwable) {

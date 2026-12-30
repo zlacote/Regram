@@ -138,8 +138,14 @@ public class AppUtils {
 
     @Keep
     public static void log(final String msg) {
+        if (msg != null && msg.startsWith("[Plugins-PySdk]")) {
+            lastPluginSdkError = msg;
+        }
         logInternal(msg, null, 5);
     }
+
+    // why the plugin SDK did not start, shown together with the error it causes
+    public static volatile String lastPluginSdkError;
 
     @Keep
     public static void log(final Throwable throwable) {
