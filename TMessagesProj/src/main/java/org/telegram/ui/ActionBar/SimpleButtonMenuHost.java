@@ -146,6 +146,8 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
         return button;
     }
 
+    private ActionBarMenuItem overlayItem;
+
     @Override
     public void setMenuOverlay(@Nullable SimpleActionBarMenuOverlay overlay, @Nullable ActionBarMenuItem item) {
         final boolean shown = overlay != null;
@@ -153,13 +155,14 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
             return;
         }
         this.shown = shown;
+        overlayItem = item;
         onShown(button, shown);
     }
 
     /** The overlay draws the button inside the growing menu. */
     protected void onShown(@NonNull View button, boolean shown) {
         if (shown) {
-            hidesButton = item == null;
+            hidesButton = overlayItem == null;
             if (hidesButton) {
                 buttonVisibility = button.getVisibility();
                 button.setVisibility(View.INVISIBLE);

@@ -116,7 +116,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private final FlashViews.ImageViewInvertable switchCameraButton;
     private final FlashViews.ImageViewInvertable flashButton;
     private final ImageView muteImageView;
-    private final FlashViews flashViews;
     private final InstantCameraZoomSlider zoomSlider;
     private final int[] screenPosition = new int[2];
     private final Matrix previewBitmapMatrix = new Matrix();

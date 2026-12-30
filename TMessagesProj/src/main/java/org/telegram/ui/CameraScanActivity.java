@@ -962,8 +962,7 @@ public class CameraScanActivity extends BaseFragment {
             galleryPickerAlert.onDestroy();
         }
         final var chatAttachAlert = galleryPickerAlert = new ChatAttachAlert(getParentActivity(), this, false, false, false, resourceProvider);
-        chatAttachAlert.drawNavigationBar = true;
-        chatAttachAlert.setupPhotoPicker(LocaleController.getString(R.string.ChoosePhoto));
+                chatAttachAlert.setupPhotoPicker(LocaleController.getString(R.string.ChoosePhoto));
         chatAttachAlert.setMaxSelectedPhotos(1, false);
         chatAttachAlert.setDelegate(new ChatAttachAlert.ChatAttachViewDelegate() {
             @Override

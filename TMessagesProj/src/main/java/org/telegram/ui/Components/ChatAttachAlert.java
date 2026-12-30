@@ -7769,11 +7769,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         updateCameraButtonVisibility();
     }
 
-    @Override
-    protected boolean canDismissWithSwipe() {
-        return false;
-    }
-
     public void updateCountButton(int animated) {
         if (viewChangeAnimator != null) {
             return;

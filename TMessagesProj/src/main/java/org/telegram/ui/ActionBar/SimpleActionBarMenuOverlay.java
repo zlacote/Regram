@@ -429,6 +429,41 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         layout.setEdgeRowsInset(edgeInset);
     }
 
+    private void startItemsCascade(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
+        final float offset = dp(pillBelow ? ITEM_CASCADE_OFFSET : -ITEM_CASCADE_OFFSET);
+        final int count = content.getItemsCount();
+        int index = 0;
+        for (int i = 0; i < count; i++) {
+            final View child = content.getItemAt(pillBelow ? count - 1 - i : i);
+            if (child == null || child.getVisibility() != VISIBLE || child instanceof ActionBarPopupWindow.GapView) {
+                continue;
+            }
+            child.animate().cancel();
+            child.setAlpha(0f);
+            child.setTranslationY(offset);
+            child.animate()
+                .alpha(child.isEnabled() ? 1f : 0.5f)
+                .translationY(0)
+                .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
+                .setStartDelay(ITEM_CASCADE_START_DELAY + index * ITEM_CASCADE_STEP)
+                .setDuration(ITEM_CASCADE_DURATION)
+                .start();
+            index++;
+        }
+    }
+
+    private void resetItemsCascade(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
+        for (int i = 0, count = content.getItemsCount(); i < count; i++) {
+            final View child = content.getItemAt(i);
+            if (child == null || child instanceof ActionBarPopupWindow.GapView) {
+                continue;
+            }
+            child.animate().cancel();
+            child.setTranslationY(0);
+            child.setAlpha(child.isEnabled() ? 1f : 0.5f);
+        }
+    }
+
     private void restorePopupLook() {
         for (int i = 0; i < popupStates.size(); i++) {
             popupStates.get(i).restore();
@@ -445,7 +480,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
 
     private void prepareContent(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
         // the glass is drawn by the overlay: no popup background, rows to the edges of the shape
-        takeOffPopupLook(content);
+        takeOffPopupLook(content, 0);
         content.setTranslationX(0);
         content.setTranslationY(0);
         content.setAlpha(1f);

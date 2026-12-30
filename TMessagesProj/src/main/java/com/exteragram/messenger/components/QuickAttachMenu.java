@@ -153,19 +153,9 @@ public class QuickAttachMenu extends QuickTilesMenu {
 
     @Override
     protected void load() {
-        MediaController.AlbumEntry album = MediaController.allMediaAlbumEntry;
-        ArrayList<MediaController.PhotoEntry> cached = album == null ? null : new ArrayList<>(album.photos.subList(0, Math.min(slots - 1, album.photos.size())));
         File thumbFile = new File(ApplicationLoader.getFilesDirFixed(), "cthumb.jpg");
         long thumbModified = thumbFile.lastModified();
         Bitmap knownThumb = thumbModified == cameraThumbModified ? cameraThumbCache : null;
-        if (cached != null && thumbModified == cameraThumbModified) {
-            showContent(knownThumb, cached);
-            return;
-        }
-        if (album == null && !galleryRequested) {
-            galleryRequested = true;
-            MediaController.loadGalleryPhotosAlbums(0);
-        }
         int count = slots - 1;
         Utilities.globalQueue.postRunnable(() -> {
             Bitmap thumb = knownThumb;
@@ -176,7 +166,7 @@ public class QuickAttachMenu extends QuickTilesMenu {
                     FileLog.e(e);
                 }
             }
-            ArrayList<MediaController.PhotoEntry> photos = cached != null ? cached : queryRecentPhotos(count);
+            ArrayList<MediaController.PhotoEntry> photos = queryRecentPhotos(count);
             Bitmap cameraThumb = thumb;
             AndroidUtilities.runOnUIThread(() -> {
                 cameraThumbCache = cameraThumb;
