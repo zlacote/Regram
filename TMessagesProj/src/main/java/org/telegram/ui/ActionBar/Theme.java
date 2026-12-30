@@ -773,6 +773,9 @@ public class Theme {
         }
 
         public File saveToFile() {
+            if (parentTheme == null) {
+                return null;
+            }
             File dir = AndroidUtilities.getSharingDirectory();
             dir.mkdirs();
             File path = new File(dir, String.format(Locale.US, "%s_%d.attheme", parentTheme.getKey(), id));
@@ -793,17 +796,8 @@ public class Theme {
                     selectedColor = 0xffffffff;
                 }
                 int selectedGradientColor1 = currentColors.get(key_chat_wallpaper_gradient_to1);
-                if (selectedGradientColor1 == 0) {
-                    selectedGradientColor1 = 0;
-                }
                 int selectedGradientColor2 = currentColors.get(key_chat_wallpaper_gradient_to2);
-                if (selectedGradientColor2 == 0) {
-                    selectedGradientColor2 = 0;
-                }
                 int selectedGradientColor3 = currentColors.get(key_chat_wallpaper_gradient_to3);
-                if (selectedGradientColor3 == 0) {
-                    selectedGradientColor3 = 0;
-                }
                 int selectedGradientRotation = currentColors.get(key_chat_wallpaper_gradient_rotation);
                 if (selectedGradientRotation == 0) {
                     selectedGradientRotation = 45;
@@ -842,23 +836,13 @@ public class Theme {
                     result.append(keyName).append("=").append(color).append("\n");
                 }
             }
-            FileOutputStream stream = null;
-            try {
-                stream = new FileOutputStream(path);
+            try (FileOutputStream stream = new FileOutputStream(path)) {
                 stream.write(AndroidUtilities.getStringBytes(result.toString()));
                 if (!TextUtils.isEmpty(wallpaperLink)) {
                     stream.write(AndroidUtilities.getStringBytes("WLS=" + wallpaperLink + "\n"));
                 }
             } catch (Exception e) {
                 FileLog.e(e);
-            } finally {
-                try {
-                    if (stream != null) {
-                        stream.close();
-                    }
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
             }
             return path;
         }
@@ -1338,6 +1322,9 @@ public class Theme {
             if (currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return true;
             }
+            if (themeAccentsMap == null) {
+                return false;
+            }
             ThemeAccent defaultAccent = themeAccentsMap.get(DEFALT_THEME_ACCENT_ID);
             ThemeAccent accent = themeAccentsMap.get(currentAccentId);
             if (defaultAccent == null || accent == null) {
@@ -1356,6 +1343,9 @@ public class Theme {
             }
             if (currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return true;
+            }
+            if (themeAccentsMap == null) {
+                return false;
             }
             ThemeAccent defaultAccent = themeAccentsMap.get(DEFALT_THEME_ACCENT_ID);
             ThemeAccent accent = themeAccentsMap.get(currentAccentId);
@@ -1376,6 +1366,9 @@ public class Theme {
             }
             if (currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return true;
+            }
+            if (themeAccentsMap == null) {
+                return false;
             }
             ThemeAccent defaultAccent = themeAccentsMap.get(DEFALT_THEME_ACCENT_ID);
             ThemeAccent accent = themeAccentsMap.get(currentAccentId);
@@ -1399,7 +1392,7 @@ public class Theme {
             } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
                 isDark = LIGHT;
             }
-            if (isDark == UNKNOWN) {
+            if (isDark == UNKNOWN && pathToFile != null) {
                 String[] wallpaperLink = new String[1];
                 SparseIntArray colors = getThemeFileValues(new File(pathToFile), null, wallpaperLink);
                 checkIsDark(colors, this);
@@ -1757,15 +1750,25 @@ public class Theme {
         }
 
         public int getAccentColor(int id) {
-            ThemeAccent accent = themeAccentsMap.get(id);
+            ThemeAccent accent = themeAccentsMap != null ? themeAccentsMap.get(id) : null;
             return accent != null ? accent.accentColor : 0;
         }
 
         public boolean createBackground(File file, String toPath) {
+            if (file == null || TextUtils.isEmpty(toPath)) {
+                return false;
+            }
             try {
                 Bitmap bitmap = AndroidUtilities.getScaledBitmap(dp(640), dp(360), file.getAbsolutePath(), null, 0);
-                if (bitmap != null && patternBgColor != 0) {
-                    Bitmap finalBitmap = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), bitmap.getConfig());
+                if (bitmap == null) {
+                    return false;
+                }
+                if (patternBgColor != 0) {
+                    Bitmap.Config config = bitmap.getConfig();
+                    if (config == null) {
+                        config = Bitmap.Config.ARGB_8888;
+                    }
+                    Bitmap finalBitmap = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), config);
                     Canvas canvas = new Canvas(finalBitmap);
                     int patternColor;
                     if (patternBgGradientColor2 != 0) {
@@ -1789,7 +1792,7 @@ public class Theme {
                 if (isBlured) {
                     bitmap = Utilities.blurWallpaper(bitmap);
                 }
-                return WallpaperFiles.saveBitmap(bitmap, patternBgGradientColor2 != 0 ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 87, new File(toPath));
+                return bitmap != null && WallpaperFiles.saveBitmap(bitmap, patternBgGradientColor2 != 0 ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 87, new File(toPath));
             } catch (Throwable e) {
                 FileLog.e(e);
             }
