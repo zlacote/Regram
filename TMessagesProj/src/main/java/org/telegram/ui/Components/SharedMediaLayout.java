@@ -2275,6 +2275,21 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             var existingCollections = getStoriesController().getStoryAlbumsList(dialog_id, false);
             boolean hasCollections = existingCollections != null && !existingCollections.collections.isEmpty();
 
+            if (isSelfStories || hasCollections) {
+                storiesContainer = new ProfileStoriesCollectionTabs(
+                        context,
+                        getStoriesController().getStoryAlbumsList(dialog_id),
+                        new ProfileStoriesCollectionTabs.Delegate() {
+                            @Override
+                            public void onTabAlbumSelected(int albumId, boolean forward) {
+                                if (albumId <= 0) {
+                                    openStoryTabIdPage(SharedMediaLayout.TAB_STORIES, forward);
+                                } else {
+                                    StoryAlbumData data = storyAlbums_getByAlbumId(albumId);
+                                    openStoryTabIdPage(data.tabType, forward);
+                                }
+                            }
+
                     @Override
                     public void onTabAlbumScrollEnd(int albumId) {
                         onPageMediaProgress(1f);
@@ -2346,103 +2361,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         for (MediaPage mp : mediaPages) {
                             if (mp != null && mp.listView != null) {
                                 final int paddingTopOld = mp.listView.getPaddingTop();
-                                mp.listView.setPadding(
-                                    mp.listView.getPaddingLeft(),
-                                    getPagePaddingTop(mp.selectedType),
-                                    mp.listView.getPaddingRight(),
-                                    mp.listView.hintPaddingBottom = getPagePaddingBottom(isStoriesView())
-                                );
-                                // already laid out items keep their position on padding change, so shift them along with tabs
-                                final int scroll = paddingTopOld - mp.listView.getPaddingTop();
-                                if (scroll != 0) {
-                                    AndroidUtilities.doOnLayout(mp.listView, () -> mp.listView.scrollBy(0, scroll));
-                                }
-                            }
-
-                            @Override
-                            public void onTabAlbumScrollEnd(int albumId) {
-                                onPageMediaProgress(1f);
-                            }
-
-                            @Override
-                            public void onTabAlbumAnimationUpdate(float progress) {
-                                onPageMediaProgress(progress);
-                            }
-
-                            @Override
-                            public void onTabAlbumCreateCollection() {
-                                AlertsCreator.createStoriesAlbumEnterNameForCreate(context, parent, overlayResourcesProvider, name -> {
-                                    getStoriesController().createAlbum(dialog_id, name, SharedMediaLayout.this::onStoryAlbumCreate);
-                                });
-                            }
-
-                            @Override
-                            public void onTabAlbumLongClick(View view, int albumId) {
-                                if (!getStoriesController().canEditStoryAlbums(dialog_id)) {
-                                    return;
-                                }
-
-                                ItemOptions o = ItemOptions.makeOptions(profileActivity, view)
-                                        .setScrimViewBackground(new Drawable() {
-                                            private final Drawable bg = Theme.createRoundRectDrawable(dp(16), dp(16), Theme.blendOver(
-                                                    Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider),
-                                                    Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider), 0.04f)
-                                            ));
-                                            private final Rect bgBounds = new Rect();
-
-                                            @Override
-                                            public void draw(@NonNull Canvas canvas) {
-                                                bgBounds.set(getBounds());
-                                                bgBounds.inset(dp(2), dp(8));
-                                                bg.setBounds(bgBounds);
-                                                bg.draw(canvas);
-                                            }
-
-                                            @Override
-                                            public void setAlpha(int alpha) {
-                                                bg.setAlpha(alpha);
-                                            }
-
-                                            @Override
-                                            public void setColorFilter(@Nullable ColorFilter colorFilter) {
-                                            }
-
-                                            @Override
-                                            public int getOpacity() {
-                                                return PixelFormat.TRANSPARENT;
-                                            }
-                                        });
-                                o.add(R.drawable.menu_add_stories, getString(R.string.StoriesAlbumMenuAddStories), () -> openAddStoriesToAlbumSheet(profileActivity, dialog_id, albumId));
-                                addStoryAlbumShareItemOptions(popupOptions(o), profileActivity, dialog_id, albumId);
-                                o.add(R.drawable.msg_edit, getString(R.string.StoriesAlbumMenuEditName), () -> openRenameStoriesAlbumAlert(profileActivity, dialog_id, albumId));
-                                o.add(R.drawable.tabs_reorder, getString(R.string.StoriesAlbumMenuReorder), () -> startAlbumsReorder(albumId));
-                                o.add(R.drawable.msg_delete, getString(R.string.StoriesAlbumMenuDeleteAlbum), true, () -> openDeleteStoriesAlbumAlert(profileActivity, dialog_id, albumId));
-                                o.show();
-                            }
-                        }) {
-
-                    @Override
-                    protected void updatedReordering(boolean reordering) {
-                        saveItem.setVisibility(VISIBLE);
-                        saveItem.animate()
-                                .alpha(reordering ? 1.0f : 0.0f)
-                                .scaleX(reordering ? 1.0f : 0.4f)
-                                .scaleY(reordering ? 1.0f : 0.4f)
-                                .withEndAction(() -> {
-                                    if (!reordering) saveItem.setVisibility(GONE);
-                                })
-                                .start();
-                        updateOptionsSearch(true);
-                        onReorderingChanged();
-                    }
-
-                    @Override
-                    protected void onVisibilityChange(float factor) {
-                        super.onVisibilityChange(factor);
-                        if (mediaPages != null) {
-                            for (MediaPage mp : mediaPages) {
-                                if (mp != null && mp.listView != null) {
-                                    final int paddingTopOld = mp.listView.getPaddingTop();
                                     mp.listView.setPadding(
                                             mp.listView.getPaddingLeft(),
                                             getPagePaddingTop(mp.selectedType),

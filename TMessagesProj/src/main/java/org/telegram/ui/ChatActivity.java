@@ -9213,9 +9213,6 @@ public class ChatActivity extends BaseFragment implements
                                         }
                                         showBottomOverlayProgress(false, true);
                                         return false;
-                                    }
-                                    showBottomOverlayProgress(false, true);
-                                    return false;
                                 }, null, isNewsChannel()
                             );
                         } else {
@@ -13386,7 +13383,7 @@ public class ChatActivity extends BaseFragment implements
         }
         float pinnedViewH = Math.max(newsReservePinned ? dp(48 + 7) : 0, ChatHeaderUiHelper.getFinalTopPanelHeight(getTopPanelHeightWithPadding(dp(7)), parentChatActivity != null ? parentChatActivity.topPanelLayout : topPanelLayout)
             + (actionBarSearchTags != null ? dp((28 + 7) * actionBarSearchTags.shownT) : 0)
-            + ChatHeaderUiHelper.getFinalTopPanelHeight(dp(36 + 7) * getHashtagTabsShownT(), getHashtagTabsShownT());
+            + ChatHeaderUiHelper.getFinalTopPanelHeight(dp(36 + 7) * getHashtagTabsShownT(), getHashtagTabsShownT()));
 
         float oldPadding = chatListViewPaddingTop;
         chatListViewPaddingTop = dp(4) + contentPaddingTop + (paddingTopHeight = pinnedViewH)
@@ -24715,35 +24712,12 @@ public class ChatActivity extends BaseFragment implements
                     if (!messages.isEmpty()) {
                         messages.get(messages.size() - 1).stableId = lastStableId++;
                     }
-                    if (reversed || !addDateObjects) {
+                    if (reversed || !addDateObjects || messages.isEmpty()) {
                         messages.add(dateObj);
                     } else {
-                        Calendar calendar = Calendar.getInstance();
-                        calendar.setTimeInMillis(((long) obj.messageOwner.date) * 1000);
-                        calendar.set(Calendar.HOUR_OF_DAY, 0);
-                        calendar.set(Calendar.MINUTE, 0);
-                        calendar.set(Calendar.SECOND, 0);
-                        calendar.set(Calendar.MILLISECOND, 0);
-                        msg.date = (int) (calendar.getTimeInMillis() / 1000);
+                        messages.add(messages.size() - 1, dateObj);
                     }
-                    MessageObject dateObj = new MessageObject(currentAccount, msg, false, false);
-                    dateObj.type = MessageObject.TYPE_DATE;
-                    dateObj.contentType = 1;
-                    dateObj.isDateObject = true;
-                    dateObj.isVideoConversionObject = true;
-                    dateObj.stableId = getStableIdForConversionObject(obj.getId());
-                    if (load_type == 1) {
-                        messages.add(0, dateObj);
-                    } else {
-                        if (!messages.isEmpty()) {
-                            messages.get(messages.size() - 1).stableId = lastStableId++;
-                        }
-                        if (reversed || !addDateObjects || messages.isEmpty()) {
-                            messages.add(dateObj);
-                        } else {
-                            messages.add(messages.size() - 1, dateObj);
-                        }
-                    }
+                }
                     conversionMessages.put(obj.getId(), dateObj);
                     newRowsCount++;
                 }
@@ -24874,6 +24848,7 @@ public class ChatActivity extends BaseFragment implements
                         top = getScrollingOffsetForView(v);
                         break;
                     }
+                }
 
                 if (!universalNotify && !postponedScroll) {
                     chatAdapter.notifyItemRangeInserted(isFeedSearch() ? chatAdapter.messagesStartRow : 1, newRowsCount);

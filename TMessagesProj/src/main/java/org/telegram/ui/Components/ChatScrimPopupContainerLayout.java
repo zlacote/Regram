@@ -50,11 +50,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
             final LayoutParams popupLayoutParams = (LayoutParams) popupWindowLayout.getLayoutParams();
             tooSmall = popupWindowLayout.getMeasuredWidth() + popupLayoutParams.leftMargin + popupLayoutParams.rightMargin > MeasureSpec.getSize(widthMeasureSpec);
         }
-        if (reactionsLayout != null && popupWindowLayout != null) {
-            reactionsLayout.getLayoutParams().width = LayoutHelper.WRAP_CONTENT;
-            ((LayoutParams) reactionsLayout.getLayoutParams()).rightMargin = 0;
-            popupLayoutLeftOffset = 0;
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 

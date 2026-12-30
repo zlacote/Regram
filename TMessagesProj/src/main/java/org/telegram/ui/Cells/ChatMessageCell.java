@@ -24581,11 +24581,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return;
         }
         if (hideStickerTime && !stickerTimeSelectionVisible) {
+            return;
+        }
         if (!morphDraws(MORPH_TIME) || stylePreview != null && isCompactIn() && !isCompactTimeInName() || isCompactRunFollowUp()) {
             alpha = 0;
-        }
-        if (!drawFromPinchToZoom && delegate != null && delegate.getPinchToZoomHelper() != null && delegate.getPinchToZoomHelper().isInOverlayModeFor(this) && shouldDrawTimeOnMedia()) {
-            return;
         }
         if (currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
             return;

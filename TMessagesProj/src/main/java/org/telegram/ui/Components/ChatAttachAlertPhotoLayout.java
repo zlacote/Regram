@@ -2995,9 +2995,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             // right above the sheet
             final ViewGroup root = parentAlert.getContainer();
             root.addView(cameraView, root.indexOfChild(parentAlert.getSheetContainer()) + 1, new FrameLayout.LayoutParams(itemSize, itemSize));
-            cameraView.setDelegate(new CameraView.CameraViewDelegate() {
-                @Override
-                public void onCameraInit() {
+            cameraView.setDelegate(() -> {
                     if (cameraView == null || cameraView.getCameraSession() == null) {
                         // the camera was released (another tab) before it finished opening
                         return;
@@ -3019,14 +3017,6 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                             flashModeButton[a].setTranslationY(0.0f);
                         }
                     }
-                } else {
-                    setCameraFlashModeIcon(flashModeButton[0], cameraView.getCameraSession().getCurrentFlashMode());
-                    for (int a = 0; a < 2; a++) {
-                        flashModeButton[a].setVisibility(a == 0 ? View.VISIBLE : View.INVISIBLE);
-                        flashModeButton[a].setAlpha(a == 0 && cameraOpened ? 1.0f : 0.0f);
-                        flashModeButton[a].setTranslationY(0.0f);
-                    }
-                }
                 switchCameraButton.setImageResource(cameraView.isFrontface() ? R.drawable.camera_revert1 : R.drawable.camera_revert2);
                 switchCameraButton.setVisibility(cameraView.hasFrontFaceCamera() ? View.VISIBLE : View.INVISIBLE);
                 if (!cameraOpened) {
