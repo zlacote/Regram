@@ -32,6 +32,7 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
         items.add(UItem.asHeader(getString(R.string.Links)))
         items.add(UItem.asButton(SOURCE, R.drawable.msg_link2, getString(R.string.SourceCode)))
+        items.add(UItem.asButton(BASED_ON, R.drawable.msg_info, "Based on exteraGram"))
         items.add(UItem.asShadow())
     }
 
@@ -39,6 +40,7 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
         when (item.id) {
             DOWNLOADS -> presentFragment(RegramDownloadsActivity())
             SOURCE -> Browser.openUrl(parentActivity, "https://github.com/zlacote/regram")
+            BASED_ON -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
     }
 
@@ -48,5 +50,6 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
     private companion object {
         const val DOWNLOADS = 1
         const val SOURCE = 2
+        const val BASED_ON = 3
     }
 }
