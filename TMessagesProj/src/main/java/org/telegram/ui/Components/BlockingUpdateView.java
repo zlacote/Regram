@@ -275,7 +275,8 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
         progressAnimation.start();
     }
 
-    public void show(int account, boolean check) {
+    public void show(int account, TLGen_help_AppUpdate_appUpdate update, boolean check) {
+        appUpdate = update;
         pressCount = 0;
         accountNum = account;
         if (appUpdate.document instanceof TLRPC.TL_document) {

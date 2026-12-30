@@ -1688,7 +1688,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             blockingUpdateView = new BlockingUpdateView(LaunchActivity.this, update);
             drawerLayoutContainer.addView(blockingUpdateView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         }
-        blockingUpdateView.show(account, check);
+        blockingUpdateView.show(account, update, check);
     }
 
     private void showTosActivity(int account, TLGen_help_TermsOfService tos) {

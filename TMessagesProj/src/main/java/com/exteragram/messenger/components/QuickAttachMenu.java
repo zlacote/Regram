@@ -38,7 +38,10 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.GalleryPhotoPool;
 import org.telegram.messenger.MediaController;
+import org.telegram.utils.gallery.GallerySnapshot;
+import org.telegram.utils.gallery.GalleryStore;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
@@ -153,9 +156,27 @@ public class QuickAttachMenu extends QuickTilesMenu {
 
     @Override
     protected void load() {
+        GalleryStore store = GalleryStore.peek();
+        GallerySnapshot gallery = store == null ? null : store.snapshot();
+        ArrayList<MediaController.PhotoEntry> cached = null;
+        if (gallery != null && gallery.allPhotos != null) {
+            cached = new ArrayList<>();
+            for (int i = 0, n = Math.min(slots - 1, gallery.allPhotos.size()); i < n; i++) {
+                cached.add(GalleryPhotoPool.newEntry(gallery.allPhotos.items[i]));
+            }
+        }
         File thumbFile = new File(ApplicationLoader.getFilesDirFixed(), "cthumb.jpg");
         long thumbModified = thumbFile.lastModified();
         Bitmap knownThumb = thumbModified == cameraThumbModified ? cameraThumbCache : null;
+        if (cached != null && thumbModified == cameraThumbModified) {
+            showContent(knownThumb, cached);
+            return;
+        }
+        if (gallery == null && !galleryRequested) {
+            galleryRequested = true;
+            MediaController.loadGalleryPhotosAlbums(0);
+        }
+        ArrayList<MediaController.PhotoEntry> recent = cached;
         int count = slots - 1;
         Utilities.globalQueue.postRunnable(() -> {
             Bitmap thumb = knownThumb;
@@ -166,7 +187,7 @@ public class QuickAttachMenu extends QuickTilesMenu {
                     FileLog.e(e);
                 }
             }
-            ArrayList<MediaController.PhotoEntry> photos = queryRecentPhotos(count);
+            ArrayList<MediaController.PhotoEntry> photos = recent != null ? recent : queryRecentPhotos(count);
             Bitmap cameraThumb = thumb;
             AndroidUtilities.runOnUIThread(() -> {
                 cameraThumbCache = cameraThumb;

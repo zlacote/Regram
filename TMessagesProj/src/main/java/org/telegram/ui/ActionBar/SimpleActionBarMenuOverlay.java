@@ -426,6 +426,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         layout.setBackground(null);
         layout.setBackgroundDrawable(null);
         layout.setPadding(0, 0, 0, 0);
+        layout.setItemsSelectorOverride(ITEM_PRESS_PILL_RADIUS, ITEM_PRESS_GAP, ITEM_EXTRA_HEIGHT);
         layout.setEdgeRowsInset(edgeInset);
     }
 
@@ -808,9 +809,10 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         shapeRadii[4] = shapeRadii[5] = shapeRadii[6] = shapeRadii[7] = radius;
         bulgedRect.set(shapeRect.left, shapeRect.top - bulge, shapeRect.right, shapeRect.bottom);
 
-        // a light dim of the screen
-        dimPaint.setAlpha((int) ((bar != null && bar.getMenuDimAlpha() >= 0 ? bar.getMenuDimAlpha() : 0x1A) * m)); // [VOICE-LIVE-AI] a host may dim more
+        // exteraGram: the menu has a shadow instead of a dim of the screen, only hosts that ask for a dim get one
         final View lifted = bar.getMenuLiftedView();
+        final int dim = bar.getMenuDimAlpha();
+        dimPaint.setAlpha((int) ((dim >= 0 ? dim : lifted != null ? 0x1A : 0) * m));
         if (lifted != null && lifted.isAttachedToWindow() && m > 0.004f) {
             drawDimAround(canvas, lifted, m);
         } else {

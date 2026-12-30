@@ -1106,12 +1106,8 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
         setServiceFillOrigin(0, 0);
 
         float backgroundAlpha = 1f;
-        // compact mode has a solid background, keep the floating date opaque too
-        final float floatingAlpha = isFloating() && !Theme.isCompactMode(themeDelegate) ? .75f : 1f;
-        if (fromParent && (getAlpha() != 1f || isFloating())) {
-            backgroundAlpha = getAlpha() * floatingAlpha;
-        } else if (isFloating()) {
-            backgroundAlpha = floatingAlpha;
+        if (fromParent && getAlpha() != 1f) {
+            backgroundAlpha = getAlpha();
         }
         final Paint background;
         if (overrideBackground >= 0) {

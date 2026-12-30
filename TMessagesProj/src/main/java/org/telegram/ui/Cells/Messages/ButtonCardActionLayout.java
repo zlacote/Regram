@@ -565,6 +565,10 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             if (giftPremiumReleasedText != null) {
                 backgroundRectHeight += dp(15);
             }
+            // exteraGram: fix action message button padding
+            if (giftPremiumTitleLayout != null) {
+                backgroundRectHeight += giftPremiumTitleLayout.getHeight() + dp(4);
+            }
             backgroundRectHeight += giftTextHeight;
             float rectX = (giftRectSize - giftPremiumButtonWidth) / 2f;
             if (giftPremiumButtonLayout != null) {
@@ -916,8 +920,7 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             canvas.save();
             float s = 1f - progressToProgress;
             canvas.scale(s, s, giftButtonRect.centerX(), giftButtonRect.centerY());
-            canvas.translate(isTextFullWidth() ? 0 : dp(8), giftButtonRect.top + dp(7));
-            canvas.translate((giftRectSize - dp(16) - giftPremiumButtonLayout.getWidth()) / 2f, 0);
+            canvas.translate(giftButtonRect.centerX() - giftPremiumButtonLayout.getWidth() / 2f, giftButtonRect.top + dp(7));
             giftPremiumButtonLayout.draw(canvas);
             canvas.restore();
         }

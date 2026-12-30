@@ -4377,7 +4377,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         animatorInputFieldHeight.setStartDelay(0);
                         animatorInputFieldHeight.setInterpolator(getLineAnimationInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR));
                     }
-                    animatorInputFieldHeight.animateTo(height);
+                    // exteraGram: ignore sub-pixel height jitter
+                    if (Math.abs(animatorInputFieldHeight.getToFactor() - height) > 1f) {
+                        animatorInputFieldHeight.animateTo(height);
+                    }
                 } else {
                     animatorInputFieldHeight.forceFactor(height);
                 }
@@ -4417,7 +4420,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         frameLayout.setClipChildren(false);
         textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, DEFAULT_HEIGHT, 0));
 
-        emojiButton = new ChatActivityEnterViewAnimatedIconView(context) {
+        emojiButton = new ChatActivityEnterViewAnimatedIconView(context, 32, ChatInputIconUiHelper.getStaticIcons()) {
             @Override
             protected void onDraw(Canvas canvas) {
                 if (dictTrashShown()) { // [DICT-VOICE] the recording's own bin stays in the smiley's place (same glyph, same size)
