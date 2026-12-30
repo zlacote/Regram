@@ -1465,4 +1465,6 @@
     <string name="RegramSmallDownloads">Parallel small downloads</string>
     <string name="RegramDownloadOrder">Classic download order</string>
     <string name="RegramDownloadsInfo">How many files are downloaded at once. With the classic order off, a newly requested file goes ahead of queued ones with the same priority.</string>
+    <string name="RegramKeepAliveChannel">Background work</string>
+    <string name="RegramKeepAliveText">Waiting for messages</string>
 </resources>

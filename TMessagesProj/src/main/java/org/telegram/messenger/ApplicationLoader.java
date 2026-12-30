@@ -575,8 +575,14 @@ public class ApplicationLoader extends Application implements Provider {
         }
         if (enabled) {
             try {
-                context.startService(new Intent(context, NotificationsService.class));
-            } catch (Throwable ignore) {
+                final Intent intent = new Intent(context, NotificationsService.class);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent); // startService is refused in the background
+                } else {
+                    context.startService(intent);
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
 
             }
         } else {
