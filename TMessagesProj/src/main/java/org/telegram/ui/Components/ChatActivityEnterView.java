@@ -14119,7 +14119,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             createScheduledButton();
         }
         if (scheduledButton != null) {
-            scheduledButton.setScaleY(1.0f);
+            // the audio/video button branch (hideNotifyButton) leaves the scale of a shown button alone
+            if (!hideNotifyButton || !hasScheduled) {
+                scheduledButton.setScaleY(1.0f);
+            }
             if (hasScheduled) {
                 if (!hideScheduled) {
                     scheduledButton.setVisibility(VISIBLE);
@@ -14956,6 +14959,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                     addAttachReturnAnimators(iconsAnimator);
                 } else {
                     AnimatorSet icons2 = new AnimatorSet();
+                    if (recordState != RECORD_STATE_CANCEL_BY_GESTURE) {
+                        // [DICTATION] by gesture the returning record circle hands off to the mic itself (full opacity at landing)
+                        icons2.playTogether(ObjectAnimator.ofFloat(audioVideoButtonContainer, View.ALPHA, 1.0f));
+                    }
                     addAttachReturnAnimators(icons2);
 
                     icons2.setDuration(150);
