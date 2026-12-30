@@ -22053,19 +22053,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 final float headerLeft = nx + nameOffsetX - (currentNameBotVerificationId != 0 ? dp(20) : 0);
                 mediaHeaderLeft = headerLeft - dp(6);
                 rect.set(mediaHeaderLeft, ny - dp(5), headerLeft + nameWidth + dp(6), ny + getNameHeightAnimated());
-                applyServiceShaderMatrix();
-                Paint backgroundPaint = getThemedPaint(Theme.key_paint_chatActionBackground);
-                oldAlpha = backgroundPaint.getAlpha();
-                backgroundPaint.setAlpha((int) (oldAlpha * nameBackgroundAlpha));
-                canvas.drawRoundRect(rect, dp(mediaHeaderRadius), dp(mediaHeaderRadius), backgroundPaint);
-                backgroundPaint.setAlpha(oldAlpha);
-                if (hasGradientService()) {
-                    Paint darkenPaint = getThemedPaint(Theme.key_paint_chatActionBackgroundDarken);
-                    oldAlpha = darkenPaint.getAlpha();
-                    darkenPaint.setAlpha((int) (oldAlpha * nameBackgroundAlpha));
-                    canvas.drawRoundRect(rect, dp(mediaHeaderRadius), dp(mediaHeaderRadius), darkenPaint);
-                    darkenPaint.setAlpha(oldAlpha);
-                }
+                setServicePosition();
+                canvas.drawRoundRect(rect, dp(mediaHeaderRadius), dp(mediaHeaderRadius), getServicePaint(ServiceType.ACTION, nameBackgroundAlpha));
             }
             if (avatarAlpha > 0.0f) {
                 float avatarX = nx + (isWidePostsMediaProfileHeader() ? nameOffsetX : 0);
@@ -22590,7 +22579,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 canvas.save();
             }
             if (isWidePostsMediaProfileHeader()) {
-                applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, getX() + forwardNameXLocal, viewTop + forwardNameY);
+                setServicePosition(getMeasuredWidth(), backgroundHeight, getX() + forwardNameXLocal, viewTop + forwardNameY);
             }
             canvas.translate(forwardNameXLocal, forwardNameY);
             final boolean forwardLoading = delegate != null && delegate.isProgressLoading(this, ChatActivity.PROGRESS_FORWARD);
@@ -22598,10 +22587,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 final float s = forwardBg.bounce.getScale(.02f);
                 canvas.scale(s, s, forwardBg.bounds.centerX(), forwardBg.bounds.centerY());
                 if (isWidePostsMediaProfileHeader()) {
-                    canvas.drawPath(forwardBg.path, getThemedPaint(Theme.key_paint_chatActionBackground));
-                    if (hasGradientService()) {
-                        canvas.drawPath(forwardBg.path, getThemedPaint(Theme.key_paint_chatActionBackgroundDarken));
-                    }
+                    canvas.drawPath(forwardBg.path, getServicePaint(ServiceType.ACTION, 1f));
                 }
                 if (currentMessageObject.type == MessageObject.TYPE_ROUND_VIDEO || currentMessageObject.isAnyKindOfSticker()) {
                     forwardBg.setColor(Theme.multAlpha(Theme.getColor(Theme.key_listSelector, resourcesProvider), 1.35f));

@@ -23,6 +23,11 @@ public final class GlassSourceBitmap implements GlassSourcePaint {
         default long getGenerationId() {
             return 0;
         }
+
+        /** How the bitmap continues above and below the placed area. */
+        default Shader.TileMode getTileModeY() {
+            return Shader.TileMode.CLAMP;
+        }
     }
 
     /** The bitmap covers the source centred. */
@@ -137,9 +142,9 @@ public final class GlassSourceBitmap implements GlassSourcePaint {
             paint.setColor(Color.TRANSPARENT);
             return;
         }
-        final PaintShader shader = paint.getShader() instanceof PaintShader && ((PaintShader) paint.getShader()).bitmap == bitmap
+        final PaintShader shader = paint.getShader() instanceof PaintShader && ((PaintShader) paint.getShader()).bitmap == bitmap && ((PaintShader) paint.getShader()).tileY == placement.getTileModeY()
             ? (PaintShader) paint.getShader()
-            : new PaintShader(bitmap);
+            : new PaintShader(bitmap, placement.getTileModeY());
         shader.localMatrix.set(shader.placed.get(placement, bitmap, width, height));
         shader.localMatrix.postTranslate(-x, -y);
         shader.setLocalMatrix(shader.localMatrix);
@@ -155,8 +160,11 @@ public final class GlassSourceBitmap implements GlassSourcePaint {
         final PlacedMatrix placed = new PlacedMatrix();
         final Matrix localMatrix = new Matrix();
 
-        PaintShader(Bitmap bitmap) {
-            super(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        final Shader.TileMode tileY;
+
+        PaintShader(Bitmap bitmap, Shader.TileMode tileY) {
+            super(bitmap, Shader.TileMode.CLAMP, tileY);
+            this.tileY = tileY;
             this.bitmap = bitmap;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 setFilterMode(BitmapShader.FILTER_MODE_LINEAR);

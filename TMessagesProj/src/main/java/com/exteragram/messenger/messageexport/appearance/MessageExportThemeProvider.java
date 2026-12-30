@@ -14,8 +14,10 @@
 
 package com.exteragram.messenger.messageexport.appearance;
 
+import org.telegram.ui.ActionBar.ServiceBackground;
+import org.telegram.ui.ActionBar.ServiceType;
+import org.telegram.utils.glass.source.GlassSourceBitmap;
 import android.graphics.Bitmap;
-import android.graphics.BitmapShader;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
@@ -40,10 +42,9 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
     private final boolean dark;
     private final HashMap<String, Drawable> drawables = new HashMap<>();
     private final HashMap<String, Paint> paints = new HashMap<>();
-    private final Matrix serviceMatrix = new Matrix();
+    private final ServiceBackground serviceBackground = new ServiceBackground();
     private MessageExportBackground background;
     private Bitmap serviceSource;
-    private BitmapShader serviceShader;
     private int servicePeriod;
 
     MessageExportThemeProvider(SparseIntArray colors, boolean dark) {
@@ -65,6 +66,9 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
         }
         initDrawables();
         initPaints();
+        serviceBackground.setColor(ServiceType.ACTION, getColor(Theme.key_chat_serviceBackground));
+        serviceBackground.setColor(ServiceType.ACTION_SELECTED, getColor(Theme.key_chat_serviceBackgroundSelected));
+        serviceBackground.setColor(ServiceType.MESSAGE_SELECTED, getColor(Theme.key_chat_selectedBackground));
         initServiceShader(background);
     }
 
@@ -82,10 +86,6 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
             serviceSource = null;
             return;
         }
-        serviceShader = new BitmapShader(serviceSource, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            serviceShader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-        }
         ColorMatrix colorMatrix = new ColorMatrix();
         if (background.isGradient()) {
             if (background.getMotionIntensity() >= 0) {
@@ -102,44 +102,33 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
             AndroidUtilities.multiplyBrightnessColorMatrix(colorMatrix, dark ? .9f : .84f);
             AndroidUtilities.adjustBrightnessColorMatrix(colorMatrix, dark ? +.04f : +.06f);
         }
-        Paint action = paints.get(Theme.key_paint_chatActionBackground);
-        if (action != null) {
-            action.setAlpha(0xff);
-            action.setColorFilter(new ColorMatrixColorFilter(colorMatrix));
-            action.setShader(serviceShader);
-            action.setFilterBitmap(true);
-        }
-        Paint selected = paints.get(Theme.key_paint_chatActionBackgroundSelected);
-        if (selected != null) {
-            ColorMatrix selectedMatrix = new ColorMatrix(colorMatrix);
-            AndroidUtilities.adjustSaturationColorMatrix(selectedMatrix, +.26f);
-            AndroidUtilities.multiplyBrightnessColorMatrix(selectedMatrix, .92f);
-            selected.setAlpha(0xff);
-            selected.setColorFilter(new ColorMatrixColorFilter(selectedMatrix));
-            selected.setShader(serviceShader);
-            selected.setFilterBitmap(true);
-        }
-        Paint darken = paints.get(Theme.key_paint_chatActionBackgroundDarken);
-        if (darken == null) {
-            paints.put(Theme.key_paint_chatActionBackgroundDarken, darken = new Paint(Paint.ANTI_ALIAS_FLAG));
-        }
-        darken.setColor(0);
-        darken.setAlpha(0);
+        ColorMatrix selectedMatrix = new ColorMatrix(colorMatrix);
+        AndroidUtilities.adjustSaturationColorMatrix(selectedMatrix, +.26f);
+        AndroidUtilities.multiplyBrightnessColorMatrix(selectedMatrix, .92f);
+        serviceBackground.setSource(serviceSource, new GlassSourceBitmap.Placement() {
+            @Override
+            public void getMatrix(int bitmapWidth, int bitmapHeight, float width, float height, Matrix out) {
+                background.mapServiceShader(out, serviceSource, (int) width, servicePeriod > 0 ? servicePeriod : (int) height);
+            }
+
+            @Override
+            public long getGenerationId() {
+                return servicePeriod;
+            }
+
+            @Override
+            public Shader.TileMode getTileModeY() {
+                return Shader.TileMode.MIRROR;
+            }
+        });
+        serviceBackground.setMatrix(ServiceType.ACTION, colorMatrix, 0xff);
+        serviceBackground.setMatrix(ServiceType.ACTION_SELECTED, selectedMatrix, 0xff);
+        serviceBackground.setMatrix(ServiceType.MESSAGE_SELECTED, selectedMatrix, 0xff);
     }
 
     @Override
-    public void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
-        if (serviceShader == null || servicePeriod <= 0 || w <= 0) {
-            return;
-        }
-        long tile = (long) Math.floor(translationY / servicePeriod);
-        float local = translationY - tile * servicePeriod;
-        background.mapServiceShader(serviceMatrix, serviceSource, w, servicePeriod);
-        if ((tile & 1) != 0) {
-            serviceMatrix.postScale(1, -1, 0, servicePeriod / 2f);
-        }
-        serviceMatrix.postTranslate(-translationX, -local);
-        serviceShader.setLocalMatrix(serviceMatrix);
+    public ServiceBackground getServiceBackground() {
+        return serviceBackground;
     }
 
     @Override
@@ -173,6 +162,12 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
 
     @Override
     public Paint getPaint(String paintKey) {
+        if (Theme.key_paint_chatActionBackground.equals(paintKey)) {
+            return serviceBackground.getKeyPaint(ServiceType.ACTION);
+        }
+        if (Theme.key_paint_chatActionBackgroundSelected.equals(paintKey)) {
+            return serviceBackground.getKeyPaint(ServiceType.ACTION_SELECTED);
+        }
         return paints.get(paintKey);
     }
 
@@ -183,7 +178,7 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
 
     @Override
     public boolean hasGradientService() {
-        return serviceShader != null;
+        return serviceSource != null;
     }
 
     private void initDrawables() {
@@ -245,7 +240,7 @@ final class MessageExportThemeProvider implements Theme.ResourcesProvider {
                 newPaint.setFlags(Paint.ANTI_ALIAS_FLAG);
             }
             int colorKey = Theme.getThemePaintColorKey(entry.getKey());
-            if (colorKey >= 0 && !Theme.key_paint_chatActionBackgroundDarken.equals(entry.getKey())) {
+            if (colorKey >= 0) {
                 newPaint.setColor(getColor(colorKey));
             }
             paints.put(entry.getKey(), newPaint);

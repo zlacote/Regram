@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.ai.ui;
 
+import org.telegram.ui.ActionBar.ServiceBackground;
 import org.telegram.tlgen.TLGen_PageListItem;
 import org.telegram.tlgen.TLGen_PageListItem_pageListItemBlocks;
 import org.telegram.tlgen.TLGen_PageListItem_pageListItemText;
@@ -341,12 +342,8 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
             }
 
             @Override
-            public void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
-                if (parent == null) {
-                    Theme.applyServiceShaderMatrix(w, h, translationX, translationY);
-                } else {
-                    parent.applyServiceShaderMatrix(w, h, translationX, translationY);
-                }
+            public ServiceBackground getServiceBackground() {
+                return parent != null ? parent.getServiceBackground() : Theme.getServiceBackground();
             }
         };
     }

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.player.ui;
 
+import org.telegram.ui.ActionBar.ServiceBackground;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -557,12 +558,8 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
         }
 
         @Override
-        public void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
-            if (current != null) {
-                current.applyServiceShaderMatrix(w, h, translationX, translationY);
-            } else {
-                Theme.applyServiceShaderMatrix(w, h, translationX, translationY);
-            }
+        public ServiceBackground getServiceBackground() {
+            return current != null ? current.getServiceBackground() : Theme.getServiceBackground();
         }
 
         @Override

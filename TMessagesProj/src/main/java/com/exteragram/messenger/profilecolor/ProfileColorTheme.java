@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.profilecolor;
 
+import org.telegram.ui.ActionBar.ServiceBackground;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_User;
 import static com.exteragram.messenger.profilecolor.ProfileColorPalette.ROLES_COUNT;
@@ -572,12 +573,8 @@ public final class ProfileColorTheme implements Theme.ResourcesProvider {
     }
 
     @Override
-    public void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
-        if (base != null) {
-            base.applyServiceShaderMatrix(w, h, translationX, translationY);
-        } else {
-            Theme.applyServiceShaderMatrix(w, h, translationX, translationY);
-        }
+    public ServiceBackground getServiceBackground() {
+        return base != null ? base.getServiceBackground() : Theme.getServiceBackground();
     }
 
     @Override

@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.messageexport.render;
 
+import org.telegram.ui.ActionBar.ServiceFill;
+import org.telegram.ui.ActionBar.ServiceType;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
@@ -63,17 +65,12 @@ public final class MessageExportWatermark {
         }
         float left = (width - getPillWidth()) / 2f;
         float top = Math.round(contentBottom) + dp(TOP_GAP);
-        if (provider != null && provider.hasGradientService()) {
-            canvas.save();
-            canvas.translate(left, top);
-            provider.applyServiceShaderMatrix(width, 0, left, top);
-            drawPill(canvas, 0, 0, provider);
-            canvas.restore();
-            pill.offset(left, top);
-        } else {
-            drawPill(canvas, left, top, provider);
-        }
+        serviceFill.setResourcesProvider(provider);
+        serviceFill.setPosition(width, 0, 0, 0);
+        drawPill(canvas, left, top, provider);
     }
+
+    private final ServiceFill serviceFill = new ServiceFill(null);
 
     public void drawPill(Canvas canvas, float left, float top, Theme.ResourcesProvider provider) {
         int color = Theme.getColor(Theme.key_chat_serviceText, provider);
@@ -81,9 +78,10 @@ public final class MessageExportWatermark {
             lastColor = color;
             mark.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         }
+        serviceFill.setResourcesProvider(provider);
         int pillHeight = getPillHeight();
         pill.set(left, top, left + getPillWidth(), top + pillHeight);
-        canvas.drawRoundRect(pill, pillHeight / 2f, pillHeight / 2f, Theme.getThemePaint(Theme.key_paint_chatActionBackground, provider));
+        canvas.drawRoundRect(pill, pillHeight / 2f, pillHeight / 2f, serviceFill.getPaint(ServiceType.ACTION, 1f));
         int markWidth = getMarkWidth();
         int markHeight = dp(MARK_HEIGHT);
         int markLeft = Math.round(pill.left + dp(PILL_PADDING));
