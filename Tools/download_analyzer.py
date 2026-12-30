@@ -424,6 +424,9 @@ def main():
     libs_dir, assets_dir, beta, abi_text = sys.argv[1:]
     requested = list(dict.fromkeys(abi.strip() for abi in abi_text.split(",") if abi.strip()))
     abis = [abi for abi in requested if abi in MACHINES]
+    # an opt-out for environments that cannot download the release: the build then has no analyzer
+    if os.environ.get("EXTERA_ANALYZER_SKIP", "").strip() == "1" or get_local_property("extera.analyzer.skip") == "true":
+        abis = []
     if not abis:
         log(f"no analyzer for {', '.join(requested) or 'this variant'}; it is left out")
         for directory in (Path(libs_dir), Path(assets_dir)):

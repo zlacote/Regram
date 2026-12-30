@@ -115,9 +115,10 @@ public class SharedConfig {
                     continue;
                 }
 
+                String[] supportedTypes = codecInfo.getSupportedTypes();
                 boolean found = false;
-                for (int k = 0; k < codecInfo.getSupportedTypes().length; k++) {
-                    if (codecInfo.getSupportedTypes()[k].contains("video/hevc")) {
+                for (int k = 0; k < supportedTypes.length; k++) {
+                    if (supportedTypes[k].contains("video/hevc")) {
                         found = true;
                         break;
                     }
@@ -448,15 +449,19 @@ public class SharedConfig {
                 editor.putInt("proxyRotationTimeout", proxyRotationTimeout);
 
                 if (pendingAppUpdate != null) {
+                    SerializedData data = null;
                     try {
-                        SerializedData data = new SerializedData(pendingAppUpdate.getObjectSize());
+                        data = new SerializedData(pendingAppUpdate.getObjectSize());
                         pendingAppUpdate.serializeToStream(data);
                         String str = Base64.encodeToString(data.toByteArray(), Base64.DEFAULT);
                         editor.putString("appUpdate", str);
                         editor.putInt("appUpdateBuild", pendingAppUpdateBuildVersion);
-                        data.cleanup();
                     } catch (Exception ignore) {
 
+                    } finally {
+                        if (data != null) {
+                            data.cleanup();
+                        }
                     }
                 } else {
                     editor.remove("appUpdate");
@@ -554,8 +559,11 @@ public class SharedConfig {
                     byte[] arr = Base64.decode(update, Base64.DEFAULT);
                     if (arr != null) {
                         SerializedData data = new SerializedData(arr);
-                        pendingAppUpdate = (TLGen_help_AppUpdate_appUpdate) TLGen_help_AppUpdate.TLdeserialize(data, data.readInt32(false), false);
-                        data.cleanup();
+                        try {
+                            pendingAppUpdate = (TLGen_help_AppUpdate_appUpdate) TLGen_help_AppUpdate.TLdeserialize(data, data.readInt32(false), false);
+                        } finally {
+                            data.cleanup();
+                        }
                     }
                 }
                 if (pendingAppUpdate != null) {
@@ -599,8 +607,8 @@ public class SharedConfig {
             inAppCamera = preferences.getBoolean("inappCamera", true);
             hasCameraCache = preferences.contains("cameraCache");
             repeatMode = preferences.getInt("repeatMode", 0);
-            fontSize = preferences.getInt("fons_size", AndroidUtilities.isTablet() && !AndroidUtilities.isFold() ? 18 : 16);
             fontSizeIsDefault = !preferences.contains("fons_size");
+            fontSize = fontSizeIsDefault ? (AndroidUtilities.isTablet() && !AndroidUtilities.isFold() ? 18 : 16) : preferences.getInt("fons_size", 16);
             bubbleRadius = preferences.getInt("bubbleRadius", 17);
             ivFontSize = preferences.getInt("iv_font_size", fontSize);
             allowBigEmoji = preferences.getBoolean("allowBigEmoji", true);

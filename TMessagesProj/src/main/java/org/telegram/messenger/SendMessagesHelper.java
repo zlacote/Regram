@@ -2134,9 +2134,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         } else {
                             newThumb = new TLRPC.TL_photoCachedSize();
                             int len = (int) file.length();
-                            arr = new byte[(int) file.length()];
-                            RandomAccessFile reader = new RandomAccessFile(file, "r");
-                            reader.readFully(arr);
+                            arr = new byte[len];
+                            try (RandomAccessFile reader = new RandomAccessFile(file, "r")) {
+                                reader.readFully(arr);
+                            }
                         }
 
                         TLRPC.TL_fileLocation_layer82 fileLocation = new TLRPC.TL_fileLocation_layer82();
@@ -9309,13 +9310,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                 if (name.endsWith(".txt")) {
                                     File newFile = MediaController.createFileInCache(name, "txt");
                                     path = newFile.getAbsolutePath();
-                                    FileOutputStream fos = new FileOutputStream(newFile);
-                                    byte[] buffer = new byte[1024];
-                                    int len;
-                                    while ((len = zis.read(buffer)) > 0) {
-                                        fos.write(buffer, 0, len);
+                                    try (FileOutputStream fos = new FileOutputStream(newFile)) {
+                                        byte[] buffer = new byte[65536];
+                                        int len;
+                                        while ((len = zis.read(buffer)) > 0) {
+                                            fos.write(buffer, 0, len);
+                                        }
                                     }
-                                    fos.close();
                                     break;
                                 }
                                 zipEntry = zis.getNextEntry();
@@ -10906,9 +10907,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 opts.inJustDecodeBounds = true;
                 File file = FileLoader.getInstance(accountInstance.getCurrentAccount()).getPathToAttach(photoSize, forceCache);
 
-                FileInputStream is = new FileInputStream(file);
-                BitmapFactory.decodeStream(is, null, opts);
-                is.close();
+                try (FileInputStream is = new FileInputStream(file)) {
+                    BitmapFactory.decodeStream(is, null, opts);
+                }
 
                 float photoW = opts.outWidth;
                 float photoH = opts.outHeight;
@@ -10919,9 +10920,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 opts.inJustDecodeBounds = false;
                 opts.inSampleSize = (int) scaleFactor;
                 opts.inPreferredConfig = Bitmap.Config.RGB_565;
-                is = new FileInputStream(file);
-                bitmap[0] = BitmapFactory.decodeStream(is, null, opts);
-                is.close();
+                try (FileInputStream is = new FileInputStream(file)) {
+                    bitmap[0] = BitmapFactory.decodeStream(is, null, opts);
+                }
             } catch (Throwable ignore) {
 
             }
@@ -11998,16 +11999,23 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             }
         }
         if (!infoObtained) {
+            MediaPlayer mp = null;
             try {
-                MediaPlayer mp = MediaPlayer.create(ApplicationLoader.applicationContext, Uri.fromFile(new File(videoPath)));
+                mp = MediaPlayer.create(ApplicationLoader.applicationContext, Uri.fromFile(new File(videoPath)));
                 if (mp != null) {
                     attributeVideo.duration = mp.getDuration() / 1000.0;
                     attributeVideo.w = mp.getVideoWidth();
                     attributeVideo.h = mp.getVideoHeight();
-                    mp.release();
                 }
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                if (mp != null) {
+                    try {
+                        mp.release();
+                    } catch (Exception ignore) {
+                    }
+                }
             }
         }
     }

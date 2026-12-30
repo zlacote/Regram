@@ -54,6 +54,31 @@ import java.util.regex.Pattern;
 public class ContactsController extends BaseController {
 
     private static final Pattern PHONE_PATTERN = Pattern.compile(".*(\\+[0-9 \\-]+).*");
+    private static final HashMap<String, String> sectionsToReplace = new HashMap<>(24);
+
+    static {
+        sectionsToReplace.put("À", "A");
+        sectionsToReplace.put("Á", "A");
+        sectionsToReplace.put("Ä", "A");
+        sectionsToReplace.put("Ù", "U");
+        sectionsToReplace.put("Ú", "U");
+        sectionsToReplace.put("Ü", "U");
+        sectionsToReplace.put("Ì", "I");
+        sectionsToReplace.put("Í", "I");
+        sectionsToReplace.put("Ï", "I");
+        sectionsToReplace.put("È", "E");
+        sectionsToReplace.put("É", "E");
+        sectionsToReplace.put("Ê", "E");
+        sectionsToReplace.put("Ë", "E");
+        sectionsToReplace.put("Ò", "O");
+        sectionsToReplace.put("Ó", "O");
+        sectionsToReplace.put("Ö", "O");
+        sectionsToReplace.put("Ç", "C");
+        sectionsToReplace.put("Ñ", "N");
+        sectionsToReplace.put("Ÿ", "Y");
+        sectionsToReplace.put("Ý", "Y");
+        sectionsToReplace.put("Ţ", "Y");
+    }
 
     private Account systemAccount;
     private boolean loadingContacts;
@@ -69,7 +94,6 @@ public class ContactsController extends BaseController {
     private ArrayList<Long> delayedContactsUpdate = new ArrayList<>();
     private String inviteLink;
     private boolean updatingInviteLink;
-    private HashMap<String, String> sectionsToReplace = new HashMap<>();
 
     private int loadingGlobalSettings;
     private int loadingDeleteInfo;
@@ -270,27 +294,6 @@ public class ContactsController extends BaseController {
             reloadContactsStatuses();
         }
 
-        sectionsToReplace.put("À", "A");
-        sectionsToReplace.put("Á", "A");
-        sectionsToReplace.put("Ä", "A");
-        sectionsToReplace.put("Ù", "U");
-        sectionsToReplace.put("Ú", "U");
-        sectionsToReplace.put("Ü", "U");
-        sectionsToReplace.put("Ì", "I");
-        sectionsToReplace.put("Í", "I");
-        sectionsToReplace.put("Ï", "I");
-        sectionsToReplace.put("È", "E");
-        sectionsToReplace.put("É", "E");
-        sectionsToReplace.put("Ê", "E");
-        sectionsToReplace.put("Ë", "E");
-        sectionsToReplace.put("Ò", "O");
-        sectionsToReplace.put("Ó", "O");
-        sectionsToReplace.put("Ö", "O");
-        sectionsToReplace.put("Ç", "C");
-        sectionsToReplace.put("Ñ", "N");
-        sectionsToReplace.put("Ÿ", "Y");
-        sectionsToReplace.put("Ý", "Y");
-        sectionsToReplace.put("Ţ", "Y");
 
         if (instance == 0) {
             Utilities.globalQueue.postRunnable(() -> {
@@ -400,7 +403,7 @@ public class ContactsController extends BaseController {
                     for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
                         TLGen_User user = UserConfig.getInstance(b).getCurrentUser();
                         if (user != null) {
-                            if (acc.name.equals("" + user.id)) {
+                            if (acc.name.equals(String.valueOf(user.id))) {
                                 if (b == currentAccount) {
                                     systemAccount = acc;
                                 }
@@ -446,7 +449,7 @@ public class ContactsController extends BaseController {
                 for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
                     TLGen_User user = UserConfig.getInstance(b).getCurrentUser();
                     if (user != null) {
-                        if (acc.name.equals("" + user.id)) {
+                        if (acc.name.equals(String.valueOf(user.id))) {
                             found = true;
                             break;
                         }
@@ -522,7 +525,7 @@ public class ContactsController extends BaseController {
                             for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
                                 TLGen_User user = UserConfig.getInstance(b).getCurrentUser();
                                 if (user != null) {
-                                    if (acc.name.equals("" + user.id)) {
+                                    if (acc.name.equals(String.valueOf(user.id))) {
                                         am.removeAccount(acc, null, null);
                                         break;
                                     }
@@ -579,9 +582,10 @@ public class ContactsController extends BaseController {
             ContentResolver cr = ApplicationLoader.applicationContext.getContentResolver();
             try (Cursor pCur = cr.query(ContactsContract.RawContacts.CONTENT_URI, new String[]{ContactsContract.RawContacts.VERSION}, null, null, null)) {
                 if (pCur != null) {
+                    int versionCol = pCur.getColumnIndex(ContactsContract.RawContacts.VERSION);
                     StringBuilder currentVersion = new StringBuilder();
                     while (pCur.moveToNext()) {
-                        currentVersion.append(pCur.getString(pCur.getColumnIndex(ContactsContract.RawContacts.VERSION)));
+                        currentVersion.append(pCur.getString(versionCol));
                     }
                     String newContactsVersion = currentVersion.toString();
                     if (lastContactsVersions.length() != 0 && !lastContactsVersions.equals(newContactsVersion)) {
@@ -950,7 +954,7 @@ public class ContactsController extends BaseController {
     }
 
     public HashMap<String, Contact> getContactsCopy(HashMap<String, Contact> original) {
-        HashMap<String, Contact> ret = new HashMap<>();
+        HashMap<String, Contact> ret = new HashMap<>(original.size());
         for (HashMap.Entry<String, Contact> entry : original.entrySet()) {
             Contact copyContact = new Contact();
             Contact originalContact = entry.getValue();
@@ -1095,7 +1099,6 @@ public class ContactsController extends BaseController {
                     if (existing == null || nameChanged) {
                         for (int a = 0; a < value.phones.size(); a++) {
                             String sphone = value.shortPhones.get(a);
-                            String sphone9 = sphone.substring(Math.max(0, sphone.length() - 7));
                             contactsBookShort.put(sphone, value);
                             if (existing != null) {
                                 int index = existing.shortPhones.indexOf(sphone);
@@ -1487,14 +1490,7 @@ public class ContactsController extends BaseController {
     private long getContactsHash(ArrayList<TLGen_Contact> contacts) {
         long acc = 0;
         contacts = new ArrayList<>(contacts);
-        Collections.sort(contacts, (tl_contact, tl_contact2) -> {
-            if (tl_contact.user_id > tl_contact2.user_id) {
-                return 1;
-            } else if (tl_contact.user_id < tl_contact2.user_id) {
-                return -1;
-            }
-            return 0;
-        });
+        Collections.sort(contacts, (tl_contact, tl_contact2) -> Long.compare(tl_contact.user_id, tl_contact2.user_id));
         int count = contacts.size();
         for (int a = -1; a < count; a++) {
             if (a == -1) {
@@ -1635,7 +1631,7 @@ public class ContactsController extends BaseController {
                     return collator.compare(name1, name2);
                 });
 
-                final ConcurrentHashMap<Long, TLGen_Contact> contactsDictionary = new ConcurrentHashMap<>(20, 1.0f, 2);
+                final ConcurrentHashMap<Long, TLGen_Contact> contactsDictionary = new ConcurrentHashMap<>(Math.max(20, contactsArr.size()), 1.0f, 2);
                 final HashMap<String, ArrayList<TLGen_Contact>> sectionsDict = new HashMap<>();
                 final HashMap<String, ArrayList<TLGen_Contact>> sectionsDictMutual = new HashMap<>();
                 final ArrayList<String> sortedSectionsArray = new ArrayList<>();
@@ -3117,52 +3113,36 @@ public class ContactsController extends BaseController {
         if (lastName != null) {
             lastName = lastName.trim();
         }
-        StringBuilder result = new StringBuilder((firstName != null ? firstName.length() : 0) + (lastName != null ? lastName.length() : 0) + 1);
-        if (LocaleController.nameDisplayOrder == 1) {
-            if (firstName != null && firstName.length() > 0) {
-                if (maxLength > 0 && firstName.length() > maxLength + 2) {
-                    return firstName.substring(0, maxLength) + "…";
-                }
-                result.append(firstName);
-                if (lastName != null && lastName.length() > 0) {
-                    result.append(" ");
-                    if (maxLength > 0 && result.length() + lastName.length() > maxLength) {
-                        result.append(lastName.charAt(0));
-                    } else {
-                        result.append(lastName);
-                    }
-                }
-            } else if (lastName != null && lastName.length() > 0) {
-                if (maxLength > 0 && lastName.length() > maxLength + 2) {
-                    return lastName.substring(0, maxLength) + "…";
-                }
-                result.append(lastName);
+        String primary = LocaleController.nameDisplayOrder == 1 ? firstName : lastName;
+        String secondary = LocaleController.nameDisplayOrder == 1 ? lastName : firstName;
+        boolean hasPrimary = primary != null && !primary.isEmpty();
+        boolean hasSecondary = secondary != null && !secondary.isEmpty();
+        if (!hasPrimary && !hasSecondary) {
+            return "";
+        }
+        if (!hasPrimary) {
+            if (maxLength > 0 && secondary.length() > maxLength + 2) {
+                return secondary.substring(0, maxLength) + "…";
             }
+            return secondary;
+        }
+        if (maxLength > 0 && primary.length() > maxLength + 2) {
+            return primary.substring(0, maxLength) + "…";
+        }
+        if (!hasSecondary) {
+            return primary;
+        }
+        StringBuilder result = new StringBuilder(primary.length() + secondary.length() + 1);
+        result.append(primary).append(' ');
+        if (maxLength > 0 && result.length() + secondary.length() > maxLength) {
+            result.append(secondary.charAt(0));
         } else {
-            if (lastName != null && lastName.length() > 0) {
-                if (maxLength > 0 && lastName.length() > maxLength + 2) {
-                    return lastName.substring(0, maxLength) + "…";
-                }
-                result.append(lastName);
-                if (firstName != null && firstName.length() > 0) {
-                    result.append(" ");
-                    if (maxLength > 0 && result.length() + firstName.length() > maxLength) {
-                        result.append(firstName.charAt(0));
-                    } else {
-                        result.append(firstName);
-                    }
-                }
-            } else if (firstName != null && firstName.length() > 0) {
-                if (maxLength > 0 && firstName.length() > maxLength + 2) {
-                    return firstName.substring(0, maxLength) + "…";
-                }
-                result.append(firstName);
-            }
+            result.append(secondary);
         }
         return result.toString();
     }
 
-    private class PhoneBookContact {
+    private static class PhoneBookContact {
         String id;
         String lookup_key;
         String name;

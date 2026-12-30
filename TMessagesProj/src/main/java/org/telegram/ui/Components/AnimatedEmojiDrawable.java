@@ -56,7 +56,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
-import java.util.Objects;
 
 public class AnimatedEmojiDrawable extends Drawable {
 
@@ -99,6 +98,10 @@ public class AnimatedEmojiDrawable extends Drawable {
 
     private static boolean LOG_MEMORY_LEAK = false;
 
+    private static int getCacheKey(int account, int cacheType) {
+        return 31 * (31 + account) + cacheType;
+    }
+
     @NonNull
     public static AnimatedEmojiDrawable make(int account, int cacheType, long documentId) {
         return make(account, cacheType, documentId, null);
@@ -109,7 +112,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         if (globalEmojiCache == null) {
             globalEmojiCache = new SparseArray<>();
         }
-        final int key = Objects.hash(account, cacheType);
+        final int key = getCacheKey(account, cacheType);
         LongSparseArray<AnimatedEmojiDrawable> cache = globalEmojiCache.get(key);
         if (cache == null) {
             globalEmojiCache.put(key, cache = new LongSparseArray<>());
@@ -126,7 +129,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         if (globalEmojiCache == null) {
             globalEmojiCache = new SparseArray<>();
         }
-        final int key = Objects.hash(account, cacheType);
+        final int key = getCacheKey(account, cacheType);
         LongSparseArray<AnimatedEmojiDrawable> cache = globalEmojiCache.get(key);
         if (cache == null) {
             globalEmojiCache.put(key, cache = new LongSparseArray<>());
@@ -169,11 +172,11 @@ public class AnimatedEmojiDrawable extends Drawable {
         void run(TLRPC.Document document);
     }
 
-    private static HashMap<Integer, EmojiDocumentFetcher> fetchers;
+    private static SparseArray<EmojiDocumentFetcher> fetchers;
 
     public static EmojiDocumentFetcher getDocumentFetcher(int account) {
         if (fetchers == null) {
-            fetchers = new HashMap<>();
+            fetchers = new SparseArray<>();
         }
         EmojiDocumentFetcher fetcher = fetchers.get(account);
         if (fetcher == null) {
@@ -183,8 +186,8 @@ public class AnimatedEmojiDrawable extends Drawable {
     }
 
     public static class EmojiDocumentFetcher {
-        private HashMap<Long, TLRPC.Document> emojiDocumentsCache;
-        private HashMap<Long, ArrayList<ReceivedDocument>> loadingDocuments;
+        private LongSparseArray<TLRPC.Document> emojiDocumentsCache;
+        private LongSparseArray<ArrayList<ReceivedDocument>> loadingDocuments;
         private HashSet<Long> toFetchDocuments;
         private Runnable fetchRunnable;
         private Runnable uiDbCallback;
@@ -215,7 +218,7 @@ public class AnimatedEmojiDrawable extends Drawable {
                 return;
             }
             if (loadingDocuments == null) {
-                loadingDocuments = new HashMap<>();
+                loadingDocuments = new LongSparseArray<>();
             }
             ArrayList<ReceivedDocument> callbacks = loadingDocuments.get(id);
             if (callbacks != null) {
@@ -378,8 +381,9 @@ public class AnimatedEmojiDrawable extends Drawable {
                     TLRPC.Document document = (TLRPC.Document) documents.get(i);
                     putDocument(document);
                     if (loadingDocuments != null) {
-                        ArrayList<ReceivedDocument> loadingCallbacks = loadingDocuments.remove(document.id);
+                        ArrayList<ReceivedDocument> loadingCallbacks = loadingDocuments.get(document.id);
                         if (loadingCallbacks != null) {
+                            loadingDocuments.remove(document.id);
                             for (int j = 0; j < loadingCallbacks.size(); ++j) {
                                 ReceivedDocument callback = loadingCallbacks.get(j);
                                 if (callback != null) {
@@ -399,7 +403,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             }
             synchronized (this) {
                 if (emojiDocumentsCache == null) {
-                    emojiDocumentsCache = new HashMap<>();
+                    emojiDocumentsCache = new LongSparseArray<>();
                 }
                 emojiDocumentsCache.put(document.id, document);
             }
@@ -410,7 +414,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             }
             synchronized (this) {
                 if (emojiDocumentsCache == null) {
-                    emojiDocumentsCache = new HashMap<>();
+                    emojiDocumentsCache = new LongSparseArray<>();
                 }
                 for (TLRPC.Document d : documents) {
                     emojiDocumentsCache.put(d.id, d);
@@ -728,7 +732,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         if (disabledToggleableAnimations == (!enabled)) return;
         disabledToggleableAnimations = !enabled;
         if (globalEmojiCache == null) return;
-        final int key = Objects.hash(currentAccount, CACHE_TYPE_TOGGLEABLE_EDIT);
+        final int key = getCacheKey(currentAccount, CACHE_TYPE_TOGGLEABLE_EDIT);
         final LongSparseArray<AnimatedEmojiDrawable> emojis = globalEmojiCache.get(key);
         if (emojis != null) {
             for (int i = 0; i < emojis.size(); ++i) {

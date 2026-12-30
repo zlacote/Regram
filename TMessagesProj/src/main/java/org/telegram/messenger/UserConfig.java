@@ -34,6 +34,7 @@ public class UserConfig extends BaseController {
 
     private final Object sync = new Object();
     private volatile boolean configLoaded;
+    private volatile SharedPreferences preferences;
     private TLGen_User currentUser;
     public boolean registeredForPush;
     public int lastSendMessageId = -210000;
@@ -107,7 +108,7 @@ public class UserConfig extends BaseController {
     public static int getActivatedAccountsCount() {
         int count = 0;
         for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
-            if (AccountInstance.getInstance(a).getUserConfig().isClientActivated()) {
+            if (getInstance(a).isClientActivated()) {
                 count++;
             }
         }
@@ -120,7 +121,8 @@ public class UserConfig extends BaseController {
 
     public static boolean hasPremiumOnAccounts() {
         for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
-            if (AccountInstance.getInstance(a).getUserConfig().isClientActivated() && AccountInstance.getInstance(a).getUserConfig().getUserConfig().isPremium()) {
+            UserConfig config = getInstance(a);
+            if (config.isClientActivated() && config.isPremium()) {
                 return true;
             }
         }
@@ -294,8 +296,10 @@ public class UserConfig extends BaseController {
         }
     }
 
-    public void
-    loadConfig() {
+    public void loadConfig() {
+        if (configLoaded) {
+            return;
+        }
         synchronized (sync) {
             if (configLoaded) {
                 return;
@@ -427,27 +431,32 @@ public class UserConfig extends BaseController {
     }
 
     public SharedPreferences getPreferences() {
-        if (currentAccount == 0) {
-            return ApplicationLoader.applicationContext.getSharedPreferences("userconfing", Context.MODE_PRIVATE);
-        } else {
-            return ApplicationLoader.applicationContext.getSharedPreferences("userconfig" + currentAccount, Context.MODE_PRIVATE);
+        SharedPreferences prefs = preferences;
+        if (prefs == null) {
+            prefs = ApplicationLoader.applicationContext.getSharedPreferences(currentAccount == 0 ? "userconfing" : ("userconfig" + currentAccount), Context.MODE_PRIVATE);
+            preferences = prefs;
         }
+        return prefs;
+    }
+
+    private SharedPreferences getSaveGalleryPreferences(String prefName) {
+        return ApplicationLoader.applicationContext.getSharedPreferences(prefName + "_" + currentAccount, Context.MODE_PRIVATE);
     }
 
     public LongSparseArray<SaveToGallerySettingsHelper.DialogException> getSaveGalleryExceptions(int type) {
         if (type == SharedConfig.SAVE_TO_GALLERY_FLAG_PEER) {
             if (userSaveGalleryExceptions == null) {
-                userSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(ApplicationLoader.applicationContext.getSharedPreferences(SaveToGallerySettingsHelper.USERS_PREF_NAME + "_" + currentAccount, Context.MODE_PRIVATE));
+                userSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(getSaveGalleryPreferences(SaveToGallerySettingsHelper.USERS_PREF_NAME));
             }
             return userSaveGalleryExceptions;
         } else if (type == SharedConfig.SAVE_TO_GALLERY_FLAG_GROUP) {
             if (groupsSaveGalleryExceptions == null) {
-                groupsSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(ApplicationLoader.applicationContext.getSharedPreferences(SaveToGallerySettingsHelper.GROUPS_PREF_NAME + "_" + currentAccount, Context.MODE_PRIVATE));
+                groupsSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(getSaveGalleryPreferences(SaveToGallerySettingsHelper.GROUPS_PREF_NAME));
             }
             return groupsSaveGalleryExceptions;
-        } else  if (type == SharedConfig.SAVE_TO_GALLERY_FLAG_CHANNELS) {
+        } else if (type == SharedConfig.SAVE_TO_GALLERY_FLAG_CHANNELS) {
             if (chanelSaveGalleryExceptions == null) {
-                chanelSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(ApplicationLoader.applicationContext.getSharedPreferences(SaveToGallerySettingsHelper.CHANNELS_PREF_NAME + "_" + currentAccount, Context.MODE_PRIVATE));
+                chanelSaveGalleryExceptions = SaveToGallerySettingsHelper.loadExceptions(getSaveGalleryPreferences(SaveToGallerySettingsHelper.CHANNELS_PREF_NAME));
             }
             return chanelSaveGalleryExceptions;
         }
@@ -515,7 +524,7 @@ public class UserConfig extends BaseController {
         resetSavedPassword();
         boolean hasActivated = false;
         for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
-            if (AccountInstance.getInstance(a).getUserConfig().isClientActivated()) {
+            if (getInstance(a).isClientActivated()) {
                 hasActivated = true;
                 break;
             }
@@ -535,13 +544,18 @@ public class UserConfig extends BaseController {
     }
 
     public void clearPinnedDialogsLoaded() {
-        SharedPreferences.Editor editor = getPreferences().edit();
-        for (String key : getPreferences().getAll().keySet()) {
+        SharedPreferences prefs = getPreferences();
+        SharedPreferences.Editor editor = prefs.edit();
+        boolean changed = false;
+        for (String key : prefs.getAll().keySet()) {
             if (key.startsWith("2pinnedDialogsLoaded")) {
                 editor.remove(key);
+                changed = true;
             }
         }
-        editor.apply();
+        if (changed) {
+            editor.apply();
+        }
     }
 
     public static final int i_dialogsLoadOffsetId = 0;
@@ -561,23 +575,26 @@ public class UserConfig extends BaseController {
 
     public long[] getDialogLoadOffsets(int folderId) {
         SharedPreferences preferences = getPreferences();
-        int dialogsLoadOffsetId = preferences.getInt("2dialogsLoadOffsetId" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
-        int dialogsLoadOffsetDate = preferences.getInt("2dialogsLoadOffsetDate" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
-        long dialogsLoadOffsetUserId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetUserId" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
-        long dialogsLoadOffsetChatId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetChatId" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
-        long dialogsLoadOffsetChannelId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetChannelId" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
-        long dialogsLoadOffsetAccess = preferences.getLong("2dialogsLoadOffsetAccess" + (folderId == 0 ? "" : folderId), hasValidDialogLoadIds ? 0 : -1);
+        String suffix = folderId == 0 ? "" : String.valueOf(folderId);
+        int defaultValue = hasValidDialogLoadIds ? 0 : -1;
+        int dialogsLoadOffsetId = preferences.getInt("2dialogsLoadOffsetId" + suffix, defaultValue);
+        int dialogsLoadOffsetDate = preferences.getInt("2dialogsLoadOffsetDate" + suffix, defaultValue);
+        long dialogsLoadOffsetUserId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetUserId" + suffix, defaultValue);
+        long dialogsLoadOffsetChatId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetChatId" + suffix, defaultValue);
+        long dialogsLoadOffsetChannelId = AndroidUtilities.getPrefIntOrLong(preferences, "2dialogsLoadOffsetChannelId" + suffix, defaultValue);
+        long dialogsLoadOffsetAccess = preferences.getLong("2dialogsLoadOffsetAccess" + suffix, defaultValue);
         return new long[]{dialogsLoadOffsetId, dialogsLoadOffsetDate, dialogsLoadOffsetUserId, dialogsLoadOffsetChatId, dialogsLoadOffsetChannelId, dialogsLoadOffsetAccess};
     }
 
     public void setDialogsLoadOffset(int folderId, int dialogsLoadOffsetId, int dialogsLoadOffsetDate, long dialogsLoadOffsetUserId, long dialogsLoadOffsetChatId, long dialogsLoadOffsetChannelId, long dialogsLoadOffsetAccess) {
+        String suffix = folderId == 0 ? "" : String.valueOf(folderId);
         SharedPreferences.Editor editor = getPreferences().edit();
-        editor.putInt("2dialogsLoadOffsetId" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetId);
-        editor.putInt("2dialogsLoadOffsetDate" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetDate);
-        editor.putLong("2dialogsLoadOffsetUserId" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetUserId);
-        editor.putLong("2dialogsLoadOffsetChatId" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetChatId);
-        editor.putLong("2dialogsLoadOffsetChannelId" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetChannelId);
-        editor.putLong("2dialogsLoadOffsetAccess" + (folderId == 0 ? "" : folderId), dialogsLoadOffsetAccess);
+        editor.putInt("2dialogsLoadOffsetId" + suffix, dialogsLoadOffsetId);
+        editor.putInt("2dialogsLoadOffsetDate" + suffix, dialogsLoadOffsetDate);
+        editor.putLong("2dialogsLoadOffsetUserId" + suffix, dialogsLoadOffsetUserId);
+        editor.putLong("2dialogsLoadOffsetChatId" + suffix, dialogsLoadOffsetChatId);
+        editor.putLong("2dialogsLoadOffsetChannelId" + suffix, dialogsLoadOffsetChannelId);
+        editor.putLong("2dialogsLoadOffsetAccess" + suffix, dialogsLoadOffsetAccess);
         editor.putBoolean("hasValidDialogLoadIds", true);
         editor.apply();
     }

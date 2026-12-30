@@ -148,6 +148,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
 
 
     private final Runnable uiRunnable = this::uiRunnableImpl;
+    private final Runnable checkChoreographerRunnable = this::checkChoreographerInternal;
 
     @UiThread
     private void uiRunnableImpl() {
@@ -1362,7 +1363,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
 
     @AnyThread
     protected final void checkChoreographer() {
-        AndroidUtilities.executeOnUIThread(this::checkChoreographerInternal);
+        AndroidUtilities.executeOnUIThread(checkChoreographerRunnable);
     }
 
     private static int activeChoreographersCount;

@@ -144,6 +144,8 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
     private static final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(8, new ThreadPoolExecutor.DiscardPolicy());
 
     private final Runnable uiRunnableNoFrame = this::uiRunnableNoFrameImpl;
+    private final Runnable invalidateInternalRunnable = this::invalidateInternal;
+    private final Runnable checkChoreographerRunnable = this::checkChoreographerInternal;
 
     @UiThread
     private void uiRunnableNoFrameImpl() {
@@ -341,7 +343,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
             adaptRenderingSize();
             updateScaleFactor();
             decoderCreated = !isWebmSticker || mDecoder != null || (decoderTryCount++) > MAX_TRIES;
-            AndroidUtilities.runOnUIThread(AnimatedFileDrawable.this::checkChoreographerInternal);
+            AndroidUtilities.runOnUIThread(checkChoreographerRunnable);
         }
         try {
             if (bitmapsCache != null) {
@@ -740,7 +742,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
             stream = null;
         }
         // recycle() is also called from ImageLoader / finalizer threads, parents may only be invalidated on the UI thread
-        AndroidUtilities.executeOnUIThread(this::invalidateInternal);
+        AndroidUtilities.executeOnUIThread(invalidateInternalRunnable);
     }
 
     public void resetStream(boolean stop) {
@@ -1392,7 +1394,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
 
     @AnyThread
     private void checkChoreographer() {
-        AndroidUtilities.executeOnUIThread(this::checkChoreographerInternal);
+        AndroidUtilities.executeOnUIThread(checkChoreographerRunnable);
     }
 
     private static int activeChoreographersCount;
