@@ -106,7 +106,7 @@ public class CheckBox2 extends View {
         super.onLayout(changed, left, top, right, bottom);
         checkBoxBase.setBounds(0, 0, right - left, bottom - top);
     }
-    private final Paint paint = new Paint();
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     @Override
     protected void onDraw(Canvas canvas) {

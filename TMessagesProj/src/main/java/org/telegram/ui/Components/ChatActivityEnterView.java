@@ -9009,7 +9009,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         return;
                     }
 
-                    byte[] buffer = new byte[1024];
+                    byte[] buffer = new byte[8 * 1024];
                     int lengthRead;
                     while ((lengthRead = in.read(buffer)) > 0) {
                         fos.write(buffer, 0, lengthRead);
@@ -23085,7 +23085,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 if (ephemeralFactor > 0) {
                     if (ephemeralOutlineDrawable == null) {
-                        ephemeralOutlineDrawable = getContext().getResources().getDrawable(R.drawable.send_outline);
+                        ephemeralOutlineDrawable = getContext().getResources().getDrawable(R.drawable.send_outline).mutate();
                     }
                     ephemeralOutlineDrawable.setColorFilter(backgroundPaint.getColor(), PorterDuff.Mode.MULTIPLY);
                     DrawableUtils.setBounds(ephemeralOutlineDrawable, bCX, bCY, Gravity.CENTER);

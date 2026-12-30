@@ -1527,7 +1527,7 @@ public class AvatarConstructorFragment extends BaseFragment {
             } else if (isCustom) {
                 if (backgroundGradient == null) {
                     if (addIcon == null) {
-                        addIcon = ContextCompat.getDrawable(getContext(), R.drawable.msg_filled_plus);
+                        addIcon = ContextCompat.getDrawable(getContext(), R.drawable.msg_filled_plus).mutate();
                         lastAddIconColor = 0; // tint again below
                     }
                     final int addIconColor = Theme.getColor(Theme.key_chat_emojiSearchIcon);

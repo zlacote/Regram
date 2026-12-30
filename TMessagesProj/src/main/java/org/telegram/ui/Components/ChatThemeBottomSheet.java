@@ -1466,8 +1466,12 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
                             File currentWallpaperPath = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), Utilities.random.nextInt() + ".jpg");
                             Point screenSize = AndroidUtilities.getRealScreenSize();
                             Bitmap bitmap = ImageLoader.loadBitmap(path, null, screenSize.x, screenSize.y, true);
-                            FileOutputStream stream = new FileOutputStream(currentWallpaperPath);
-                            bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
+                            if (bitmap == null) {
+                                return;
+                            }
+                            try (FileOutputStream stream = new FileOutputStream(currentWallpaperPath)) {
+                                bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
+                            }
 
                             ThemePreviewActivity themePreviewActivity = new ThemePreviewActivity(new WallpapersListActivity.FileWallpaper("", currentWallpaperPath, currentWallpaperPath), bitmap) {
                                 @Override
@@ -1559,8 +1563,12 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
                             File currentWallpaperPath = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), Utilities.random.nextInt() + ".jpg");
                             Point screenSize = AndroidUtilities.getRealScreenSize();
                             Bitmap bitmap = ImageLoader.loadBitmap(path, null, screenSize.x, screenSize.y, true);
-                            FileOutputStream stream = new FileOutputStream(currentWallpaperPath);
-                            bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
+                            if (bitmap == null) {
+                                return;
+                            }
+                            try (FileOutputStream stream = new FileOutputStream(currentWallpaperPath)) {
+                                bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
+                            }
 
                             ThemePreviewActivity themePreviewActivity = new ThemePreviewActivity(new WallpapersListActivity.FileWallpaper("", currentWallpaperPath, currentWallpaperPath), bitmap) {
                                 @Override
