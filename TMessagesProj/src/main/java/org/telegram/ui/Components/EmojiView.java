@@ -168,7 +168,6 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -7981,14 +7980,15 @@ public class EmojiView extends FrameLayout implements
             }
             itemCount += recent.size();
             for (int i = 0; i < recent.size(); ++i) {
-                addRowHashCode(Objects.hash(-43263, recent.get(i)));
+                String s = recent.get(i);
+                addRowHashCode(-43263 * 31 + (s != null ? s.hashCode() : 0));
             }
             int k = 0;
             for (int a = 0; a < EmojiData.dataColored.length; ++a, ++k) {
                 positionToSection.put(itemCount, k);
                 sectionToPosition.put(k, itemCount);
                 itemCount += EmojiData.dataColored[a].length + 1;
-                addRowHashCode(Objects.hash(43245, a));
+                addRowHashCode(43245 * 31 + a);
                 for (int i = 0; i < EmojiData.dataColored[a].length; ++i) {
                     addRowHashCode(EmojiData.dataColored[a][i].hashCode());
                 }
@@ -8005,21 +8005,33 @@ public class EmojiView extends FrameLayout implements
                     packStartPosition.add(itemCount);
 
                     EmojiPack pack = emojipacksProcessed.get(b);
+                    if (pack == null) {
+                        continue;
+                    }
                     if (pack.featured && firstTrendingRow < 0) {
                         firstTrendingRow = itemCount;
                     }
-                    int count = 1 + ((pack.installed && !pack.featured) && (pack.free || isPremium) || pack.expanded ? pack.documents.size() : Math.min(maxlen, pack.documents.size()));
-                    if (!pack.expanded && pack.documents.size() > maxlen) {
+                    int docSize = pack.documents != null ? pack.documents.size() : 0;
+                    int count = 1 + ((pack.installed && !pack.featured) && (pack.free || isPremium) || pack.expanded ? docSize : Math.min(maxlen, docSize));
+                    if (!pack.expanded && docSize > maxlen) {
                         count--;
                     }
-                    addRowHashCode(Objects.hash(pack.featured ? 56345 : -495231, (pack.set == null ? b : pack.set.id), pack.forGroup));
+                    long setId = pack.set == null ? b : pack.set.id;
+                    int headerHash = pack.featured ? 56345 : -495231;
+                    headerHash = 31 * headerHash + (int) (setId ^ (setId >>> 32));
+                    headerHash = 31 * headerHash + (pack.forGroup ? 1231 : 1237);
+                    addRowHashCode(headerHash);
+                    int docSeed = pack.featured ? 3442 : -9964;
                     for (int i = 1; i < count; ++i) {
-                        addRowHashCode(Objects.hash(pack.featured ? 3442 : -9964, pack.documents.get(i - 1).id));
+                        TLRPC.Document doc = pack.documents.get(i - 1);
+                        long docId = doc != null ? doc.id : 0;
+                        addRowHashCode(31 * docSeed + (int) (docId ^ (docId >>> 32)));
                     }
                     itemCount += count;
-                    if (!pack.expanded && pack.documents.size() > maxlen) {
+                    if (!pack.expanded && docSize > maxlen) {
                         positionToExpand.put(itemCount, b);
-                        addRowHashCode(Objects.hash(pack.featured ? -65174 : 92242, pack.set.id));
+                        int expandSeed = pack.featured ? -65174 : 92242;
+                        addRowHashCode(31 * expandSeed + (int) (setId ^ (setId >>> 32)));
                         itemCount++;
                     }
                 }
@@ -8035,11 +8047,11 @@ public class EmojiView extends FrameLayout implements
             if (frozen) {
                 return;
             }
-            if (prevRowHashCodes.length < rowHashCodes.length) {
-                prevRowHashCodes = new int[rowHashCodes.length];
-            }
-            System.arraycopy(rowHashCodes, 0, prevRowHashCodes, 0, rowHashCodesSize);
+            int[] tmpArr = prevRowHashCodes;
+            prevRowHashCodes = rowHashCodes;
             prevRowHashCodesSize = rowHashCodesSize;
+            rowHashCodes = tmpArr;
+            rowHashCodesSize = 0;
 
             final MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
             ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedEmojiSets();
