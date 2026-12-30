@@ -199,33 +199,9 @@ private:
     int32_t timeDifference = 0;
     bool networkAvailable = true;
     uint8_t ipStrategy = USE_IPV4_ONLY;
-<<<<<<< HEAD
-    bool lastProtocolIsIpv6 = false;
-    bool lastProtocolUsefullData = false;
-    std::vector<ConnectionSocket *> activeConnections;
-    std::vector<ConnectionSocket *> activeConnectionsCopy;
     int epolFd = 0;
     int eventFd = -1;
-||||||| 21f7d109
-    bool lastProtocolIsIpv6 = false;
-    bool lastProtocolUsefullData = false;
-    std::vector<ConnectionSocket *> activeConnections;
-    std::vector<ConnectionSocket *> activeConnectionsCopy;
-    int epolFd;
-    int eventFd;
-=======
-    int epolFd;
-    int eventFd;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     int *pipeFd = nullptr;
-<<<<<<< HEAD
-    NativeByteBuffer *networkBuffer = nullptr;
-    EventObject *wakeupEventObject = nullptr;
-    EventObject *pipeEventObject = nullptr;
-||||||| 21f7d109
-    NativeByteBuffer *networkBuffer;
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     requestsList waitingLoginRequests;
     requestsList requestsQueue;
@@ -256,29 +232,7 @@ private:
     bool pushConnectionEnabled = true;
     int32_t currentPerformanceClass = -1;
 
-<<<<<<< HEAD
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> genericMessagesToDatacenters;
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> genericMediaMessagesToDatacenters;
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> tempMessagesToDatacenters;
-    std::vector<uint32_t> unknownDatacenterIds;
-    std::vector<std::pair<Datacenter *, ConnectionType>> neededDatacenters;
-    std::map<uint32_t, uint32_t> downloadRunningRequestCount;
-    std::map<uint32_t, uint32_t> downloadCancelRunningRequestCount;
-    std::vector<Datacenter *> unauthorizedDatacenters;
     NativeByteBuffer *sizeCalculator = nullptr;
-||||||| 21f7d109
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> genericMessagesToDatacenters;
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> genericMediaMessagesToDatacenters;
-    std::map<uint32_t, std::vector<std::unique_ptr<NetworkMessage>>> tempMessagesToDatacenters;
-    std::vector<uint32_t> unknownDatacenterIds;
-    std::vector<std::pair<Datacenter *, ConnectionType>> neededDatacenters;
-    std::map<uint32_t, uint32_t> downloadRunningRequestCount;
-    std::map<uint32_t, uint32_t> downloadCancelRunningRequestCount;
-    std::vector<Datacenter *> unauthorizedDatacenters;
-    NativeByteBuffer *sizeCalculator;
-=======
-    NativeByteBuffer *sizeCalculator;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     ConnectiosManagerDelegate *delegate = nullptr;
 

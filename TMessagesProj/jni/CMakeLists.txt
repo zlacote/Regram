@@ -170,85 +170,6 @@ target_link_libraries(wallet_engine_jni PRIVATE wallet_engine_cpp)
 # sqlite (prebuilt from the third_party/sqlite submodule, prebuild/build_sqlite.sh)
 add_library(sqlite STATIC IMPORTED)
 set_target_properties(sqlite PROPERTIES
-<<<<<<< HEAD
-        ANDROID_ARM_MODE arm)
-target_compile_definitions(sqlite PUBLIC
-        SQLITE_OMIT_DEPRECATED
-        SQLITE_OMIT_LOAD_EXTENSION
-        SQLITE_OMIT_DECLTYPE
-        SQLITE_OMIT_PROGRESS_CALLBACK
-        SQLITE_OMIT_AUTHORIZATION
-        SQLITE_DEFAULT_MEMSTATUS=0
-        SQLITE_THREADSAFE=1
-)
-#breakpad
-add_library(breakpad STATIC
-        third_party/breakpad/src/client/linux/crash_generation/crash_generation_client.cc
-        third_party/breakpad/src/client/linux/handler/exception_handler.cc
-        third_party/breakpad/src/client/linux/handler/minidump_descriptor.cc
-        third_party/breakpad/src/client/linux/log/log.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/thread_info.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/seccomp_unwinder.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/ucontext_reader.cc
-        third_party/breakpad/src/client/linux/microdump_writer/microdump_writer.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_ptrace_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/minidump_writer.cc
-        third_party/breakpad/src/client/minidump_file_writer.cc
-        third_party/breakpad/src/common/android/breakpad_getcontext.S
-        third_party/breakpad/src/common/convert_UTF.c
-        third_party/breakpad/src/common/md5.cc
-        third_party/breakpad/src/common/string_conversion.cc
-        third_party/breakpad/src/common/linux/elfutils.cc
-        third_party/breakpad/src/common/linux/file_id.cc
-        third_party/breakpad/src/common/linux/guid_creator.cc
-        third_party/breakpad/src/common/linux/linux_libc_support.cc
-        third_party/breakpad/src/common/linux/memory_mapped_file.cc
-        third_party/breakpad/src/common/linux/safe_readlink.cc)
-set_target_properties(breakpad PROPERTIES ANDROID_ARM_MODE arm)
-set_property(SOURCE third_party/breakpad/src/common/android/breakpad_getcontext.S PROPERTY LANGUAGE C)
-target_include_directories(breakpad PUBLIC
-        third_party/breakpad/src/common/android/include
-        third_party/breakpad/src)
-
-
-||||||| 21f7d109
-        ANDROID_ARM_MODE arm)
-target_compile_definitions(sqlite PUBLIC
-        NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
-
-#breakpad
-add_library(breakpad STATIC
-        third_party/breakpad/src/client/linux/crash_generation/crash_generation_client.cc
-        third_party/breakpad/src/client/linux/handler/exception_handler.cc
-        third_party/breakpad/src/client/linux/handler/minidump_descriptor.cc
-        third_party/breakpad/src/client/linux/log/log.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/thread_info.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/seccomp_unwinder.cc
-        third_party/breakpad/src/client/linux/dump_writer_common/ucontext_reader.cc
-        third_party/breakpad/src/client/linux/microdump_writer/microdump_writer.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/linux_ptrace_dumper.cc
-        third_party/breakpad/src/client/linux/minidump_writer/minidump_writer.cc
-        third_party/breakpad/src/client/minidump_file_writer.cc
-        third_party/breakpad/src/common/android/breakpad_getcontext.S
-        third_party/breakpad/src/common/convert_UTF.c
-        third_party/breakpad/src/common/md5.cc
-        third_party/breakpad/src/common/string_conversion.cc
-        third_party/breakpad/src/common/linux/elfutils.cc
-        third_party/breakpad/src/common/linux/file_id.cc
-        third_party/breakpad/src/common/linux/guid_creator.cc
-        third_party/breakpad/src/common/linux/linux_libc_support.cc
-        third_party/breakpad/src/common/linux/memory_mapped_file.cc
-        third_party/breakpad/src/common/linux/safe_readlink.cc)
-set_target_properties(breakpad PROPERTIES ANDROID_ARM_MODE arm)
-set_property(SOURCE third_party/breakpad/src/common/android/breakpad_getcontext.S PROPERTY LANGUAGE C)
-target_include_directories(breakpad PUBLIC
-        third_party/breakpad/src/common/android/include
-        third_party/breakpad/src)
-
-
-=======
         IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libsqlite.a)
 # The in-tree sqlite target published these as PUBLIC, so every target linking it
 # (tmessages) is compiled with them. Kept so that code builds unchanged; no -O here, a target sets its own.
@@ -257,7 +178,6 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
 set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 
@@ -292,13 +212,7 @@ add_library(${NATIVE_LIB} SHARED
         secureid_ocr.cpp
         vpx_mem_wrapper.c
         tde2e/bridge.cpp
-<<<<<<< HEAD
         native_crash_handler.cpp
-        tests.cpp
-||||||| 21f7d109
-        tests.cpp
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 )
 
 if (EXTERA_HOOK_EMBEDDED)
@@ -366,15 +280,9 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         third_party/dav1d/include
         intro
         tlottie/include
-<<<<<<< HEAD
-||||||| 21f7d109
-        tgcalls/
-        webrtc/
-=======
         prebuild/include/tinyasr
         tgcalls/
         webrtc/
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         td/tde2e
         td/tde2e/td/e2e
 )

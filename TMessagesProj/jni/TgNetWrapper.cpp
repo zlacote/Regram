@@ -5,15 +5,9 @@
 #include "tgnet/ConnectionsManager.h"
 #include "tgnet/MTProtoScheme.h"
 #include "tgnet/FileLog.h"
-<<<<<<< HEAD
-#include "tgnet/Handshake.h"
+#include "tgnet/DhPrime.h"
 #include "SensitiveRequestPolicy.h"
 #include "SensitiveRequestSwitch.h"
-||||||| 21f7d109
-#include "tgnet/Handshake.h"
-=======
-#include "tgnet/DhPrime.h"
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 #include <openssl/rand.h>
 #include <openssl/sha.h>
 #include <openssl/bn.h>
@@ -52,13 +46,9 @@ jmethodID jclass_ConnectionsManager_getInitFlags;
 jmethodID jclass_ConnectionsManager_onPremiumFloodWait;
 jmethodID jclass_ConnectionsManager_onIntegrityCheckClassic;
 jmethodID jclass_ConnectionsManager_onCaptchaCheck;
-<<<<<<< HEAD
 jclass jclass_SensitiveRequestConfirmation;
 jmethodID jclass_SensitiveRequestConfirmation_request;
-||||||| 21f7d109
-=======
 jmethodID jclass_ConnectionsManager_onRequestServerError;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 bool check_utf8(const char *data, size_t len);
 
@@ -777,7 +767,6 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
         {"native_isGoodPrime", "([BI)Z", (void *) isGoodPrime},
 };
 
-<<<<<<< HEAD
 
 jboolean switchInit(JNIEnv *env, jclass c, jstring directory) {
     if (directory == nullptr) {
@@ -818,32 +807,6 @@ static JNINativeMethod SensitiveRequestConfirmationMethods[] = {
         {"native_protectedConstructors", "()[I", (void *) protectedConstructors},
 };
 
-extern "C"
-JNIEXPORT jboolean JNICALL
-Java_org_telegram_tgnet_ConnectionsManager_native_1test_1AuthAuthorization(JNIEnv *env, jclass clazz, jlong address) {
-    auto *buffer = (NativeByteBuffer *) (intptr_t) address;
-    bool error = false;
-
-    int constructorId = buffer->readInt32(&error);
-    auth_Authorization::TLdeserialize(buffer, constructorId, 0, error);
-    return !error;
-}
-
-||||||| 21f7d109
-
-extern "C"
-JNIEXPORT jboolean JNICALL
-Java_org_telegram_tgnet_ConnectionsManager_native_1test_1AuthAuthorization(JNIEnv *env, jclass clazz, jlong address) {
-    auto *buffer = (NativeByteBuffer *) (intptr_t) address;
-    bool error = false;
-
-    int constructorId = buffer->readInt32(&error);
-    auth_Authorization::TLdeserialize(buffer, constructorId, 0, error);
-    return !error;
-}
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 inline int registerNativeMethods(JNIEnv *env, const char *className, JNINativeMethod *methods, int methodsCount) {
     jclass clazz;
     clazz = env->FindClass(className);

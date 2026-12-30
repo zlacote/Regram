@@ -118,13 +118,6 @@
         android:zygotePreloadName="org.telegram.utils.twidget.WidgetEnginePreload"
         tools:replace="android:supportsRtl"
         android:usesCleartextTraffic="true"
-<<<<<<< HEAD
-        android:enableOnBackInvokedCallback="true">
-||||||| 21f7d109
-        android:enableOnBackInvokedCallback="true"
-    >
-        <!-- usesCleartextTraffic for browser supporting opening http:// links -->
-=======
         android:enableOnBackInvokedCallback="true"
     >
 
@@ -135,7 +128,6 @@
             tools:node="remove" />
 
         <!-- usesCleartextTraffic for browser supporting opening http:// links -->
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         <meta-data
             android:name="com.google.android.maps.v2.API_KEY"

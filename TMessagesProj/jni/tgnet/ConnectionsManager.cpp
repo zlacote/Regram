@@ -1169,14 +1169,8 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
                 if (LOGS_ENABLED) DEBUG_D("cancelled queued rpc request %p - %s", request->rawRequest, typeid(*request->rawRequest).name());
                 requestsQueue.erase(iter);
                 removeRequestFromGuid(token);
-<<<<<<< HEAD
                 delete error;
                 return;
-||||||| 21f7d109
-                return true;
-=======
-                return;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
         }
     });
@@ -1835,23 +1829,6 @@ void ConnectionsManager::resumeNetwork(bool partial) {
 }
 
 void ConnectionsManager::pauseNetwork() {
-<<<<<<< HEAD
-    scheduleTask([&] {
-        if (lastPauseTime != 0) {
-            return;
-        }
-        lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
-        lastSystemPauseTime = getCurrentTime();
-        saveConfig();
-    });
-||||||| 21f7d109
-    if (lastPauseTime != 0) {
-        return;
-    }
-    lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
-    lastSystemPauseTime = getCurrentTime();
-    saveConfig();
-=======
     if (lastPauseTime != 0) {
         return;
     }
@@ -1861,7 +1838,6 @@ void ConnectionsManager::pauseNetwork() {
         engineSetOnline(false);
     });
     saveConfig();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 }
 
 void ConnectionsManager::setNetworkAvailable(bool value, int32_t type, bool slow) {

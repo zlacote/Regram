@@ -134,16 +134,8 @@ add_library(tgcalls_tp STATIC
         third_party/pffft/src/fftpack.c
         third_party/pffft/src/pffft.c
 )
-<<<<<<< HEAD
-target_compile_options(tgcalls_tp PUBLIC
-        -finline-functions -ffast-math -fno-finite-math-only -Os )
-||||||| 21f7d109
-target_compile_options(tgcalls_tp PUBLIC
-        -finline-functions -ffast-math -Os )
-=======
 target_compile_options(tgcalls_tp PRIVATE
-        -finline-functions -ffast-math ${VOIP_NO_LTO})
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        -finline-functions -ffast-math -fno-finite-math-only ${VOIP_NO_LTO})
 set_target_properties(tgcalls_tp PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgcalls_tp PUBLIC
@@ -169,16 +161,8 @@ add_library(tgcalls STATIC
         ${TGCALLS_SOURCES}
         ${WEBRTC_SOURCES}
 )
-<<<<<<< HEAD
-target_compile_options(tgcalls PUBLIC
-        -Wall -finline-functions -ffast-math -fno-finite-math-only)
-||||||| 21f7d109
-target_compile_options(tgcalls PUBLIC
-        -Wall -finline-functions -ffast-math)
-=======
 target_compile_options(tgcalls PRIVATE
-        -Wall -finline-functions -ffast-math ${VOIP_NO_LTO})
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        -Wall -finline-functions -ffast-math -fno-finite-math-only ${VOIP_NO_LTO})
 set_target_properties(tgcalls PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(tgcalls PUBLIC
@@ -283,16 +267,8 @@ add_library(voipandroid STATIC
         voip/CallAudioDeviceModule.cpp
         ${WEBRTC_ANDROID_SDK_SOURCES}
 )
-<<<<<<< HEAD
-target_compile_options(voipandroid PUBLIC
-        -Wall -finline-functions -ffast-math -fno-finite-math-only -fexceptions)
-||||||| 21f7d109
-target_compile_options(voipandroid PUBLIC
-        -Wall -finline-functions -ffast-math -fexceptions)
-=======
 target_compile_options(voipandroid PRIVATE
-        -Wall -finline-functions -ffast-math -fexceptions ${VOIP_NO_LTO})
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        -Wall -finline-functions -ffast-math -fno-finite-math-only -fexceptions ${VOIP_NO_LTO})
 set_target_properties(voipandroid PROPERTIES
         ANDROID_ARM_MODE arm)
 target_compile_definitions(voipandroid PUBLIC

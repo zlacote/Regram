@@ -33,32 +33,6 @@ public:
     bool hasMediaAddress();
 
 private:
-<<<<<<< HEAD
-    void onHandshakeConnectionClosed(Connection *connection);
-    void onHandshakeConnectionConnected(Connection *connection);
-    void onHandshakeComplete(Handshake *handshake, int64_t keyId, ByteArray *authKey, int32_t timeDifference);
-    void processHandshakeResponse(bool media, TLObject *message, int64_t messageId);
-    NativeByteBuffer *createRequestsData(std::vector<std::unique_ptr<NetworkMessage>> &requests, int32_t *quickAckId, Connection *connection, bool pfsInit);
-    bool decryptServerResponse(int64_t keyId, uint8_t *key, uint8_t *data, uint32_t length, Connection *connection);
-    TLObject *getCurrentHandshakeRequest(bool media);
-    ByteArray *getAuthKey(ConnectionType connectionType, bool perm, int64_t *authKeyId, int32_t allowPendingKey);
-
-    const int32_t defaultPorts[4] = {-1, 443, 5222, -1};
-
-||||||| 21f7d109
-    void onHandshakeConnectionClosed(Connection *connection);
-    void onHandshakeConnectionConnected(Connection *connection);
-    void onHandshakeComplete(Handshake *handshake, int64_t keyId, ByteArray *authKey, int32_t timeDifference);
-    void processHandshakeResponse(bool media, TLObject *message, int64_t messageId);
-    NativeByteBuffer *createRequestsData(std::vector<std::unique_ptr<NetworkMessage>> &requests, int32_t *quickAckId, Connection *connection, bool pfsInit);
-    bool decryptServerResponse(int64_t keyId, uint8_t *key, uint8_t *data, uint32_t length, Connection *connection);
-    TLObject *getCurrentHandshakeRequest(bool media);
-    ByteArray *getAuthKey(ConnectionType connectionType, bool perm, int64_t *authKeyId, int32_t allowPendingKey);
-
-    const int32_t *defaultPorts = new int32_t[4] {-1, 443, 5222, -1};
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     int32_t instanceNum;
     uint32_t datacenterId;
     bool authorized = false;
