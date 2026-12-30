@@ -2363,18 +2363,13 @@ public class AndroidUtilities {
     public static ArrayList<TLGen_User> loadVCardFromStream(Uri uri, int currentAccount, boolean asset, ArrayList<VcardItem> items, String name) {
         ArrayList<TLGen_User> result = null;
         try {
-            ContentResolver cr = ApplicationLoader.applicationContext.getContentResolver();
+            InputStream stream;
             if (asset) {
-                fd = cr.openAssetFileDescriptor(uri, "r");
-                if (fd == null) {
-                    return null;
-                }
+                AssetFileDescriptor fd = ApplicationLoader.applicationContext.getContentResolver().openAssetFileDescriptor(uri, "r");
                 stream = fd.createInputStream();
             } else {
+                ContentResolver cr = ApplicationLoader.applicationContext.getContentResolver();
                 stream = cr.openInputStream(uri);
-            }
-            if (stream == null) {
-                return null;
             }
 
             ArrayList<VcardData> vcardDatas = new ArrayList<>();
@@ -2435,15 +2430,15 @@ public class AndroidUtilities {
                             }
                         }
                     }
-                    if (!currentIsPhoto && currentData != null) {
-                        if (currentItem == null) {
-                            if (currentData.vcard.length() > 0) {
-                                currentData.vcard.append('\n');
-                            }
-                            currentData.vcard.append(originalLine);
-                        } else {
-                            currentItem.vcardData.add(originalLine);
+                }
+                if (!currentIsPhoto && currentData != null) {
+                    if (currentItem == null) {
+                        if (currentData.vcard.length() > 0) {
+                            currentData.vcard.append('\n');
                         }
+                        currentData.vcard.append(originalLine);
+                    } else {
+                        currentItem.vcardData.add(originalLine);
                     }
                 }
                 if (pendingLine != null) {
@@ -2486,40 +2481,26 @@ public class AndroidUtilities {
                             nameEncoding = args2[1];
                         }
                     }
-                    if (!currentIsPhoto && currentData != null && currentItem != null) {
-                        currentItem.fullData = line;
-                    }
-                    int idx = line.indexOf(":");
-                    String[] args;
-                    if (idx >= 0) {
-                        args = new String[]{
-                                line.substring(0, idx),
-                                line.substring(idx + 1).trim()
-                        };
+                    if (args[0].startsWith("N")) {
+                        currentData.name = args[1].replace(';', ' ').trim();
                     } else {
-                        args = new String[]{line.trim()};
-                    }
-                    if (args.length < 2 || currentData == null) {
-                        continue;
+                        currentData.name = args[1];
                     }
                     if (nameEncoding != null && nameEncoding.equalsIgnoreCase("QUOTED-PRINTABLE")) {
                         byte[] bytes = decodeQuotedPrintable(getStringBytes(currentData.name));
                         if (bytes != null && bytes.length != 0) {
                             currentData.name = new String(bytes, nameCharset);
                         }
-                        if (nameEncoding != null && nameEncoding.equalsIgnoreCase("QUOTED-PRINTABLE")) {
-                            byte[] bytes = decodeQuotedPrintable(getStringBytes(currentData.name));
-                            if (bytes != null && bytes.length != 0) {
-                                String decodedName = new String(bytes, nameCharset);
-                                if (decodedName != null) {
-                                    currentData.name = decodedName;
-                                }
-                            }
-                        }
-                    } else if (args[0].startsWith("TEL")) {
-                        currentData.phones.add(args[1]);
                     }
+                } else if (args[0].startsWith("TEL")) {
+                    currentData.phones.add(args[1]);
                 }
+            }
+            try {
+                bufferedReader.close();
+                stream.close();
+            } catch (Exception e) {
+                FileLog.e(e);
             }
             for (int a = 0; a < vcardDatas.size(); a++) {
                 VcardData vcardData = vcardDatas.get(a);
@@ -2552,18 +2533,6 @@ public class AndroidUtilities {
             }
         } catch (Throwable e) {
             FileLog.e(e);
-        } finally {
-            if (stream != null) {
-                try {
-                    stream.close();
-                } catch (Exception ignore) {
-                }
-            } else if (fd != null) {
-                try {
-                    fd.close();
-                } catch (Exception ignore) {
-                }
-            }
         }
         return result;
     }
