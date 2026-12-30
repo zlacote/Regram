@@ -1500,11 +1500,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         videoForwardDrawable.setShowing(true);
         containerView.invalidate();
 
-            if (pipSession != null) {
-                pipSession.onRewindStart(rewindForward);
-            }
+        if (pipSession != null) {
+            pipSession.onRewindStart(rewindForward);
         }
-    };
+    }
 
     public final Property<View, Float> FLASH_VIEW_VALUE = new AnimationProperties.FloatProperty<View>("flashViewAlpha") {
         @Override
