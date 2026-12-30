@@ -1016,10 +1016,10 @@ public class ImageLoader {
                 String diceEmoji = null;
                 int fitzModifier = 0;
                 if (cacheImage.filter != null) {
-                    float[] size = parseFilterSize(cacheImage.filter);
-                    if (size != null) {
-                        float w_filter = size[0];
-                        float h_filter = size[1];
+                    String[] args = cacheImage.filter.split("_");
+                    if (args.length >= 2) {
+                        float w_filter = Float.parseFloat(args[0]);
+                        float h_filter = Float.parseFloat(args[1]);
                         w = Math.min(512, (int) (w_filter * AndroidUtilities.density));
                         h = Math.min(512, (int) (h_filter * AndroidUtilities.density));
                         if (w_filter <= 90 && h_filter <= 90 && !cacheImage.filter.contains("nolimit")) {

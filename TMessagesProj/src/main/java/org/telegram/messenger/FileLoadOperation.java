@@ -1646,7 +1646,6 @@ public class FileLoadOperation {
                 fiv = null;
             }
         }
-        cdnCheckBytes = null;
         if (delayedRequestInfos != null) {
             for (int a = 0; a < delayedRequestInfos.size(); a++) {
                 freeRequestResponse(delayedRequestInfos.get(a));
