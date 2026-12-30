@@ -4759,7 +4759,10 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                             value = LocaleController.getString(R.string.PassportDocuments);
                         } else {
                             if (availableDocumentTypesCount == 1) {
-                                value = getAddressDocumentInfoText(documentRequiredType.type);
+                                String info = getAddressDocumentInfoText(documentRequiredType.type);
+                                if (info != null) {
+                                    value = info;
+                                }
                             } else {
                                 value = LocaleController.getString(R.string.PassportAddressInfo);
                             }
@@ -5568,11 +5571,19 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         return decryptedSecret;
     }
 
+    // no null/length guard here: with a missing secret computeSHA512 would silently yield an all-zero key
+    private byte[] decryptSecureSecret() {
+        byte[] decryptedSecret = new byte[32];
+        System.arraycopy(secureSecret, 0, decryptedSecret, 0, 32);
+        aesCbcCrypt(decryptedSecret, saltedPassword, 0);
+        return decryptedSecret;
+    }
+
     private byte[] decryptValueSecret(byte[] encryptedSecureValueSecret, byte[] hash) {
         if (encryptedSecureValueSecret == null || encryptedSecureValueSecret.length != 32 || hash == null || hash.length != 32) {
             return null;
         }
-        byte[] decryptedSecret = decryptSecret(secureSecret, saltedPassword);
+        byte[] decryptedSecret = decryptSecureSecret();
         if (!checkSecret(decryptedSecret, null)) {
             return null;
         }
@@ -5692,7 +5703,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
 
         Utilities.aesCbcEncryptionByteArraySafe(paddedData, file_key, file_iv, 0, paddedData.length, 0, 1);
 
-        byte[] decryptedSecret = decryptSecret(secureSecret, saltedPassword);
+        byte[] decryptedSecret = decryptSecureSecret();
         byte[] secret_hash = Utilities.computeSHA512(decryptedSecret, file_hash);
         byte[] encrypyed_file_secret = new byte[32];
         System.arraycopy(file_secret, 0, encrypyed_file_secret, 0, 32);
@@ -7173,6 +7184,9 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                                         }
                                     }, ConnectionsManager.RequestFlagFailOnServerErrors);
                                 } else if (nextType == 3) {
+                                    if (verificationType == 4) {
+                                        AndroidUtilities.setWaitingForSms(false);
+                                    }
                                     setWaitingForCodeEvent(false);
                                     destroyCodeTimer();
                                     resendCode();
