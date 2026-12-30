@@ -5610,7 +5610,7 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    private void updatePollMessageFromCursor(SQLiteCursor cursor, SQLitePreparedStatement currentState, TLGen_Poll poll, TLGen_PollResults results, int mid, long dialogId, boolean hasTopicId) throws SQLiteException {
+    private void updatePollMessageFromCursor(SQLiteCursor cursor, SQLitePreparedStatement currentState, TLGen_Poll poll, TLGen_PollResults results, int mid, long dialogId, boolean hasTopicId) throws Exception {
         NativeByteBuffer data = cursor.byteBufferValue(0);
         long topicId = 0;
         if (hasTopicId) {
