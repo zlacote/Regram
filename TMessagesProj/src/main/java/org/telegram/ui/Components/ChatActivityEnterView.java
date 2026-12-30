@@ -9772,6 +9772,17 @@ public class ChatActivityEnterView extends FrameLayout implements
             aiButtonIcon.animate();
         }
     };
+    private void cancelRunningButtonAnimations() {
+        if (runningAnimation != null) {
+            runningAnimation.cancel();
+            runningAnimation = null;
+        }
+        if (runningAnimation2 != null) {
+            runningAnimation2.cancel();
+            runningAnimation2 = null;
+        }
+    }
+
     private void animateComposerTopButton(View button, boolean show, float hiddenScale, long duration) {
         if (button == null) {
             return;

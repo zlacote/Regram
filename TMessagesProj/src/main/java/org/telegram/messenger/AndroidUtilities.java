@@ -3253,6 +3253,7 @@ public class AndroidUtilities {
         if (TextUtils.isEmpty(pattern) || pattern.equals("*")) {
             return true;
         }
+        String[] args = pattern.split("\\*");
         phone = PhoneFormat.stripExceptNumbers(phone);
         int checkStart = 0;
         int index;
@@ -3263,10 +3264,6 @@ public class AndroidUtilities {
                 }
                 checkStart = index + arg.length();
             }
-            if (starIdx == -1) {
-                break;
-            }
-            segStart = starIdx + 1;
         }
         return true;
     }
@@ -3941,7 +3938,10 @@ public class AndroidUtilities {
 
     public static String generateFileName(int type, String ext) {
         Date date = new Date(System.currentTimeMillis() + Utilities.random.nextInt(1000) + 1);
-        String timeStamp = generatingVideoPathFormat.get().format(date);
+        if (generatingVideoPathFormat == null) {
+            generatingVideoPathFormat = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US);
+        }
+        String timeStamp = generatingVideoPathFormat.format(date);
         if (type == 0) {
             return "IMG_" + timeStamp + "." + (TextUtils.isEmpty(ext) ? "jpg" : ext);
         } else {
@@ -5215,15 +5215,16 @@ public class AndroidUtilities {
         if (object instanceof TLGen_WallPaper_wallPaper) {
             TLGen_WallPaper_wallPaper wallPaper = (TLGen_WallPaper_wallPaper) object;
             link = "https://" + MessagesController.getInstance(UserConfig.selectedAccount).linkPrefix + "/bg/" + wallPaper.slug;
+            StringBuilder modes = new StringBuilder();
             if (wallPaper.settings != null) {
-                boolean blur = wallPaper.settings.blur;
-                boolean motion = wallPaper.settings.motion;
-                if (blur && motion) {
-                    link += "?mode=blur+motion";
-                } else if (blur) {
-                    link += "?mode=blur";
-                } else if (motion) {
-                    link += "?mode=motion";
+                if (wallPaper.settings.blur) {
+                    modes.append("blur");
+                }
+                if (wallPaper.settings.motion) {
+                    if (modes.length() > 0) {
+                        modes.append("+");
+                    }
+                    modes.append("motion");
                 }
             }
             if (modes.length() > 0) {

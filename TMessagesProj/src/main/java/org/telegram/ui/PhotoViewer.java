@@ -7272,6 +7272,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 canvas.translate(bitmap.getWidth() / 2.0f, bitmap.getHeight() / 2.0f);
                 scale = Math.max((float) bitmap.getWidth() / croppedFrame.getWidth(), (float) bitmap.getHeight() / croppedFrame.getHeight());
                 canvas.scale(scale, scale);
+                final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                 canvas.drawBitmap(croppedFrame, -croppedFrame.getWidth() / 2.0f, -croppedFrame.getHeight() / 2.0f, paint);
 
                 AndroidUtilities.runOnUIThread(() -> {
