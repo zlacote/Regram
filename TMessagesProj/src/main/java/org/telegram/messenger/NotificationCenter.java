@@ -455,8 +455,8 @@ public class NotificationCenter {
             this.args = args;
         }
 
-        private final int id;
-        private final Object[] args;
+        private int id;
+        private Object[] args;
     }
 
     private DelayedPost obtainDelayedPost(int id, Object[] args) {
