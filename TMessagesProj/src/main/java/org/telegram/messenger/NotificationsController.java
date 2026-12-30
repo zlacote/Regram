@@ -6715,6 +6715,6 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private int getNotificationColor() {
-        return AppUtils.getNotificationIconColor();
+        return AppUtils.getNotificationColor();
     }
 }
