@@ -5089,16 +5089,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             @Override
             public boolean onItemClick(View view, int position) {
-<<<<<<< HEAD
                 if (creationDateHint != null && creationDateHint.isShown()) {
                     creationDateHint.hide();
                 }
-||||||| 21f7d109
-=======
                 if (position >= agentProvidersStartRow && position < agentProvidersEndRow) {
                     return showAgentProviderOptions(view, position - agentProvidersStartRow);
                 }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 if (position == versionRow) {
                     pressCount++;
                     if (pressCount >= 2 || BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -5134,13 +5130,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 BuildVars.DEBUG_PRIVATE_VERSION ? SharedConfig.photoViewerBlur ? "do not blur in photoviewer" : "blur in photoviewer" : null,
                                 !SharedConfig.payByInvoice ? "Enable Invoice Payment" : "Disable Invoice Payment",
                                 BuildVars.DEBUG_PRIVATE_VERSION ? "Update Attach Bots" : null,
-<<<<<<< HEAD
                                 null, //!ExteraConfig.useCamera2 ? "Use Camera 2 API" : "Use old Camera 1 API",
-||||||| 21f7d109
-                                !SharedConfig.isUsingCamera2(currentAccount) ? "Use Camera 2 API" : "Use old Camera 1 API",
-=======
-                                null,
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                                 BuildVars.DEBUG_VERSION ? "Clear Mini Apps Permissions and Files" : null,
                                 BuildVars.DEBUG_PRIVATE_VERSION ? "Clear all login tokens" : null,
                                 null,
@@ -5149,16 +5139,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? getString(SharedConfig.useSystemBoldFont ? R.string.DebugMenuDontUseSystemBoldFont : R.string.DebugMenuUseSystemBoldFont) : null,
                                 "Reload app config",
                                 !SharedConfig.forceForumTabs ? "Force Forum Tabs" : "Do Not Force Forum Tabs",
-<<<<<<< HEAD
-                                "Make Memory Dump",
-                                "Clear exteraDatabase",
-                                BuildVars.DEBUG_PRIVATE_VERSION ? (SharedConfig.fastWallpaperDisabled ? "enable wallpaper shader" : "disable wallpaper shader") : null
-||||||| 21f7d109
                             "Make Memory Dump",
-                                BuildVars.DEBUG_PRIVATE_VERSION ? (SharedConfig.fastWallpaperDisabled ? "enable wallpaper shader" : "disable wallpaper shader") : null
-=======
-                            "Make Memory Dump"
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                                "Clear exteraDatabase"
                         };
 
                         builder.setItems(items, (dialog, which) -> {
@@ -5449,7 +5431,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 SharedConfig.toggleForceForumTabs();
                             } else if (which == 37) {
                                 FileLog.getInstance().dumpMemory(true);
-<<<<<<< HEAD
                             } else if (which == 38) {
                                 Utilities.globalQueue.postRunnable(() -> {
                                     ExteraDatabase.Companion.getInstance().clearAllTables();
@@ -5458,13 +5439,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                         BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.raw.contact_check, "Succesfully cleared all tables.").show();
                                     });
                                 });
-                            } else if (which == 39) {
-                                SharedConfig.toggleFastWallpaperDisabled();
-||||||| 21f7d109
-                            } else if (which == 38) {
-                                SharedConfig.toggleFastWallpaperDisabled();
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                             }
                         });
                         builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
@@ -5707,14 +5681,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (transitionOnlineText != null) {
                     canvas.save();
-<<<<<<< HEAD
-                    canvas.translate(onlineTextView.getX() + transitionOnlineTextOffsetX, onlineTextView.getY() + onlineTextView.getPaddingTop());
-||||||| 21f7d109
-                    canvas.translate(onlineTextView.getX() + transitionOnlineTextOffsetX, onlineTextView.getY());
-=======
                     // their texts start at the same height
                     canvas.translate(onlineTextView.getX() + transitionOnlineTextOffsetX, onlineTextView.getY() + getTextTopInView(onlineTextView) - (transitionOnlineText instanceof SimpleTextView ? ((SimpleTextView) transitionOnlineText).getTextOffsetY() : 0));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     canvas.saveLayerAlpha(0, 0, transitionOnlineText.getMeasuredWidth(), transitionOnlineText.getMeasuredHeight(), (int) (255 * (1f - avatarAnimationProgress)), Canvas.ALL_SAVE_FLAG);
                     transitionOnlineText.draw(canvas);
                     canvas.restore();
@@ -7255,25 +7223,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (chat == null && chatId != 0) {
             chat = getMessagesController().getChat(chatId);
         }
-<<<<<<< HEAD
         return ChatObject.isForum(chat);
-||||||| 21f7d109
-        if (chatId != 0) {
-            TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);
-            if (ChatObject.isForum(chatLocal)) {
-                return dp(needInsetForStories() ? 24 : 38);
-            }
-        }
-        return dp(50);
-=======
-        if (chatId != 0) {
-            TLGen_Chat chatLocal = getMessagesController().getChat(chatId);
-            if (ChatObject.isForum(chatLocal)) {
-                return dp(needInsetForStories() ? 24 : 38);
-            }
-        }
-        return dp(50);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private void updateTtlIcon() {
@@ -11367,32 +11317,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             boolean crossfadeOnlineText = false;
             BaseFragment previousFragment = parentLayout.getFragmentStack().size() > 1 ? parentLayout.getFragmentStack().get(parentLayout.getFragmentStack().size() - 2) : null;
-<<<<<<< HEAD
-            final ChatAvatarContainer avatarContainer = previousFragment instanceof ChatActivity ? ((ChatActivity) previousFragment).getAvatarContainer()
-                : previousTransitionFragment != null ? previousTransitionFragment.getAvatarContainer() : null;
-            if (avatarContainer != null) {
-                if (previousTransitionFragment != null) {
-                    AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
-                        if (previousTransitionFragment == null) {
-                            return;
-                        }
-                        previousChatAvatarTransition.capture(avatarContainer, getPreviousTransitionRoot(), nameTextView, onlineTextView);
-                        fixAvatarImageInCenter();
-                    });
-||||||| 21f7d109
-            if (previousFragment instanceof ChatActivity) {
-                ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
-                AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
-                    prevAvatarTranslation = ViewPositionWatcher.computeXCoordinateInParent(avatarContainer.avatarImageView, (ViewGroup) previousFragment.fragmentView);
-                    fixAvatarImageInCenter();
-                });
-                View subtitleTextView = avatarContainer.getSubtitleTextView();
-                if (subtitleTextView instanceof SimpleTextView && ((SimpleTextView) subtitleTextView).getLeftDrawable() != null || avatarContainer.statusMadeShorter[0]) {
-                    transitionOnlineText = avatarContainer.getSubtitleTextView();
-                    avatarContainer2.invalidate();
-                    crossfadeOnlineText = true;
-                    animators.add(ObjectAnimator.ofFloat(onlineTextView, View.ALPHA, 0.0f));
-=======
             if (previousFragment instanceof ChatActivity) {
                 ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                 AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -11406,32 +11330,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     avatarContainer2.invalidate();
                     crossfadeOnlineText = true;
                     animators.add(ObjectAnimator.ofFloat(onlineTextView, View.ALPHA, 0.0f));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
-<<<<<<< HEAD
-                if (avatarContainer.getTitleTextView() != null) {
-                    transitionTitleText = avatarContainer.getTitleTextView();
-                    if (playProfileAnimation != 2) {
-                        animators.add(ObjectAnimator.ofFloat(nameTextView, View.ALPHA, 0.0f));
-                    }
-                }
-                View subtitleTextView = avatarContainer.getSubtitleTextView();
-                var text1 = subtitleTextView instanceof SimpleTextView s ? s.getText() : subtitleTextView instanceof AnimatedTextView a ? a.getText() : null;
-                var text2 = onlineTextView != null ? onlineTextView.getText() : null;
-
-                if ((subtitleTextView instanceof SimpleTextView s && s.getLeftDrawable() != null) || avatarContainer.statusMadeShorter[0] || !TextUtils.equals(text1, text2)) {
-                    transitionOnlineText = subtitleTextView;
-||||||| 21f7d109
-            } else if (previousTransitionFragment != null && previousTransitionFragment.getAvatarContainer() != null) {
-                // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
-                final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
-                AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
-                    prevAvatarTranslation = computePreviousAvatarX(avatarContainer);
-                    fixAvatarImageInCenter();
-                });
-                if (isPreviousTopicsSubtitleDifferent(avatarContainer)) {
-                    transitionOnlineText = avatarContainer.getSubtitleTextView();
-=======
             } else if (previousTransitionFragment != null && previousTransitionFragment.getAvatarContainer() != null) {
                 // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                 final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
@@ -11441,7 +11340,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 });
                 if (isPreviousTopicsSubtitleDifferent(avatarContainer) || isPreviousSubtitleCut(avatarContainer)) {
                     transitionOnlineText = avatarContainer.getSubtitleTextView();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     transitionOnlineTextOffsetX = getTransitionOnlineTextOffsetX();
                     avatarContainer2.invalidate();
                     crossfadeOnlineText = true;
@@ -11546,13 +11444,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      * the chat's title and subtitle are measured too, or they would jump where they land.
      */
     private float getPreviousHeaderTranslationX(View view, int which, float fallback) {
-<<<<<<< HEAD
-        if (previousTransitionFragment == null || fragmentView == null || !(view.getParent() instanceof View)) {
-||||||| 21f7d109
-        if (previousTransitionFragment == null || previousTransitionFragment instanceof ChatActivity || fragmentView == null || !(view.getParent() instanceof View)) {
-=======
         if (previousTransitionFragment == null || previousTransitionFragment instanceof ChatActivity && which == PREVIOUS_HEADER_BACK || fragmentView == null || !(view.getParent() instanceof View)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return fallback;
         }
         final ChatAvatarContainer previousAvatarContainer = previousTransitionFragment.getAvatarContainer();
@@ -11578,20 +11470,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return previousX + previousView.getPaddingLeft() - (previousAvatarRect.left + view.getLeft() + view.getPaddingLeft());
     }
 
-<<<<<<< HEAD
-    /** The status of the topics' header is drawn over the profile's: their texts start at the same place. */
-||||||| 21f7d109
-    /** The topics' header may show another status than the profile, e.g. without the online count: then they crossfade. */
-    private boolean isPreviousTopicsSubtitleDifferent(ChatAvatarContainer previousAvatarContainer) {
-        if (previousTransitionFragment instanceof ChatActivity || !(previousAvatarContainer.getSubtitleTextView() instanceof SimpleTextView)) {
-            return false;
-        }
-        final CharSequence previousText = ((SimpleTextView) previousAvatarContainer.getSubtitleTextView()).getText();
-        return !TextUtils.equals(previousText != null ? previousText.toString() : null, onlineTextView.getText() != null ? onlineTextView.getText().toString() : null);
-    }
-
-    /** The status of the topics' header is drawn over the profile's: their texts start at the same place. */
-=======
     /**
      * The topics' header may show another status than the profile, e.g. without the online count, and a topic's shows
      * its messages count instead of the forum's name: then they crossfade.
@@ -11663,7 +11541,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     /** The status of the previous header is drawn over the profile's: their texts start at the same place. */
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private float getTransitionOnlineTextOffsetX() {
         if (transitionOnlineText == null) {
             return 0;
@@ -12798,14 +12675,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (ratingView != null) {
                 ratingView.updateColors(peerColor);
             }
-<<<<<<< HEAD
             setCollectibleGiftStatus(!SupporterBadgeHint.hasNumber(user) && user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible ? (TLRPC.TL_emojiStatusCollectible) user.emoji_status : null);
             supporterBadgeHint.set(avatarContainer2, currentAccount, user, () -> BadgesController.INSTANCE.openProfileBadge(ProfileActivity.this, user, getResourceProvider()));
-||||||| 21f7d109
-            setCollectibleGiftStatus(user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible ? (TLRPC.TL_emojiStatusCollectible) user.emoji_status : null);
-=======
-            setCollectibleGiftStatus(emojiStatus instanceof TLRPC.TL_emojiStatusCollectible ? (TLRPC.TL_emojiStatusCollectible) emojiStatus : null);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 
             final ImageLocation imageLocation = ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_BIG);
@@ -12933,37 +12804,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     statusIcons.add(getVerifiedCrossfadeDrawable());
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
                 }
-<<<<<<< HEAD
                 if (badge != null) {
                     if (hasStatus && !statusIcons.isEmpty()) {
                         statusIcons.remove(statusIcons.size() - 1);
                     }
                     statusIcons.add(getBadgeDrawable(badge, true));
-||||||| 21f7d109
-                if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
-                    rightIconIsStatus = true;
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(user.emoji_status, true, true));
-                    nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-                } else if (getMessagesController().isPremiumUser(user)) {
-                    rightIconIsPremium = true;
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, true));
-                    nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-                } else {
-                    nameTextView.setRightDrawable(null);
-                    nameTextViewRightDrawableContentDescription = null;
-=======
-                if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
-                    rightIconIsStatus = true;
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, true));
-                    nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-                } else if (getMessagesController().isPremiumUser(user)) {
-                    rightIconIsPremium = true;
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, true));
-                    nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-                } else {
-                    nameTextView.setRightDrawable(null);
-                    nameTextViewRightDrawableContentDescription = null;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
 
                 if (hasStatus) {
