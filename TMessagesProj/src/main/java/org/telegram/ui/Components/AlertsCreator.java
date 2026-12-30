@@ -4517,12 +4517,7 @@ public class AlertsCreator {
 
         Calendar calendar = Calendar.getInstance();
 
-        TextView buttonTextView = new TextView(context) {
-            @Override
-            public CharSequence getAccessibilityClassName() {
-                return Button.class.getName();
-            }
-        };
+        TextView buttonTextView = createPickerButton(context);
 
         linearLayout.addView(dayPicker, LayoutHelper.createLinear(0, 54 * 5, 0.5f));
         dayPicker.setMinValue(0);

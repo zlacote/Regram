@@ -1662,10 +1662,16 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     }
 
     private void animateShowWithDelegate() {
+        // the running animation must be cancelled and the locker taken before the delegate is told
+        if (animatorSet != null) {
+            animatorSet.cancel();
+            animatorSet = null;
+        }
+        notificationsLocker.lock();
         if (delegate != null) {
             delegate.onAnimation(true, true);
         }
-        startTopPaddingAnimation(AndroidUtilities.dp2(getStyleHeight()), 200, null, notificationsLocker, new AnimatorListenerAdapter() {
+        startTopPaddingAnimation(AndroidUtilities.dp2(getStyleHeight()), 200, null, null, new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
                 notificationsLocker.unlock();
@@ -1967,30 +1973,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
             if (!visible) {
                 if (!create) {
-                    if (animatorSet != null) {
-                        animatorSet.cancel();
-                        animatorSet = null;
-                    }
-                    notificationsLocker.lock();
-                    animatorSet = new AnimatorSet();
-                    if (delegate != null) {
-                        delegate.onAnimation(true, true);
-                    }
-                    animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", AndroidUtilities.dp2(getStyleHeight())));
-                    animatorSet.setDuration(200);
-                    animatorSet.addListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            notificationsLocker.unlock();
-                            if (animatorSet != null && animatorSet.equals(animation)) {
-                                if (delegate != null) {
-                                    delegate.onAnimation(false, true);
-                                }
-                                animatorSet = null;
-                                runPendingChecksAfterAnimation();
-                            }
-                        }
-                    });
+                    animateShowWithDelegate();
                 }
                 visible = true;
                 setVisibility(VISIBLE);
