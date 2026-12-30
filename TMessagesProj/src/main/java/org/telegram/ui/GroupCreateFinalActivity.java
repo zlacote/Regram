@@ -23,13 +23,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.location.Location;
 import android.os.Bundle;
-<<<<<<< HEAD
-||||||| 21f7d109
-import android.os.Vibrator;
-=======
-import android.os.Vibrator;
 import android.text.Editable;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.text.InputFilter;
 import android.text.TextUtils;
 import android.text.TextWatcher;

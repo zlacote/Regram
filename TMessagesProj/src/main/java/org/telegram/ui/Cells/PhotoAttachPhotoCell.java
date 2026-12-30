@@ -23,13 +23,9 @@ import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
-<<<<<<< HEAD
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
-||||||| 21f7d109
-=======
 import android.graphics.PixelFormat;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Region;

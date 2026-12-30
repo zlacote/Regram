@@ -9,16 +9,10 @@ import android.view.TextureView;
 import android.view.View;
 import android.widget.FrameLayout;
 
-<<<<<<< HEAD
 import com.exteragram.messenger.CameraType;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.camera.InstantCameraZoomSlider;
 
-import org.telegram.messenger.AppGlobalConfig;
-||||||| 21f7d109
-import org.telegram.messenger.AppGlobalConfig;
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.VideoEditedInfo;

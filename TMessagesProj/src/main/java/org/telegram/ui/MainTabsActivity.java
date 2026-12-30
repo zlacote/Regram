@@ -47,20 +47,9 @@ import com.exteragram.messenger.utils.ui.tabs.TabsVisibilityAnimator;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-<<<<<<< HEAD
 import org.telegram.messenger.BuildVars;
-||||||| 21f7d109
-import org.telegram.messenger.BuildConfig;
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.messenger.ContactsController;
-<<<<<<< HEAD
-||||||| 21f7d109
-import org.telegram.messenger.DialogObject;
-=======
 import org.telegram.messenger.BuildConfig;
-import org.telegram.messenger.DialogObject;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.LocaleController;
@@ -71,16 +60,8 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-<<<<<<< HEAD
 import org.telegram.tgnet.ConnectionsManager;
-||||||| 21f7d109
-import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
-=======
-import org.telegram.messenger.UserObject;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.tlgen.*;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;

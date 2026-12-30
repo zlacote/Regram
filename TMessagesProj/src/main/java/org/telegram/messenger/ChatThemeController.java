@@ -8,20 +8,10 @@ import android.util.LongSparseArray;
 
 import androidx.annotation.Nullable;
 
-<<<<<<< HEAD
 import com.exteragram.messenger.ExteraConfig;
 
-import org.telegram.messenger.wallpaper.WallpaperBitmapHolder;
-import org.telegram.messenger.wallpaper.WallpaperGiftPatternPosition;
-import org.telegram.messenger.wallpaper.pgm.PGMImage;
-||||||| 21f7d109
-import org.telegram.messenger.wallpaper.WallpaperBitmapHolder;
-import org.telegram.messenger.wallpaper.WallpaperGiftPatternPosition;
-import org.telegram.messenger.wallpaper.pgm.PGMImage;
-=======
 import org.telegram.utils.wallpaper.WallpaperBitmapHolder;
 import org.telegram.utils.wallpaper.WallpaperImageStore;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.ResultCallback;
 import org.telegram.tgnet.SerializedData;

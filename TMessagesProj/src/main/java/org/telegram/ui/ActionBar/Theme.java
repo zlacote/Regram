@@ -5678,43 +5678,6 @@ public class Theme {
         }
 
         private static Drawable createRect(Drawable background, int rippleColor, float ...radii) {
-<<<<<<< HEAD
-
-                Drawable maskDrawable = null;
-                if (hasNonzeroRadii(radii)) {
-                    maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
-                    ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-                } else {
-                    maskDrawable = new ShapeDrawable(new RectShape());
-                    ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-                }
-                return new BaseCell.RippleDrawableSafe(
-                        new ColorStateList(
-                                new int[][]{ StateSet.WILD_CARD },
-                                new int[]{ rippleColor }
-                        ),
-                        background,
-                        maskDrawable
-                );
-
-||||||| 21f7d109
-            Drawable maskDrawable = null;
-            if (hasNonzeroRadii(radii)) {
-                maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
-                ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-            } else {
-                maskDrawable = new ShapeDrawable(new RectShape());
-                ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-            }
-            return new BaseCell.RippleDrawableSafe(
-                new ColorStateList(
-                    new int[][]{ StateSet.WILD_CARD },
-                    new int[]{ rippleColor }
-                ),
-                background,
-                maskDrawable
-            );
-=======
             Drawable maskDrawable = null;
             if (hasNonzeroRadii(radii)) {
                 maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
@@ -5731,7 +5694,6 @@ public class Theme {
                 background,
                 maskDrawable
             );
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
 
         private static Drawable createCircle(int rippleColor, float radius) {

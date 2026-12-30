@@ -18,18 +18,10 @@ import android.util.LongSparseArray;
 
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
-<<<<<<< HEAD
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
-||||||| 21f7d109
-import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
-=======
 import org.telegram.tlgen.*;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 import java.util.ArrayList;
 import java.util.Arrays;

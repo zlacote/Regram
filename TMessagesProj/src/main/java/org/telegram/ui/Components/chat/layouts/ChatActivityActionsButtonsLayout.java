@@ -191,13 +191,6 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
     }
 
 
-<<<<<<< HEAD
-||||||| 21f7d109
-
-
-
-
-=======
 
 
 
@@ -226,7 +219,6 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
     private Boolean appliedDark;
     private boolean appliedCompact;
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public void updateColors() {
         applyColors(replyButton);
         applyColors(forwardButton);

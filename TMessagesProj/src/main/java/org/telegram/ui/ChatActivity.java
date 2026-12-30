@@ -9077,20 +9077,10 @@ public class ChatActivity extends BaseFragment implements
                             messageEditTextAnimator.cancel();
                         }
                         messageEditTextAnimator = a;
-<<<<<<< HEAD
-                        a.setDuration(ChatListItemAnimator.DEFAULT_DURATION);
-                        // a.setStartDelay(chatActivityEnterViewAnimateBeforeSending ? 20 : 0);
-                        a.setInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR);
-||||||| 21f7d109
-                        a.setDuration(ChatListItemAnimator.DEFAULT_DURATION);
-                       // a.setStartDelay(chatActivityEnterViewAnimateBeforeSending ? 20 : 0);
-                        a.setInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR);
-=======
                         a.setDuration(getLineAnimationDuration(ChatListItemAnimator.DEFAULT_DURATION)); // [DICTATION]
                        // a.setStartDelay(chatActivityEnterViewAnimateBeforeSending ? 20 : 0);
                         a.setInterpolator(getLineAnimationInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR));
                         a.setStartDelay(getLineAnimationDelay());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         a.start();
                         shouldAnimateEditTextWithBounds = false;
                     }
@@ -9453,16 +9443,8 @@ public class ChatActivity extends BaseFragment implements
         });
 
         contentView.addView(
-<<<<<<< HEAD
-                suggestEmojiPanel = new SuggestEmojiView(context, currentAccount, chatActivityEnterView, themeDelegate),
-                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 160, Gravity.LEFT | Gravity.BOTTOM, 7, 0, 7, 0)
-||||||| 21f7d109
-            suggestEmojiPanel = new SuggestEmojiView(context, currentAccount, chatActivityEnterView, themeDelegate),
-            LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 160, Gravity.LEFT | Gravity.BOTTOM, 7, 0, 7, 0)
-=======
             suggestEmojiPanel = new SuggestEmojiView(context, currentAccount, chatActivityEnterView, themeDelegate),
             LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.BOTTOM, 7, 0, 7, 0)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         );
         suggestEmojiPanel.setVisibility(allowStickersPanel && !isInPreviewMode() && (chatActivityEnterView == null || !chatActivityEnterView.isStickersExpanded()) ? View.VISIBLE : View.GONE);
 
@@ -9947,20 +9929,11 @@ public class ChatActivity extends BaseFragment implements
         });
         chatScrollHelper.setAnimationCallback(chatScrollHelperCallback);
 
-<<<<<<< HEAD
-        flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () -> currentEncryptedChat != null || isPeerNoForwards());
-||||||| 21f7d109
-        flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
-            currentEncryptedChat != null ||
-            isPeerNoForwards()
-        );
-=======
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
             currentEncryptedChat != null ||
             isPeerNoForwards() ||
             SecurityCodeChatHiddenActivity.isSecurityCodeChat(getDialogId())
         );
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (oldMessage != null) {
             chatActivityEnterView.setFieldText(oldMessage);
@@ -16868,16 +16841,8 @@ public class ChatActivity extends BaseFragment implements
         public String text;
         public ArrayList<TLRPC.MessageEntity> entities;
         public int offset, length;
-<<<<<<< HEAD
-
-        public TLRPC.TodoItem task;
-||||||| 21f7d109
-        
-        public TLRPC.TodoItem task;
-=======
         
         public TLGen_TodoItem task;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         public TLRPC.PollAnswer answer;
 
         // quote of a rich message: start/end are offsets in its RichMessageLayout.joinedText
@@ -46802,22 +46767,10 @@ public class ChatActivity extends BaseFragment implements
                 presentFragment(new MediaActivity(args, avatarContainer.getSharedMediaPreloader()));
             } else {
                 BulletinFactory.of(ChatActivity.this).createSimpleBulletin(
-<<<<<<< HEAD
-                        R.raw.star_premium_2,
-                        AndroidUtilities.replaceSingleTag(formatPluralStringComma("UnlockSimilarChannelsPremium", getMessagesController().recommendedChannelsLimitPremium), () -> {
-                            presentFragment(new PremiumPreviewFragment("similar_channels"));
-                        })
-||||||| 21f7d109
-                    R.raw.star_premium_2,
-                    AndroidUtilities.replaceSingleTag(formatPluralStringComma("UnlockSimilarChannelsPremium", getMessagesController().recommendedChannelsLimitPremium), () -> {
-                        presentFragment(new PremiumPreviewFragment("similar_channels"));
-                    })
-=======
                     R.raw.star_premium_2,
                     AndroidUtilities.replaceSingleTag(formatPluralStringComma("UnlockSimilarChannelsPremium", getMessagesController().config.recommendedChannelsLimitPremium.get()), () -> {
                         presentFragment(new PremiumPreviewFragment("similar_channels"));
                     })
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 ).show();
             }
         }

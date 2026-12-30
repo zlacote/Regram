@@ -102,13 +102,9 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-<<<<<<< HEAD
 import org.telegram.tgnet.tl.TL_account;
-||||||| 21f7d109
-=======
 import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.tlgen.*;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;

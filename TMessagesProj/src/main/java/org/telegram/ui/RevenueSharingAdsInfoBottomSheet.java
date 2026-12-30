@@ -5,15 +5,9 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-<<<<<<< HEAD
-||||||| 21f7d109
-import android.graphics.Color;
-=======
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;

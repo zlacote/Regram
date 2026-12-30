@@ -1097,31 +1097,6 @@ public class ConnectionsManager extends BaseController {
     public static native void native_receivedCaptchaResult(int currentAccount, int requestToken, int generation, String token);
     public static native boolean native_isGoodPrime(byte[] prime, int g);
 
-<<<<<<< HEAD
-    public static boolean testNativeTlScheme(NativeByteBuffer buffer, INativeTlTest test) {
-        return test.test(buffer.address);
-    }
-
-    public static native boolean native_test_AuthAuthorization(long object);
-    public interface INativeTlTest {
-        boolean test(long address);
-    }
-
-
-||||||| 21f7d109
-
-    public static boolean testNativeTlScheme(NativeByteBuffer buffer, INativeTlTest test) {
-        return test.test(buffer.address);
-    }
-
-    public static native boolean native_test_AuthAuthorization(long object);
-    public interface INativeTlTest {
-        boolean test(long address);
-    }
-
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public static int generateClassGuid() {
         return lastClassGuid++;
     }

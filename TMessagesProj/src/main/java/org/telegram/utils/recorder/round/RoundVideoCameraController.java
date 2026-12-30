@@ -33,15 +33,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-<<<<<<< HEAD
 import com.exteragram.messenger.camera.CameraActiveLens;
 import com.exteragram.messenger.camera.RoundVideoCamera2Helper;
 
-||||||| 21f7d109
-=======
 import org.telegram.messenger.AndroidUtilities;
-
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;

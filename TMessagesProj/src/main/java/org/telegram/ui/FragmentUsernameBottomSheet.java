@@ -40,15 +40,10 @@ import android.widget.LinearLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
-<<<<<<< HEAD
 import com.exteragram.messenger.ExteraConfig;
 
-||||||| 21f7d109
-=======
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
-
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BillingController;

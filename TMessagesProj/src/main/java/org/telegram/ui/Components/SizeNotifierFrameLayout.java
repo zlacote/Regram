@@ -19,16 +19,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-<<<<<<< HEAD
-import android.graphics.text.MeasuredText;
-import android.os.Build;
-||||||| 21f7d109
-import android.graphics.text.MeasuredText;
-import android.os.Build;
-import android.util.Log;
-=======
 import android.view.Gravity;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;

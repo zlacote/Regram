@@ -123,22 +123,6 @@ import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.CancellationTokenSource;
-<<<<<<< HEAD
-import com.google.firebase.pnv.VerificationSupportResult;
-||||||| 21f7d109
-import com.google.android.gms.tasks.Task;
-import com.google.android.play.core.integrity.IntegrityManager;
-import com.google.android.play.core.integrity.IntegrityManagerFactory;
-import com.google.android.play.core.integrity.IntegrityTokenRequest;
-import com.google.android.play.core.integrity.IntegrityTokenResponse;
-import com.google.firebase.pnv.VerificationSupportResult;
-=======
-import com.google.android.gms.tasks.Task;
-import com.google.android.play.core.integrity.IntegrityManager;
-import com.google.android.play.core.integrity.IntegrityManagerFactory;
-import com.google.android.play.core.integrity.IntegrityTokenRequest;
-import com.google.android.play.core.integrity.IntegrityTokenResponse;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 import org.json.JSONObject;
 import org.telegram.PhoneFormat.PhoneFormat;

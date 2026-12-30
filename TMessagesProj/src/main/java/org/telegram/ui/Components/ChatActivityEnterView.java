@@ -73,12 +73,8 @@ import android.text.style.ImageSpan;
 import android.util.Property;
 import android.util.TypedValue;
 import android.view.ActionMode;
-<<<<<<< HEAD
 import android.view.DragEvent;
-||||||| 21f7d109
-=======
 import android.view.Choreographer;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -96,12 +92,8 @@ import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.AnimationUtils;
 import android.view.animation.DecelerateInterpolator;
-<<<<<<< HEAD
 import android.view.animation.Interpolator;
-||||||| 21f7d109
-=======
 import android.view.animation.LinearInterpolator;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
 import android.view.inputmethod.EditorInfo;
@@ -2081,24 +2073,12 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 transformToPauseProgress = moveProgress;
             } else {
-<<<<<<< HEAD
-                lockSize = dp(36) + (int) (dp(14) * moveProgress);
-                lockY = dp(60) + multilinTooltipOffset + (int) (dp(30) * (1.0f - sc)) - (int) yAdd + (moveProgress) * idleProgress * -dp(8);
-                lockMiddleY = lockY + lockSize / 2f - dpf2(8) + dpf2(2) + dpf2(2) * moveProgress;
-                lockTopY = lockY + lockSize / 2f - dpf2(16) + dpf2(2) + dpf2(2) * moveProgress;
-||||||| 21f7d109
-                lockSize = dp(36) + (int) (dp(14) * moveProgress);
-                lockY = dp(60) + multilinTooltipOffset + (int) (dp(30) * (1.0f - sc)) - (int) yAdd + (moveProgress) * idleProgress * -dp(8);
-                lockMiddleY = lockY + lockSize / 2f - dpf2(8) + dpf2(2) + dpf2(2) * moveProgress;
-                lockTopY =    lockY + lockSize / 2f - dpf2(16) + dpf2(2) + dpf2(2) * moveProgress;
-=======
                 // [DICTATION] hold state: an elongated pill (64 dp at rest, was 50) that grows upwards; the lock sits near its
                 // top, the ^ hint below it towards the mic. No idle bob — the chevron hints the drag.
                 lockSize = dp(36) + (int) (dp(28) * moveProgress);
                 lockY = dp(60) - dp(14) * moveProgress + multilinTooltipOffset + (int) (dp(30) * (1.0f - sc)) - (int) yAdd;
                 lockMiddleY = lockY + lockSize / 2f - dpf2(8) + dpf2(2) + dpf2(2) * moveProgress - dpf2(10) * moveProgress;
                 lockTopY =    lockY + lockSize / 2f - dpf2(16) + dpf2(2) + dpf2(2) * moveProgress - dpf2(10) * moveProgress;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 lockRotation = 9 * (1f - moveProgress);
                 snapAnimationProgress = 0;
             }
@@ -2246,19 +2226,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             float maxTranslationDy = dpf2(72);
             float dy = (
-<<<<<<< HEAD
-                    maxTranslationDy * translation
-                            + dpf2(24) * (progressToSeekbarStep1) * (1f - translation)
-                            + maxTranslationDy * (1f - slideToCancelLockProgress)
-||||||| 21f7d109
-                maxTranslationDy * translation
-                + dpf2(24) * (progressToSeekbarStep1) * (1f - translation)
-                + maxTranslationDy * (1f - slideToCancelLockProgress)
-=======
                 maxTranslationDy * translation
                 + (vm ? 0 : dpf2(24) * (progressToSeekbarStep1) * (1f - translation)) // placed by vmPreviewK
                 + maxTranslationDy * (1f - slideToCancelLockProgress)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             );
             if (dy > maxTranslationDy) {
                 dy = maxTranslationDy;
@@ -2446,13 +2416,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 final float onceOffset = vm ? lerp(dpf2(VM_ROW_GAP), dpf2(16), vmPreviewK) : dpf2(12);
                 final float onceSize = vm ? lerp(dpf2(VM_ISLAND), dpf2(VM_SMALL), vmPreviewK) : dpf2(36);
                 rectF.set(
-<<<<<<< HEAD
-                        rectF.left, rectF.top - dpf2(36) - onceOffset, rectF.right, rectF.top - onceOffset
-||||||| 21f7d109
-                    rectF.left, rectF.top - dpf2(36) - onceOffset, rectF.right, rectF.top - onceOffset
-=======
                     rectF.left, rectF.top - onceSize - onceOffset, rectF.right, rectF.top - onceOffset
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 );
                 if (onceHint != null && vmOnceHint && onceHint instanceof HintView2 && !(onceHint instanceof TailHint)) {
                     if (onceHint.isShowing()) vmPlaceOnceHint(onceHint, rectF.centerX(), rectF.top - dp(4)); // (once hidden it stays so)
@@ -5773,21 +5737,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             } else {
                 edit.putBoolean("show_gift_for_" + parentFragment.getDialogId(), false);
             }
-<<<<<<< HEAD
-            if (MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                    MessagesController.getInstance(currentAccount).giftTextFieldIcon
-                    ) {
-||||||| 21f7d109
-            if (
-                MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                MessagesController.getInstance(currentAccount).giftTextFieldIcon
-            ) {
-=======
             if (
                 MessagesController.getInstance(currentAccount).config.giftAttachMenuIcon.get() &&
                 MessagesController.getInstance(currentAccount).config.giftTextFieldIcon.get()
             ) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 edit.putBoolean("show_gift_for_" + parentFragment.getDialogId(), false);
             }
             edit.apply();
@@ -7950,13 +7903,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     Paint backgroundPaint = new Paint();
     private float composeShadowAlpha = 1f;
-<<<<<<< HEAD
-    private Rect blurBounds = new Rect();
-
-||||||| 21f7d109
-    private Rect blurBounds = new Rect();
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     @Override
     protected void onDraw(Canvas canvas) {
         drawBackground(canvas, true);
@@ -18206,31 +18152,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             (!UserObject.isUserSelf(user) || myUserInfo != null && myUserInfo.display_gifts_button) &&
             !UserObject.isBot(user) &&
             !MessagesController.isSupportUser(user) &&
-<<<<<<< HEAD
-                        userInfo != null &&
-                        (
-                                (
-
-                                                !user.premium &&
-                                                MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                                                MessagesController.getInstance(currentAccount).giftTextFieldIcon &&
-                                                MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("show_gift_for_" + parentFragment.getDialogId(), true)
-                                ) || (
-                                        BirthdayController.isToday(userInfo.birthday) &&
-                                                MessagesController.getInstance(currentAccount).getMainSettings().getBoolean(Calendar.getInstance().get(Calendar.YEAR) + "show_gift_for_" + parentFragment.getDialogId(), true)) ||
-||||||| 21f7d109
-            userInfo != null &&
-            (
-                (
-                    !user.premium &&
-                    MessagesController.getInstance(currentAccount).giftAttachMenuIcon &&
-                    MessagesController.getInstance(currentAccount).giftTextFieldIcon &&
-                    MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("show_gift_for_" + parentFragment.getDialogId(), true)
-                ) || (
-                    BirthdayController.isToday(userInfo.birthday) &&
-                    MessagesController.getInstance(currentAccount).getMainSettings().getBoolean(Calendar.getInstance().get(Calendar.YEAR) + "show_gift_for_" + parentFragment.getDialogId(), true)
-                ) ||
-=======
             userInfo != null &&
             (
                 (
@@ -18242,7 +18163,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                     BirthdayController.isToday(userInfo.birthday) &&
                     MessagesController.getInstance(currentAccount).getMainSettings().getBoolean(Calendar.getInstance().get(Calendar.YEAR) + "show_gift_for_" + parentFragment.getDialogId(), true)
                 ) ||
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 (userInfo.display_gifts_button || myUserInfo != null && myUserInfo.display_gifts_button) && !(
                     userInfo.disallowed_stargifts != null &&
                     userInfo.disallowed_stargifts.disallow_premium_gifts &&

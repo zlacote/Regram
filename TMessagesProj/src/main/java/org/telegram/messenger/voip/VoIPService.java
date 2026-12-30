@@ -6182,11 +6182,6 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		public boolean cameraAlertWasShowed;
 		public boolean wasVideoCall;
 	}
-<<<<<<< HEAD
-}
-||||||| 21f7d109
-}
-=======
 
 	/** Compares call library versions part by part as numbers ("11.0.0" is newer than "2.7.7"); a missing part is 0. */
 	static int compareLibraryVersions(String a, String b) {
@@ -6202,4 +6197,3 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		return 0;
 	}
 }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d

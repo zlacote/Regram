@@ -52,7 +52,6 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.util.Consumer;
 
-<<<<<<< HEAD
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.hooks.PluginsHooks;
 import com.exteragram.messenger.plugins.PluginsController;
@@ -62,10 +61,7 @@ import com.exteragram.messenger.utils.chats.PeerSettingsPrefs;
 import com.exteragram.messenger.utils.ui.MonetUtils;
 import com.exteragram.messenger.utils.network.RemoteUtils;
 
-||||||| 21f7d109
-=======
 import org.telegram.utils.wallpaper.WallpaperFiles;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteDatabase;
 import org.telegram.SQLite.SQLiteException;
@@ -940,22 +936,10 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public String getFullName(long dialogId) {
         if (dialogId > 0) {
-<<<<<<< HEAD
-            TLRPC.User user = getUser(dialogId);
-            if (user != null) {
-                return ContactsController.formatName(user.first_name, user.last_name);
-            }
-||||||| 21f7d109
-           TLRPC.User user = getUser(dialogId);
-           if (user != null) {
-               return ContactsController.formatName(user.first_name, user.last_name);
-           }
-=======
            TLGen_User user = getUser(dialogId);
            if (user != null) {
                return ContactsController.formatName(user.first_name, user.last_name);
            }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         } else {
             TLGen_Chat chat = getChat(-dialogId);
             if (chat != null) {
@@ -7413,22 +7397,10 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
 
-<<<<<<< HEAD
-            TLRPC.TL_photos_updateProfilePhoto req = new TLRPC.TL_photos_updateProfilePhoto();
-            req.id = new TLRPC.TL_inputPhotoEmpty();
-            //     getUserConfig().getCurrentUser().photo = new TLRPC.TL_userProfilePhotoEmpty();
-            TLRPC.User user = getUser(getUserConfig().getClientUserId());
-||||||| 21f7d109
-            TLRPC.TL_photos_updateProfilePhoto req = new TLRPC.TL_photos_updateProfilePhoto();
-            req.id = new TLRPC.TL_inputPhotoEmpty();
-       //     getUserConfig().getCurrentUser().photo = new TLRPC.TL_userProfilePhotoEmpty();
-            TLRPC.User user = getUser(getUserConfig().getClientUserId());
-=======
             TLMethod_photos_updateProfilePhoto req = new TLMethod_photos_updateProfilePhoto();
             req.id = new TLGen_InputPhoto_inputPhotoEmpty();
        //     getUserConfig().getCurrentUser().photo = new TLRPC.TL_userProfilePhotoEmpty();
             TLGen_User user = getUser(getUserConfig().getClientUserId());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             if (user == null) {
                 user = getUserConfig().getCurrentUser();
             }

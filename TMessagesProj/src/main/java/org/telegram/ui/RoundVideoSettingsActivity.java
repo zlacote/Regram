@@ -10,15 +10,9 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-<<<<<<< HEAD
 import org.telegram.messenger.BuildVars;
-||||||| 21f7d109
-import org.telegram.messenger.BuildConfig;
-=======
 import java.util.Locale;
 
-import org.telegram.messenger.BuildConfig;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.utils.settings.SharedSettings;

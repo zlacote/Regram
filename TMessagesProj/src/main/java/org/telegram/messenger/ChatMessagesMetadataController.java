@@ -1,13 +1,7 @@
 package org.telegram.messenger;
 
-<<<<<<< HEAD
 import androidx.collection.LongSparseArray;
 
-import org.telegram.tgnet.TLRPC;
-||||||| 21f7d109
-import org.telegram.tgnet.TLRPC;
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.tlgen.*;
 import org.telegram.ui.ChatActivity;

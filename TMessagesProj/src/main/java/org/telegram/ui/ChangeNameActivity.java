@@ -39,12 +39,8 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Cells.EditTextCell;
 import org.telegram.ui.Components.LayoutHelper;
-<<<<<<< HEAD
 import org.telegram.ui.Components.OutlineTextContainerView;
-||||||| 21f7d109
-=======
 import org.telegram.ui.Components.SectionsScrollView;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 import java.util.ArrayList;
 import java.util.HashSet;

@@ -794,16 +794,9 @@ public class TranscribeButton {
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                 }
-<<<<<<< HEAD
-
-                TLRPC.TL_messages_transcribeAudio req = new TLRPC.TL_messages_transcribeAudio();
-||||||| 21f7d109
-                TLRPC.TL_messages_transcribeAudio req = new TLRPC.TL_messages_transcribeAudio();
-=======
                 // the server may save the text into the message: its edit takes the local params from the database
                 MessagesStorage.getInstance(account).updateMessageVoiceTranscriptionOpen(dialogId, messageId, messageObject.messageOwner);
                 TLMethod_messages_transcribeAudio req = new TLMethod_messages_transcribeAudio();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 req.peer = peer;
                 req.msg_id = messageId;
                 if (transcribeOperationsByDialogPosition == null) {

@@ -39,14 +39,6 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-<<<<<<< HEAD
-import android.media.AudioFormat;
-||||||| 21f7d109
-import android.media.AudioDeviceInfo;
-import android.media.AudioFormat;
-=======
-import android.media.AudioDeviceInfo;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.media.AudioManager;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
@@ -5611,98 +5603,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             stopRecordingV2(send, notify, scheduleDate, once, payStars);
             return;
         }
-<<<<<<< HEAD
-        if (recordStartRunnable != null) {
-            recordQueue.cancelRunnable(recordStartRunnable);
-            recordStartRunnable = null;
-        }
-        recordQueue.postRunnable(() -> {
-            if (sendAfterDone == 3) {
-                sendAfterDone = 0;
-                stopRecordingInternal(send, notify, scheduleDate, once, payStars);
-                return;
-            }
-            if (audioRecorder == null) {
-                recordingAudio = null;
-                manualRecording = false;
-                raiseToEarRecord = false;
-                ignoreOnPause = false;
-                return;
-            }
-            try {
-                sendAfterDone = send;
-                sendAfterDoneNotify = notify;
-                sendAfterDoneScheduleDate = scheduleDate;
-                sendAfterDoneOnce = once;
-                sendAfterDonePayStars = payStars;
-                audioRecorder.stop();
-                setBluetoothScoOn(false);
-            } catch (Exception e) {
-                FileLog.e(e);
-                if (recordingAudioFile != null) {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.e("delete voice file");
-                    }
-                    recordingAudioFile.delete();
-                }
-            }
-            if (send == 0) {
-                stopRecordingInternal(0, false, 0, false, 0);
-            }
-
-            try {
-                feedbackView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-            } catch (Exception ignore) {}
-            AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(recordingCurrentAccount).postNotificationName(NotificationCenter.recordStopped, recordingGuid, send == 2 ? 1 : 0));
-        });
-||||||| 21f7d109
-        if (recordStartRunnable != null) {
-            recordQueue.cancelRunnable(recordStartRunnable);
-            recordStartRunnable = null;
-        }
-        recordQueue.postRunnable(() -> {
-            if (sendAfterDone == 3) {
-                sendAfterDone = 0;
-                stopRecordingInternal(send, notify, scheduleDate, once, payStars);
-                return;
-            }
-            if (audioRecorder == null) {
-                recordingAudio = null;
-                manualRecording = false;
-                raiseToEarRecord = false;
-                ignoreOnPause = false;
-                return;
-            }
-            try {
-                sendAfterDone = send;
-                sendAfterDoneNotify = notify;
-                sendAfterDoneScheduleDate = scheduleDate;
-                sendAfterDoneOnce = once;
-                sendAfterDonePayStars = payStars;
-                audioRecorder.stop();
-                setBluetoothScoOn(false);
-            } catch (Exception e) {
-                FileLog.e(e);
-                if (recordingAudioFile != null) {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.e("delete voice file");
-                    }
-                    recordingAudioFile.delete();
-                }
-            }
-            if (send == 0) {
-                stopRecordingInternal(0, false, 0, false, 0);
-            }
-            try {
-                feedbackView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-            } catch (Exception ignore) {}
-            AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(recordingCurrentAccount).postNotificationName(NotificationCenter.recordStopped, recordingGuid, send == 2 ? 1 : 0));
-        });
-=======
         manualRecording = false;
         raiseToEarRecord = false;
         ignoreOnPause = false;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private static class MediaLoader implements NotificationCenter.NotificationCenterDelegate {

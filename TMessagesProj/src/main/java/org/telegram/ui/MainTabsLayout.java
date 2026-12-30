@@ -7,12 +7,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-<<<<<<< HEAD
 import android.view.HapticFeedbackConstants;
-||||||| 21f7d109
-=======
 import android.graphics.Path;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;

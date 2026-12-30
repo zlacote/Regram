@@ -43,14 +43,8 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
-<<<<<<< HEAD
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
-||||||| 21f7d109
-import org.telegram.tgnet.TLRPC;
-=======
 import org.telegram.tlgen.*;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.PhotoViewer;

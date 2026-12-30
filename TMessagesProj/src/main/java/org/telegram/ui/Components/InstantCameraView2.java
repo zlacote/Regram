@@ -35,12 +35,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.FrameMetrics;
 import android.view.Gravity;
-<<<<<<< HEAD
 import android.view.KeyEvent;
-||||||| 21f7d109
-=======
 import android.view.HapticFeedbackConstants;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 import android.view.MotionEvent;
 import android.view.TextureView;
 import android.view.VelocityTracker;
