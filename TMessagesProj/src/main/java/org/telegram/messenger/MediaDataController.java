@@ -467,6 +467,23 @@ public class MediaDataController extends BaseController {
         return premiumPromo;
     }
 
+    private static double getMonthlyPremiumPrice(TLGen_PremiumSubscriptionOption option) {
+        if (!BuildVars.useInvoiceBilling() && BillingController.PREMIUM_PRODUCT_DETAILS != null) {
+            ProductDetails.SubscriptionOfferDetails offerDetails = null;
+            for (ProductDetails.SubscriptionOfferDetails details : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
+                String period = details.getPricingPhases().getPricingPhaseList().get(0).getBillingPeriod();
+                if (option.months == 12 ? period.equals("P1Y") : period.equals(String.format(Locale.ROOT, "P%dM", option.months))) {
+                    offerDetails = details;
+                    break;
+                }
+            }
+            if (offerDetails != null) {
+                return (double) offerDetails.getPricingPhases().getPricingPhaseList().get(0).getPriceAmountMicros() / option.months;
+            }
+        }
+        return (double) option.amount / option.months;
+    }
+
     public Integer getPremiumHintAnnualDiscount(boolean checkTransaction) {
         if (checkTransaction && (!BillingController.getInstance().isReady() || BillingController.getInstance().getLastPremiumTransaction() == null) || premiumPromo == null) {
             return null;
@@ -478,48 +495,12 @@ public class MediaDataController extends BaseController {
         for (TLGen_PremiumSubscriptionOption option : premiumPromo.period_options) {
             if (checkTransaction ? option.current && Objects.equals(option.transaction.replaceAll(PremiumPreviewFragment.TRANSACTION_PATTERN, "$1"), BillingController.getInstance().getLastPremiumTransaction()) : option.months == 1) {
                 found = true;
-
-                if (!BuildVars.useInvoiceBilling() && BillingController.PREMIUM_PRODUCT_DETAILS != null) {
-                    ProductDetails.SubscriptionOfferDetails offerDetails = null;
-                    for (ProductDetails.SubscriptionOfferDetails details : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
-                        String period = details.getPricingPhases().getPricingPhaseList().get(0).getBillingPeriod();
-                        if (option.months == 12 ? period.equals("P1Y") : period.equals(String.format(Locale.ROOT, "P%dM", option.months))) {
-                            offerDetails = details;
-                            break;
-                        }
-                    }
-
-                    if (offerDetails == null) {
-                        currentPrice = (double) option.amount / option.months;
-                    } else {
-                        currentPrice = (double) offerDetails.getPricingPhases().getPricingPhaseList().get(0).getPriceAmountMicros() / option.months;
-                    }
-                } else {
-                    currentPrice = (double) option.amount / option.months;
-                }
+                currentPrice = getMonthlyPremiumPrice(option);
             }
         }
         for (TLGen_PremiumSubscriptionOption option : premiumPromo.period_options) {
             if (found && option.months == 12) {
-                double amount;
-                if (!BuildVars.useInvoiceBilling() && BillingController.PREMIUM_PRODUCT_DETAILS != null) {
-                    ProductDetails.SubscriptionOfferDetails offerDetails = null;
-                    for (ProductDetails.SubscriptionOfferDetails details : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
-                        String period = details.getPricingPhases().getPricingPhaseList().get(0).getBillingPeriod();
-                        if (option.months == 12 ? period.equals("P1Y") : period.equals(String.format(Locale.ROOT, "P%dM", option.months))) {
-                            offerDetails = details;
-                            break;
-                        }
-                    }
-
-                    if (offerDetails == null) {
-                        amount = (double) option.amount / option.months;
-                    } else {
-                        amount = (double) offerDetails.getPricingPhases().getPricingPhaseList().get(0).getPriceAmountMicros() / option.months;
-                    }
-                } else {
-                    amount = (double) option.amount / option.months;
-                }
+                double amount = getMonthlyPremiumPrice(option);
 
                 discount = (int) ((1.0 - amount / currentPrice) * 100);
             }
@@ -1605,6 +1586,24 @@ public class MediaDataController extends BaseController {
         cleanupStickerSetCache();
     }
 
+    private static int getRecentCacheType(boolean gif, int type) {
+        if (gif) {
+            return 2;
+        } else if (type == TYPE_IMAGE) {
+            return 3;
+        } else if (type == TYPE_MASK) {
+            return 4;
+        } else if (type == TYPE_GREETINGS) {
+            return 6;
+        } else if (type == TYPE_EMOJIPACKS) {
+            return 7;
+        } else if (type == TYPE_PREMIUM_STICKERS) {
+            return 8;
+        } else {
+            return 5;
+        }
+    }
+
     private TLRPC.TL_messages_stickerSet getCachedStickerSetInternal(long id, Integer hash) {
         TLRPC.TL_messages_stickerSet set = null;
         SQLiteCursor cursor = null;
@@ -1999,22 +1998,7 @@ public class MediaDataController extends BaseController {
         if (cache) {
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 try {
-                    int cacheType;
-                    if (gif) {
-                        cacheType = 2;
-                    } else if (type == TYPE_IMAGE) {
-                        cacheType = 3;
-                    } else if (type == TYPE_MASK) {
-                        cacheType = 4;
-                    } else if (type == TYPE_GREETINGS) {
-                        cacheType = 6;
-                    } else if (type == TYPE_EMOJIPACKS) {
-                        cacheType = 7;
-                    } else if (type == TYPE_PREMIUM_STICKERS) {
-                        cacheType = 8;
-                    } else {
-                        cacheType = 5;
-                    }
+                    int cacheType = getRecentCacheType(gif, type);
                     SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT document FROM web_recent_v3 WHERE type = " + cacheType + " ORDER BY date DESC");
                     ArrayList<TLRPC.Document> arrayList = new ArrayList<>();
                     while (cursor.next()) {
@@ -2170,22 +2154,7 @@ public class MediaDataController extends BaseController {
 
                     SQLitePreparedStatement state = database.executeFast("REPLACE INTO web_recent_v3 VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     int count = documents.size();
-                    int cacheType;
-                    if (gif) {
-                        cacheType = 2;
-                    } else if (type == TYPE_IMAGE) {
-                        cacheType = 3;
-                    } else if (type == TYPE_MASK) {
-                        cacheType = 4;
-                    } else if (type == TYPE_GREETINGS) {
-                        cacheType = 6;
-                    } else if (type == TYPE_EMOJIPACKS) {
-                        cacheType = 7;
-                    } else if (type == TYPE_PREMIUM_STICKERS) {
-                        cacheType = 8;
-                    } else {
-                        cacheType = 5;
-                    }
+                    int cacheType = getRecentCacheType(gif, type);
                     if (replace) {
                         database.executeFast("DELETE FROM web_recent_v3 WHERE type = " + cacheType).stepThis().dispose();
                     }

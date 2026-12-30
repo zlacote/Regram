@@ -145,7 +145,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private View applyingView;
     private FrameLayout frameLayout;
     private FrameLayout groupCallMessagesContainer;
-    private View shadow;
     private View selector;
     private RLottieImageView importingImageView;
     private RLottieImageView muteButton;
@@ -253,9 +252,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         boolean newMuted = VoIPService.getSharedInstance() != null && VoIPService.getSharedInstance().isMicMute();
         if (isMuted != newMuted) {
             isMuted = newMuted;
-            muteDrawable.setCustomEndFrame(isMuted ? 15 : 29);
-            muteDrawable.setCurrentFrame(muteDrawable.getCustomEndFrame() - 1, false, true);
-            muteButton.invalidate();
+            syncMuteButtonDrawable();
             Theme.getFragmentContextViewWavesDrawable().updateState(visible);
             capsuleBlobDrawable.updateState(visible);
         }
@@ -579,17 +576,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     return;
                 }
                 VoIPService.getSharedInstance().setMicMute(false, true, false);
-                if (muteDrawable.setCustomEndFrame(isMuted ? 15 : 29)) {
-                    if (isMuted) {
-                        muteDrawable.setCurrentFrame(0);
-                    } else {
-                        muteDrawable.setCurrentFrame(14);
-                    }
-                }
-                muteButton.playAnimation();
-
-                Theme.getFragmentContextViewWavesDrawable().updateState(true);
-                capsuleBlobDrawable.updateState(true);
+                animateMuteButtonState();
             };
 
 
@@ -602,9 +589,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 isMuted = false;
 
                 AndroidUtilities.runOnUIThread(toggleMicRunnable, 90);
-                try {
-                    muteButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                } catch (Exception ignore) {}
+                performMuteHaptic();
             };
 
 
@@ -629,23 +614,12 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                             scheduled = false;
                         } else if (pressed) {
                             isMuted = true;
-                            if (muteDrawable.setCustomEndFrame(15)) {
-                                if (isMuted) {
-                                    muteDrawable.setCurrentFrame(0);
-                                } else {
-                                    muteDrawable.setCurrentFrame(14);
-                                }
-                            }
-                            muteButton.playAnimation();
                             if (VoIPService.getSharedInstance() != null) {
                                 VoIPService.getSharedInstance().setMicMute(true, true, false);
-                                try {
-                                    muteButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                                } catch (Exception ignore) {}
+                                performMuteHaptic();
                             }
                             pressed = false;
-                            Theme.getFragmentContextViewWavesDrawable().updateState(true);
-                            capsuleBlobDrawable.updateState(true);
+                            animateMuteButtonState();
                             MotionEvent cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
                             super.onTouchEvent(cancel);
                             cancel.recycle();
@@ -677,7 +651,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 return;
             }
             if (voIPService.groupCall != null) {
-                AccountInstance accountInstance = AccountInstance.getInstance(voIPService.getAccount());
                 ChatObject.Call call = voIPService.groupCall;
                 TLGen_Chat chat = voIPService.getChat();
                 TLGen_GroupCallParticipant participant = call.participants.get(voIPService.getSelfId());
@@ -688,19 +661,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
             isMuted = !voIPService.isMicMute();
             voIPService.setMicMute(isMuted, false, true);
-            if (muteDrawable.setCustomEndFrame(isMuted ? 15 : 29)) {
-                if (isMuted) {
-                    muteDrawable.setCurrentFrame(0);
-                } else {
-                    muteDrawable.setCurrentFrame(14);
-                }
-            }
-            muteButton.playAnimation();
-            Theme.getFragmentContextViewWavesDrawable().updateState(true);
-            capsuleBlobDrawable.updateState(true);
-            try {
-                muteButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-            } catch (Exception ignore) {}
+            animateMuteButtonState();
+            performMuteHaptic();
         });
 
         closeButton = new ImageView(context);
@@ -1142,34 +1104,48 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         return topPadding;
     }
 
-    private void checkVisibility() {
-        boolean show = false;
-        if (isLocation) {
-            if (fragment instanceof DialogsActivity) {
-                show = LocationController.getLocationsCount() != 0;
-            } else {
-                show = LocationController.getInstance(fragment.getCurrentAccount()).isSharingLocation(chatActivity.getDialogId());
+    private void configureTitleTextViews(int gravity, int colorKey, Typeface typeface, float textSizeDp) {
+        for (int i = 0; i < 2; i++) {
+            TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
+            if (textView == null) {
+                continue;
             }
-        } else {
-            if (VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING) {
-                show = true;
-                startJoinFlickerAnimation();
-            } else if (chatActivity != null && fragment.getSendMessagesHelper().getImportingHistory(chatActivity.getDialogId()) != null && !isPlayingVoice()) {
-                show = true;
-            } else if (chatActivity != null && chatActivity.getGroupCall() != null && chatActivity.getGroupCall().shouldShowPanel() && !GroupCallPip.isShowing() && !isPlayingVoice()) {
-                show = true;
-                startJoinFlickerAnimation();
-            } else {
-                MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-                if (messageObject != null && messageObject.getId() != 0) {
-                    show = true;
-                }
+            textView.setGravity(gravity);
+            ThemeBind.textColor(textView, colorKey, resourcesProvider);
+            textView.setTypeface(typeface);
+            textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp);
+        }
+        titleTextView.setTag(colorKey);
+    }
+
+    private void setTitleEllipsize(TextUtils.TruncateAt where) {
+        for (int i = 0; i < 2; i++) {
+            TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
+            if (textView != null) {
+                textView.setEllipsize(where);
             }
         }
-        if (show) {
-            checkCreateView();
+    }
+
+    private void syncMuteButtonDrawable() {
+        muteDrawable.setCustomEndFrame(isMuted ? 15 : 29);
+        muteDrawable.setCurrentFrame(muteDrawable.getCustomEndFrame() - 1, false, true);
+        muteButton.invalidate();
+    }
+
+    private void animateMuteButtonState() {
+        if (muteDrawable.setCustomEndFrame(isMuted ? 15 : 29)) {
+            muteDrawable.setCurrentFrame(isMuted ? 0 : 14);
         }
-        setVisibility(show ? VISIBLE : GONE);
+        muteButton.playAnimation();
+        Theme.getFragmentContextViewWavesDrawable().updateState(true);
+        capsuleBlobDrawable.updateState(true);
+    }
+
+    private void performMuteHaptic() {
+        try {
+            muteButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+        } catch (Exception ignore) {}
     }
 
     @Keep
@@ -1212,17 +1188,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         }
         Bulletin bulletin = BulletinFactory.of(fragment).createSimpleBulletin(resId, text);
         bulletin.show();
-    }
-
-    private void updateSilent() {
-        if (currentStyle == STYLE_AUDIO_PLAYER) {
-            boolean isSilent = MediaController.getInstance().isSilent;
-            AndroidUtilities.updateViewShow(silentButton, isSilent);
-            AndroidUtilities.updateViewShow(playbackSpeedButton, !isSilent);
-        } else {
-            AndroidUtilities.updateViewShow(silentButton, false, true, false);
-            AndroidUtilities.updateViewShow(playbackSpeedButton, false, true, false);
-        }
     }
 
     private void updateStyle(@Style int style) {
@@ -1275,17 +1240,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             importingImageView.setVisibility(GONE);
             importingImageView.stopAnimation();
             avatars.setVisibility(GONE);
-            titleTextView.setTag(Theme.key_returnToCallText);
-            for (int i = 0; i < 2; i++) {
-                TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                if (textView == null) {
-                    continue;
-                }
-                textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                ThemeBind.textColor(textView, Theme.key_returnToCallText, resourcesProvider);
-                textView.setTypeface(AndroidUtilities.bold());
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            }
+            configureTitleTextViews(Gravity.CENTER_VERTICAL | Gravity.LEFT, Theme.key_returnToCallText, AndroidUtilities.bold(), 15);
 
             titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, -1, (isSideMenued ? 64 : 0), 0));
         } else if (style == STYLE_IMPORTING_MESSAGES) {
@@ -1293,17 +1248,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             frameLayout.setBackgroundColor(0);
             frameLayout.setTag(Theme.key_inappPlayerBackground);
 
-            for (int i = 0; i < 2; i++) {
-                TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                if (textView == null) {
-                    continue;
-                }
-                textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                ThemeBind.textColor(textView, Theme.key_inappPlayerTitle, resourcesProvider);
-                textView.setTypeface(Typeface.DEFAULT);
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            }
-            titleTextView.setTag(Theme.key_inappPlayerTitle);
+            configureTitleTextViews(Gravity.CENTER_VERTICAL | Gravity.LEFT, Theme.key_inappPlayerTitle, Typeface.DEFAULT, 15);
             subtitleTextView.setVisibility(GONE);
             joinButton.setVisibility(GONE);
             closeButton.setVisibility(GONE);
@@ -1331,22 +1276,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             importingImageView.setVisibility(GONE);
             importingImageView.stopAnimation();
             avatars.setVisibility(GONE);
-            for (int i = 0; i < 2; i++) {
-                TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                if (textView == null) {
-                    continue;
-                }
-                textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                ThemeBind.textColor(textView, Theme.key_inappPlayerTitle, resourcesProvider);
-                textView.setTypeface(Typeface.DEFAULT);
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            }
-            titleTextView.setTag(Theme.key_inappPlayerTitle);
-            if (style == STYLE_LIVE_STORY) {
-                playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, 8, 0, 0, 0));
-                titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35 + 16, 0, (isSideMenued ? 64 : 0) + 36, 0));
-                closeButton.setVisibility(GONE);
-            } else if (style == STYLE_AUDIO_PLAYER) {
+            configureTitleTextViews(Gravity.CENTER_VERTICAL | Gravity.LEFT, Theme.key_inappPlayerTitle, Typeface.DEFAULT, 15);
+            if (style == STYLE_AUDIO_PLAYER) {
                 playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, 3, 0, 0, 0));
                 titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 37, 0, (isSideMenued ? 64 : 0) + 36, 0));
                 createPlaybackSpeedButton();
@@ -1367,17 +1298,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             muteButton.setVisibility(GONE);
             subtitleTextView.setVisibility(VISIBLE);
 
-            for (int i = 0; i < 2; i++) {
-                TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                if (textView == null) {
-                    continue;
-                }
-                textView.setGravity(Gravity.TOP | Gravity.LEFT);
-                ThemeBind.textColor(textView, Theme.key_inappPlayerPerformer, resourcesProvider);
-                textView.setTypeface(AndroidUtilities.bold());
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            }
-            titleTextView.setTag(Theme.key_inappPlayerPerformer);
+            configureTitleTextViews(Gravity.TOP | Gravity.LEFT, Theme.key_inappPlayerPerformer, AndroidUtilities.bold(), 15);
             titleTextView.setPadding(0, 0, joinButtonWidth, 0);
 
             importingImageView.setVisibility(GONE);
@@ -1421,9 +1342,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
             muteButton.setVisibility(!isRtmpStream ? VISIBLE : GONE);
             isMuted = VoIPService.getSharedInstance() != null && VoIPService.getSharedInstance().isMicMute();
-            muteDrawable.setCustomEndFrame(isMuted ? 15 : 29);
-            muteDrawable.setCurrentFrame(muteDrawable.getCustomEndFrame() - 1, false, true);
-            muteButton.invalidate();
+            syncMuteButtonDrawable();
             frameLayout.setBackground(null);
             frameLayout.setBackgroundColor(Color.TRANSPARENT);
             importingImageView.setVisibility(GONE);
@@ -1432,18 +1351,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             capsuleBlobDrawable.start();
             invalidate();
 
-            for (int i = 0; i < 2; i++) {
-                TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                if (textView == null) {
-                    continue;
-                }
-                textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                ThemeBind.textColor(textView, Theme.key_returnToCallText, resourcesProvider);
-                textView.setTypeface(AndroidUtilities.bold());
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            }
-
-            titleTextView.setTag(Theme.key_returnToCallText);
+            configureTitleTextViews(Gravity.CENTER_VERTICAL | Gravity.LEFT, Theme.key_returnToCallText, AndroidUtilities.bold(), 14);
             closeButton.setVisibility(GONE);
             playButton.setVisibility(GONE);
             subtitleTextView.setVisibility(GONE);
@@ -1570,9 +1478,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             boolean newMuted = VoIPService.getSharedInstance() != null && VoIPService.getSharedInstance().isMicMute();
             if (isMuted != newMuted && muteButton != null) {
                 isMuted = newMuted;
-                muteDrawable.setCustomEndFrame(isMuted ? 15 : 29);
-                muteDrawable.setCurrentFrame(muteDrawable.getCustomEndFrame() - 1, false, true);
-                muteButton.invalidate();
+                syncMuteButtonDrawable();
             }
         } else if (currentStyle == STYLE_INACTIVE_GROUP_CALL) {
             if (!scheduleRunnableScheduled) {
@@ -1642,13 +1548,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             if (visible && currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                 ChatObject.Call call = chatActivity.getGroupCall();
                 if (call != null && subtitleTextView != null) {
-                    if (call.isScheduled()) {
-                        subtitleTextView.setText(LocaleController.formatStartsTime(call.call.schedule_date, 4), false);
-                    } else if (call.call.participants_count == 0) {
-                        subtitleTextView.setText(getString(call.call.rtmp_stream ? R.string.ViewersWatchingNobody : R.string.MembersTalkingNobody), false);
-                    } else {
-                        subtitleTextView.setText(LocaleController.formatPluralString(call.call.rtmp_stream ? "ViewersWatching" : "Participants", call.call.participants_count), false);
-                    }
+                    updateInactiveGroupCallSubtitle(call);
                 }
                 updateAvatars(true);
             }
@@ -1665,10 +1565,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             } else {
                 micAmplitude = (Math.min(GroupCallActivity.MAX_AMPLITUDE, ((float) args[0]) * 4000) / GroupCallActivity.MAX_AMPLITUDE);
             }
-            if (VoIPService.getSharedInstance() != null) {
-                Theme.getFragmentContextViewWavesDrawable().setAmplitude(Math.max(speakerAmplitude, micAmplitude));
-                capsuleBlobDrawable.setAmplitude(Math.max(speakerAmplitude, micAmplitude));
-            }
+            updateCallAmplitude();
         } else if (id == NotificationCenter.webRtcSpeakerAmplitudeEvent) {
             checkCreateView();
             float a = (float) args[0] * 15f / 80f;
@@ -1676,10 +1573,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             if (VoIPService.getSharedInstance() == null || VoIPService.getSharedInstance().isMicMute()) {
                 micAmplitude = 0;
             }
-            if (VoIPService.getSharedInstance() != null) {
-                Theme.getFragmentContextViewWavesDrawable().setAmplitude(Math.max(speakerAmplitude, micAmplitude));
-                capsuleBlobDrawable.setAmplitude(Math.max(speakerAmplitude, micAmplitude));
-            }
+            updateCallAmplitude();
             avatars.invalidate();
         } else if (id == NotificationCenter.messagePlayingProgressDidChanged || id == NotificationCenter.messagePlayingDidSeek) {
             if (currentStyle == STYLE_AUDIO_PLAYER) {
@@ -1702,13 +1596,88 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         return (currentStyle == STYLE_CONNECTING_GROUP_CALL || currentStyle == STYLE_ACTIVE_GROUP_CALL) && visible;
     }
 
-    private void checkLiveLocation(boolean create) {
-        View fragmentView = fragment.getFragmentView();
-        if (!create && fragmentView != null) {
-            if (fragmentView.getParent() == null || ((View) fragmentView.getParent()).getVisibility() != VISIBLE) {
-                create = true;
+    private void updateCallAmplitude() {
+        if (VoIPService.getSharedInstance() != null) {
+            float amplitude = Math.max(speakerAmplitude, micAmplitude);
+            Theme.getFragmentContextViewWavesDrawable().setAmplitude(amplitude);
+            capsuleBlobDrawable.setAmplitude(amplitude);
+        }
+    }
+
+    private void updateInactiveGroupCallSubtitle(ChatObject.Call call) {
+        if (call.isScheduled()) {
+            subtitleTextView.setText(LocaleController.formatStartsTime(call.call.schedule_date, 4), false);
+        } else if (call.call.participants_count == 0) {
+            subtitleTextView.setText(getString(call.call.rtmp_stream ? R.string.ViewersWatchingNobody : R.string.MembersTalkingNobody), false);
+        } else {
+            subtitleTextView.setText(LocaleController.formatPluralString(call.call.rtmp_stream ? "ViewersWatching" : "Participants", call.call.participants_count), false);
+        }
+    }
+
+    private boolean shouldCreateImmediately(boolean create) {
+        if (!create) {
+            View fragmentView = fragment.getFragmentView();
+            if (fragmentView != null && (fragmentView.getParent() == null || ((View) fragmentView.getParent()).getVisibility() != VISIBLE)) {
+                return true;
             }
         }
+        return create;
+    }
+
+    private void hideImmediately() {
+        if (getVisibility() != GONE) {
+            setVisibility(GONE);
+        }
+        setTopPadding(0);
+    }
+
+    private void runPendingChecksAfterAnimation() {
+        if (checkLiveStoryAfterAnimation) {
+            checkLiveStory(false);
+        } else if (checkCallAfterAnimation) {
+            checkCall(false);
+        } else if (checkPlayerAfterAnimation) {
+            checkPlayer(false);
+        } else if (checkImportAfterAnimation) {
+            checkImport(false);
+        }
+        checkLiveStoryAfterAnimation = false;
+        checkCallAfterAnimation = false;
+        checkPlayerAfterAnimation = false;
+        checkImportAfterAnimation = false;
+    }
+
+    private void startTopPaddingAnimation(float targetTopPadding, int duration, android.animation.TimeInterpolator interpolator, AnimationNotificationsLocker locker, AnimatorListenerAdapter listener) {
+        if (animatorSet != null) {
+            animatorSet.cancel();
+            animatorSet = null;
+        }
+        if (locker != null) {
+            locker.lock();
+        }
+        animatorSet = new AnimatorSet();
+        animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", targetTopPadding));
+        animatorSet.setDuration(duration);
+        if (interpolator != null) {
+            animatorSet.setInterpolator(interpolator);
+        }
+        animatorSet.addListener(listener);
+        animatorSet.start();
+    }
+
+    private void setLiveLocationTitle(String fullString, String liveLocation) {
+        int start = fullString.indexOf(liveLocation);
+        SpannableStringBuilder stringBuilder = new SpannableStringBuilder(fullString);
+        setTitleEllipsize(TextUtils.TruncateAt.END);
+        if (start >= 0) {
+            TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
+            stringBuilder.setSpan(span, start, start + liveLocation.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+        }
+        titleTextView.setText(stringBuilder, false);
+    }
+
+    private void checkLiveLocation(boolean create) {
+        create = shouldCreateImmediately(create);
         boolean show;
         if (fragment instanceof DialogsActivity) {
             show = LocationController.getLocationsCount() != 0;
@@ -1722,19 +1691,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             if (visible || create) {
                 visible = false;
                 if (create) {
-                    if (getVisibility() != GONE) {
-                        setVisibility(GONE);
-                    }
-                    setTopPadding(0);
+                    hideImmediately();
                 } else {
-                    if (animatorSet != null) {
-                        animatorSet.cancel();
-                        animatorSet = null;
-                    }
-                    animatorSet = new AnimatorSet();
-                    animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", 0));
-                    animatorSet.setDuration(200);
-                    animatorSet.addListener(new AnimatorListenerAdapter() {
+                    startTopPaddingAnimation(0, 200, null, null, new AnimatorListenerAdapter() {
                         @Override
                         public void onAnimationEnd(Animator animation) {
                             if (animatorSet != null && animatorSet.equals(animation)) {
@@ -1743,7 +1702,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                             }
                         }
                     });
-                    animatorSet.start();
                 }
             }
         } else {
@@ -1755,14 +1713,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
             if (!visible) {
                 if (!create) {
-                    if (animatorSet != null) {
-                        animatorSet.cancel();
-                        animatorSet = null;
-                    }
-                    animatorSet = new AnimatorSet();
-                    animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", AndroidUtilities.dp2(getStyleHeight())));
-                    animatorSet.setDuration(200);
-                    animatorSet.addListener(new AnimatorListenerAdapter() {
+                    startTopPaddingAnimation(AndroidUtilities.dp2(getStyleHeight()), 200, null, null, new AnimatorListenerAdapter() {
                         @Override
                         public void onAnimationEnd(Animator animation) {
                             if (animatorSet != null && animatorSet.equals(animation)) {
@@ -1770,7 +1721,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                             }
                         }
                     });
-                    animatorSet.start();
                 }
                 visible = true;
                 setVisibility(VISIBLE);
@@ -1804,20 +1754,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     param = LocaleController.formatPluralString("Chats", infos.size());
                     str = getString(R.string.AttachLiveLocationIsSharingChats);
                 }
-                String fullString = String.format(str, liveLocation, param);
-                int start = fullString.indexOf(liveLocation);
-                SpannableStringBuilder stringBuilder = new SpannableStringBuilder(fullString);
-                for (int i = 0; i < 2; i++) {
-                    TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                    if (textView == null) {
-                        continue;
-                    }
-                    textView.setEllipsize(TextUtils.TruncateAt.END);
-                }
-
-                TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
-                stringBuilder.setSpan(span, start, start + liveLocation.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-                titleTextView.setText(stringBuilder, false);
+                setLiveLocationTitle(String.format(str, liveLocation, param), liveLocation);
             } else {
                 checkLocationRunnable.run();
                 checkLocationString();
@@ -1890,20 +1827,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             return;
         }
         lastString = fullString;
-        int start = fullString.indexOf(liveLocation);
-        SpannableStringBuilder stringBuilder = new SpannableStringBuilder(fullString);
-        for (int i = 0; i < 2; i++) {
-            TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-            if (textView == null) {
-                continue;
-            }
-            textView.setEllipsize(TextUtils.TruncateAt.END);
-        }
-        if (start >= 0) {
-            TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
-            stringBuilder.setSpan(span, start, start + liveLocation.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-        }
-        titleTextView.setText(stringBuilder, false);
+        setLiveLocationTitle(fullString, liveLocation);
     }
 
     private void checkPlayer(boolean create) {
@@ -1911,12 +1835,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             return;
         }
         MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-        View fragmentView = fragment.getFragmentView();
-        if (!create && fragmentView != null) {
-            if (fragmentView.getParent() == null || ((View) fragmentView.getParent()).getVisibility() != VISIBLE) {
-                create = true;
-            }
-        }
+        create = shouldCreateImmediately(create);
         if (!create && miniPlayer != null && miniPlayer.isSwipeClosing()) {
             create = true;
         }
@@ -1938,10 +1857,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 }
                 visible = false;
                 if (create) {
-                    if (getVisibility() != GONE) {
-                        setVisibility(GONE);
-                    }
-                    setTopPadding(0);
+                    hideImmediately();
                 } else {
                     if (animatorSet != null) {
                         animatorSet.cancel();
@@ -1964,19 +1880,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                                     delegate.onAnimation(false, false);
                                 }
                                 animatorSet = null;
-                                if (checkLiveStoryAfterAnimation) {
-                                    checkLiveStory(false);
-                                } else if (checkCallAfterAnimation) {
-                                    checkCall(false);
-                                } else if (checkPlayerAfterAnimation) {
-                                    checkPlayer(false);
-                                } else if (checkImportAfterAnimation) {
-                                    checkImport(false);
-                                }
-                                checkLiveStoryAfterAnimation = false;
-                                checkCallAfterAnimation = false;
-                                checkPlayerAfterAnimation = false;
-                                checkImportAfterAnimation = false;
+                                runPendingChecksAfterAnimation();
                             }
                         }
                     });

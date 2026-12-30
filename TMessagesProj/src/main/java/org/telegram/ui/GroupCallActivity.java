@@ -5036,6 +5036,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             final Rect rect = new Rect();
             final RectF rectF = new RectF();
             final Path path = new Path();
+            final float[] radii = new float[8];
 
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -5078,7 +5079,8 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
 
                 path.reset();
                 rectF.set(0, 0, getMeasuredHeight(), getMeasuredWidth());
-                path.addRoundRect(rectF, new float[]{dp(13), dp(13), dp(13), dp(13), 0, 0, 0, 0}, Path.Direction.CCW);
+                radii[0] = radii[1] = radii[2] = radii[3] = dp(13);
+                path.addRoundRect(rectF, radii, Path.Direction.CCW);
                 canvas.save();
                 canvas.clipPath(path);
                 View textureView = avatarsViewPager.findVideoActiveView();

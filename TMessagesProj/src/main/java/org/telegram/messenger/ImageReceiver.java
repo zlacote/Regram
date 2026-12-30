@@ -88,6 +88,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
     public void updateStaticDrawableThump(Bitmap bitmap) {
         staticThumbShader = null;
+        staticThumbShaderBitmap = null;
         roundPaint.setShader(null);
         setStaticDrawable(new BitmapDrawable(bitmap));
     }
@@ -251,6 +252,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private Bitmap gradientBitmap;
     private BitmapShader gradientShader;
     private ComposeShader composeShader;
+    private BitmapShader composeGradientShader;
+    private BitmapShader composeImageShader;
     private Bitmap legacyBitmap;
     private BitmapShader legacyShader;
     private Canvas legacyCanvas;
@@ -263,6 +266,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private int imageTag;
     private Drawable currentImageDrawable;
     private BitmapShader imageShader;
+    private Bitmap imageShaderBitmap;
     protected int imageOrientation, imageInvert;
 
     private ImageLocation currentThumbLocation;
@@ -272,6 +276,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private Drawable currentThumbDrawable;
     public BitmapShader thumbShader;
     public BitmapShader staticThumbShader;
+    private Bitmap thumbShaderBitmap;
+    private Bitmap staticThumbShaderBitmap;
     private int thumbOrientation, thumbInvert;
 
     private ImageLocation currentMediaLocation;
@@ -280,6 +286,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private int mediaTag;
     private Drawable currentMediaDrawable;
     private BitmapShader mediaShader;
+    private Bitmap mediaShaderBitmap;
 
     private boolean useRoundForThumb = true;
 
@@ -614,10 +621,15 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
             currentMediaDrawable = null;
             mediaShader = null;
+            mediaShaderBitmap = null;
             currentImageDrawable = null;
             imageShader = null;
+            imageShaderBitmap = null;
             composeShader = null;
+            composeGradientShader = null;
+            composeImageShader = null;
             thumbShader = null;
+            thumbShaderBitmap = null;
             crossfadeShader = null;
             legacyShader = null;
             legacyCanvas = null;
@@ -781,10 +793,16 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         currentCacheType = cacheType;
         setStaticDrawable(thumb);
         imageShader = null;
+        imageShaderBitmap = null;
         composeShader = null;
+        composeGradientShader = null;
+        composeImageShader = null;
         thumbShader = null;
+        thumbShaderBitmap = null;
         staticThumbShader = null;
+        staticThumbShaderBitmap = null;
         mediaShader = null;
+        mediaShaderBitmap = null;
         legacyShader = null;
         legacyCanvas = null;
         roundPaint.setShader(null);
@@ -953,7 +971,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             fileDrawable.setAllowDecodeSingleFrame(true);
         }
         staticThumbShader = null;
+        staticThumbShaderBitmap = null;
         thumbShader = null;
+        thumbShaderBitmap = null;
         roundPaint.setShader(null);
         setStaticDrawable(bitmap);
 
@@ -966,13 +986,17 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         currentMediaDrawable = null;
         currentMediaKey = null;
         mediaShader = null;
+        mediaShaderBitmap = null;
 
         currentImageLocation = null;
         currentImageFilter = null;
         currentImageDrawable = null;
         currentImageKey = null;
         imageShader = null;
+        imageShaderBitmap = null;
         composeShader = null;
+        composeGradientShader = null;
+        composeImageShader = null;
         legacyShader = null;
         legacyCanvas = null;
         if (legacyBitmap != null) {
@@ -1027,17 +1051,26 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     private void setDrawableShader(Drawable drawable, BitmapShader shader) {
+        Bitmap shaderBitmap = shader != null && drawable instanceof BitmapDrawable ? ((BitmapDrawable) drawable).getBitmap() : null;
         if (drawable == currentThumbDrawable) {
             thumbShader = shader;
+            thumbShaderBitmap = shaderBitmap;
         } else if (drawable == staticThumbDrawable) {
             staticThumbShader = shader;
+            staticThumbShaderBitmap = shaderBitmap;
         } else if (drawable == currentMediaDrawable) {
             mediaShader = shader;
+            mediaShaderBitmap = shaderBitmap;
         } else if (drawable == currentImageDrawable) {
             imageShader = shader;
+            imageShaderBitmap = shaderBitmap;
             if (gradientShader != null && drawable instanceof BitmapDrawable) {
                 if (Build.VERSION.SDK_INT >= 28) {
-                    composeShader = new ComposeShader(gradientShader, imageShader, PorterDuff.Mode.DST_IN);
+                    if (composeShader == null || composeGradientShader != gradientShader || composeImageShader != imageShader) {
+                        composeShader = imageShader != null ? new ComposeShader(gradientShader, imageShader, PorterDuff.Mode.DST_IN) : null;
+                        composeGradientShader = composeShader != null ? gradientShader : null;
+                        composeImageShader = composeShader != null ? imageShader : null;
+                    }
                 } else {
                     BitmapDrawable bitmapDrawable = (BitmapDrawable) drawable;
                     int w = bitmapDrawable.getBitmap().getWidth();
@@ -1085,8 +1118,24 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                 } else if (bitmapDrawable instanceof AnimatedFileDrawable) {
                     AnimatedFileDrawable animatedFileDrawable = (AnimatedFileDrawable) drawable;
                     animatedFileDrawable.setRoundRadius(r);
-                } else if (bitmapDrawable.getBitmap() != null && !bitmapDrawable.getBitmap().isRecycled()) {
-                    setDrawableShader(drawable, new BitmapShader(bitmapDrawable.getBitmap(), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                } else {
+                    Bitmap bitmap = bitmapDrawable.getBitmap();
+                    if (bitmap != null && !bitmap.isRecycled()) {
+                        BitmapShader shader = null;
+                        if (drawable == currentThumbDrawable && thumbShaderBitmap == bitmap) {
+                            shader = thumbShader;
+                        } else if (drawable == staticThumbDrawable && staticThumbShaderBitmap == bitmap) {
+                            shader = staticThumbShader;
+                        } else if (drawable == currentMediaDrawable && mediaShaderBitmap == bitmap) {
+                            shader = mediaShader;
+                        } else if (drawable == currentImageDrawable && imageShaderBitmap == bitmap) {
+                            shader = imageShader;
+                        }
+                        if (shader == null) {
+                            shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+                        }
+                        setDrawableShader(drawable, shader);
+                    }
                 }
             }
         } else {
@@ -1135,6 +1184,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         if (staticThumbDrawable != null) {
             setStaticDrawable(null);
             staticThumbShader = null;
+            staticThumbShaderBitmap = null;
         }
         clearImage();
         roundPaint.setShader(null);
@@ -1782,6 +1832,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         } else {
             gradientShader = null;
             composeShader = null;
+            composeGradientShader = null;
+            composeImageShader = null;
             legacyShader = null;
             legacyCanvas = null;
             if (legacyBitmap != null) {
@@ -2470,26 +2522,16 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setRoundRadius(int value) {
-        setRoundRadius(new int[]{value, value, value, value});
+        setRoundRadius(value, value, value, value);
     }
 
     public void setRoundRadius(int tl, int tr, int br, int bl) {
-        setRoundRadius(new int[]{tl, tr, br, bl});
-    }
-
-    public void setRoundRadius(int[] value) {
-        boolean changed = false;
-        int firstValue = value[0];
-        isRoundRect = true;
-        for (int a = 0; a < roundRadius.length; a++) {
-            if (roundRadius[a] != value[a]) {
-                changed = true;
-            }
-            if (firstValue != value[a]) {
-                isRoundRect = false;
-            }
-            roundRadius[a] = value[a];
-        }
+        boolean changed = roundRadius[0] != tl || roundRadius[1] != tr || roundRadius[2] != br || roundRadius[3] != bl;
+        isRoundRect = tl == tr && tl == br && tl == bl;
+        roundRadius[0] = tl;
+        roundRadius[1] = tr;
+        roundRadius[2] = br;
+        roundRadius[3] = bl;
         if (changed) {
             if (currentImageDrawable != null && imageShader == null) {
                 updateDrawableRadius(currentImageDrawable);
@@ -2497,13 +2539,17 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             if (currentMediaDrawable != null && mediaShader == null) {
                 updateDrawableRadius(currentMediaDrawable);
             }
-            if (currentThumbDrawable != null) {
+            if (currentThumbDrawable != null && thumbShader == null) {
                 updateDrawableRadius(currentThumbDrawable);
             }
-            if (staticThumbDrawable != null) {
+            if (staticThumbDrawable != null && staticThumbShader == null) {
                 updateDrawableRadius(staticThumbDrawable);
             }
         }
+    }
+
+    public void setRoundRadius(int[] value) {
+        setRoundRadius(value[0], value[1], value[2], value[3]);
     }
 
     public void setRoundRadiusEnabled(boolean enabled) {
@@ -2519,10 +2565,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             if (currentMediaDrawable != null && mediaShader == null) {
                 updateDrawableRadius(currentMediaDrawable);
             }
-            if (currentThumbDrawable != null) {
+            if (currentThumbDrawable != null && thumbShader == null) {
                 updateDrawableRadius(currentThumbDrawable);
             }
-            if (staticThumbDrawable != null) {
+            if (staticThumbDrawable != null && staticThumbShader == null) {
                 updateDrawableRadius(staticThumbDrawable);
             }
         }
@@ -3052,6 +3098,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             currentMediaKey = null;
             currentMediaDrawable = null;
             mediaShader = null;
+            mediaShaderBitmap = null;
         } else if (type == TYPE_CROSSFDADE) {
             crossfadeKey = null;
             crossfadeImage = null;
@@ -3060,10 +3107,12 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             currentThumbDrawable = null;
             currentThumbKey = null;
             thumbShader = null;
+            thumbShaderBitmap = null;
         } else {
             currentImageDrawable = null;
             currentImageKey = null;
             imageShader = null;
+            imageShaderBitmap = null;
         }
     }
 
@@ -3147,7 +3196,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         currentThumbKey = null;
         currentThumbDrawable = null;
         thumbShader = null;
+        thumbShaderBitmap = null;
         staticThumbShader = null;
+        staticThumbShaderBitmap = null;
         roundPaint.setShader(null);
         setStaticDrawable(thumb);
         crossfadeWithThumb = true;

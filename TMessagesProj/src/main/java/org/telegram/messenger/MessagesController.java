@@ -139,18 +139,37 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import me.vkryl.core.BitwiseUtils;
 
 public class MessagesController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
+
+    private static final Pattern SPLIT_DOUBLE_COMMA_PATTERN = Pattern.compile(",,");
+    private static final Pattern SPLIT_PLUS_PATTERN = Pattern.compile("\\+");
+    private static final Comparator<TLGen_Updates> UPDATES_PTS_COMPARATOR = (updates, updates2) -> AndroidUtilities.compare(updates.pts, updates2.pts);
+    private static final Comparator<DialogFilter> DIALOG_FILTER_ORDER_COMPARATOR = (o1, o2) -> {
+        if (o1.order > o2.order) {
+            return 1;
+        } else if (o1.order < o2.order) {
+            return -1;
+        }
+        return 0;
+    };
+    private static final Comparator<MessageObject> MESSAGE_ID_DESC_COMPARATOR = (a, b) -> b.getId() - a.getId();
+    private static final Comparator<MessageObject> SCHEDULED_MESSAGE_COMPARATOR = (o1, o2) -> {
+        if (o1.messageOwner.date == o2.messageOwner.date && o1.getId() >= 0 && o2.getId() >= 0) {
+            return o2.getId() - o1.getId();
+        }
+        return o2.messageOwner.date - o1.messageOwner.date;
+    };
 
     private final PluginsHooks hooks = PluginsController.getInstance();
 
@@ -641,9 +660,9 @@ public class MessagesController extends BaseController implements NotificationCe
             try {
                 SQLiteCursor cursor;
                 if (topicId != 0) {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT message_id FROM %s WHERE state = 1 AND dialog_id = %d AND topic_id = %d LIMIT 1", tableMentionsForTopics ,dialogId, topicId));
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT message_id FROM " + tableMentionsForTopics + " WHERE state = 1 AND dialog_id = " + dialogId + " AND topic_id = " + topicId + " LIMIT 1");
                 } else {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT message_id FROM %s WHERE state = 1 AND dialog_id = %d LIMIT 1", tableMentionsForDialogs, dialogId));
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT message_id FROM " + tableMentionsForDialogs + " WHERE state = 1 AND dialog_id = " + dialogId + " LIMIT 1");
                 }
                 int messageId = 0;
                 if (cursor.next()) {
@@ -1728,7 +1747,7 @@ public class MessagesController extends BaseController implements NotificationCe
         starrefStartParamPrefixes = mainPreferences.getStringSet("starrefStartParamPrefixes", new HashSet<>(Arrays.asList("_tgr_")));
         paidReactionsPrivacyTime = mainPreferences.getLong("paidReactionsAnonymousTime", 0);
         tonStakediceStakeSuggestedAmounts = Arrays.stream(mainPreferences.getString("tonStakediceStakeSuggestedAmounts", "100000000,1000000000,2000000000,5000000000,10000000000,20000000000").split(",")).mapToLong(Long::parseLong).toArray();
-        stargiftsCraftAttributesPermilles = Arrays.stream(mainPreferences.getString("stargiftsCraftAttributesPermilles", "90,,80,200,,70,190,460,,60,180,450,1000").split(",,"))
+        stargiftsCraftAttributesPermilles = Arrays.stream(SPLIT_DOUBLE_COMMA_PATTERN.split(mainPreferences.getString("stargiftsCraftAttributesPermilles", "90,,80,200,,70,190,460,,60,180,450,1000")))
                 .map(r -> Arrays.stream(r.split(","))
                     .mapToInt(Integer::parseInt)
                     .toArray())
@@ -2126,14 +2145,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         dialogFiltersById.put(filter.id, filter);
                     }
                     pruneUnreadOnlyFilters();
-                    Collections.sort(dialogFilters, (o1, o2) -> {
-                        if (o1.order > o2.order) {
-                            return 1;
-                        } else if (o1.order < o2.order) {
-                            return -1;
-                        }
-                        return 0;
-                    });
+                    if (dialogFilters.size() > 1) {
+                        Collections.sort(dialogFilters, DIALOG_FILTER_ORDER_COMPARATOR);
+                    }
                     putUsers(users, true);
                     putChats(chats, true);
                     dialogFiltersLoaded = true;
@@ -3783,7 +3797,7 @@ public class MessagesController extends BaseController implements NotificationCe
             FileLog.d("map providers = " + config.static_maps_provider);
             String[] providers = config.static_maps_provider.split(",");
             for (int a = 0; a < providers.length; a++) {
-                String[] mapArgs = providers[a].split("\\+");
+                String[] mapArgs = SPLIT_PLUS_PATTERN.split(providers[a]);
                 if (mapArgs.length > 0) {
                     String[] typeAndKey = mapArgs[0].split(":");
                     if (typeAndKey.length > 0) {
@@ -4798,12 +4812,11 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public TLObject getUserOrChat(long dialogId) {
-        if (users.containsKey(dialogId)) {
-            return users.get(dialogId);
-        } else if (chats.containsKey(-dialogId)) {
-            return chats.get(-dialogId);
+        TLGen_User user = users.get(dialogId);
+        if (user != null) {
+            return user;
         }
-        return null;
+        return chats.get(-dialogId);
     }
 
     public TLObject getUserOrChat(String username) {
@@ -4858,7 +4871,8 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isDialogVisible(long dialogId, boolean scheduled) {
-        return scheduled ? visibleScheduledDialogMainThreadIds.contains(dialogId) : visibleDialogMainThreadIds.contains(dialogId);
+        return scheduled ? !visibleScheduledDialogMainThreadIds.isEmpty() && visibleScheduledDialogMainThreadIds.contains(dialogId)
+                : !visibleDialogMainThreadIds.isEmpty() && visibleDialogMainThreadIds.contains(dialogId);
     }
 
     public void setLastVisibleDialogId(final long dialogId, boolean scheduled, boolean set) {
@@ -6829,14 +6843,14 @@ public class MessagesController extends BaseController implements NotificationCe
                 int count = 0;
                 final HashMap<Integer, TLRPC.Photo> photoEntries = new HashMap<>();
                 try {
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT count FROM dialog_photos_count WHERE uid = %d", dialogId));
+                    cursor = database.queryFinalized("SELECT count FROM dialog_photos_count WHERE uid = " + dialogId);
                     if (cursor.next()) {
                         count = cursor.intValue(0);
                     }
                     cursor.dispose();
                     cursor = null;
 
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT num, data FROM dialog_photos WHERE uid = %d", dialogId));
+                    cursor = database.queryFinalized("SELECT num, data FROM dialog_photos WHERE uid = " + dialogId);
                     while (cursor.next()) {
                         int position = cursor.intValue(0);
                         TLRPC.Photo photo = null;
@@ -10455,20 +10469,21 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         if (mode == ChatActivity.MODE_WELCOME_MESSAGES) {
-            Collections.sort(objects, (a, b) -> b.getId() - a.getId());
+            if (objects.size() > 1) {
+                Collections.sort(objects, MESSAGE_ID_DESC_COMPARATOR);
+            }
             if (!objects.isEmpty()) {
                 objects.get(objects.size() - 1).messageOwner.welcomeTemplateFirst = true;
                 welcomeMessages.put(dialogId, objects);
             }
         } else if (mode == ChatActivity.MODE_SCHEDULED) {
-            Collections.sort(objects, (o1, o2) -> {
-                if (o1.messageOwner.date == o2.messageOwner.date && o1.getId() >= 0 && o2.getId() >= 0) {
-                    return o2.getId() - o1.getId();
-                }
-                return o2.messageOwner.date - o1.messageOwner.date;
-            });
+            if (objects.size() > 1) {
+                Collections.sort(objects, SCHEDULED_MESSAGE_COMPARATOR);
+            }
         } else if (mode == ChatActivity.MODE_QUICK_REPLIES) {
-            Collections.sort(objects, (a, b) -> b.getId() - a.getId());
+            if (objects.size() > 1) {
+                Collections.sort(objects, MESSAGE_ID_DESC_COMPARATOR);
+            }
             for (int i = 0; i < objects.size(); ++i) {
                 MessageObject msg = objects.get(i);
                 if (msg.isReply()) {
@@ -11553,7 +11568,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             dids.append(dialog.id);
                             dialogHashMap.put(dialog.id, dialog);
                         }
-                        SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT did, folder_id FROM dialogs WHERE did IN (%s)", dids.toString()));
+                        SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did, folder_id FROM dialogs WHERE did IN (" + dids + ")");
                         while (cursor.next()) {
                             long did = cursor.longValue(0);
                             int folder_id = cursor.intValue(1);
@@ -14810,7 +14825,9 @@ public class MessagesController extends BaseController implements NotificationCe
             updatesQueueChannels.remove(channelId);
             return;
         }
-        Collections.sort(updatesQueue, (updates, updates2) -> AndroidUtilities.compare(updates.pts, updates2.pts));
+        if (updatesQueue.size() > 1) {
+            Collections.sort(updatesQueue, UPDATES_PTS_COMPARATOR);
+        }
         boolean anyProceed = false;
         if (state == 2) {
             channelsPts.put(channelId, updatesQueue.get(0).pts);
@@ -14869,10 +14886,14 @@ public class MessagesController extends BaseController implements NotificationCe
             Collections.sort(updatesQueue, (updates, updates2) -> AndroidUtilities.compare(getUpdateSeq(updates), getUpdateSeq(updates2)));
         } else if (type == 1) {
             updatesQueue = updatesQueuePts;
-            Collections.sort(updatesQueue, (updates, updates2) -> AndroidUtilities.compare(updates.pts, updates2.pts));
+            if (updatesQueue.size() > 1) {
+                Collections.sort(updatesQueue, UPDATES_PTS_COMPARATOR);
+            }
         } else if (type == 2) {
             updatesQueue = updatesQueueQts;
-            Collections.sort(updatesQueue, (updates, updates2) -> AndroidUtilities.compare(updates.pts, updates2.pts));
+            if (updatesQueue.size() > 1) {
+                Collections.sort(updatesQueue, UPDATES_PTS_COMPARATOR);
+            }
         }
         if (updatesQueue != null && !updatesQueue.isEmpty()) {
             boolean anyProceed = false;
@@ -17334,7 +17355,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     savedReadInbox = new HashMap<>();
                 }
                 MessagesStorage.TopicKey topicKey = MessagesStorage.TopicKey.of(-update.channel_id, DialogObject.getPeerDialogId(update.saved_peer_id));
-                savedReadInbox.put(MessagesStorage.TopicKey.of(-update.channel_id, DialogObject.getPeerDialogId(update.saved_peer_id)), Math.max(Utilities.getOrDefault(savedReadInbox, topicKey, 0), update.read_max_id));
+                savedReadInbox.put(topicKey, Math.max(Utilities.getOrDefault(savedReadInbox, topicKey, 0), update.read_max_id));
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();
                 }
@@ -18258,7 +18279,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     topicsReadOutbox = new HashMap<>();
                 }
                 MessagesStorage.TopicKey topicKey = MessagesStorage.TopicKey.of(-update.channel_id, update.top_msg_id);
-                topicsReadOutbox.put(MessagesStorage.TopicKey.of(-update.channel_id, update.top_msg_id), Math.max(Utilities.getOrDefault(topicsReadOutbox, topicKey, 0), update.read_max_id));
+                topicsReadOutbox.put(topicKey, Math.max(Utilities.getOrDefault(topicsReadOutbox, topicKey, 0), update.read_max_id));
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();
                 }
@@ -19812,8 +19833,9 @@ public class MessagesController extends BaseController implements NotificationCe
             getMessagesStorage().markMessagesAsRead(markAsReadMessagesInbox, markAsReadMessagesOutbox, markAsReadEncrypted, true);
         }
         if (topicsReadInbox != null) {
-            for (MessagesStorage.TopicKey topicKey : topicsReadInbox.keySet()) {
-                getMessagesStorage().updateRepliesMaxReadId(-topicKey.dialogId, (int) topicKey.topicId, topicsReadInbox.get(topicKey), -1, true);
+            for (Map.Entry<MessagesStorage.TopicKey, Integer> entry : topicsReadInbox.entrySet()) {
+                final MessagesStorage.TopicKey topicKey = entry.getKey();
+                getMessagesStorage().updateRepliesMaxReadId(-topicKey.dialogId, (int) topicKey.topicId, entry.getValue(), -1, true);
             }
         }
         if (topicsReadOutbox != null) {
@@ -19822,8 +19844,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         if (savedReadInbox != null) {
-            for (MessagesStorage.TopicKey topicKey : savedReadInbox.keySet()) {
-                getMessagesStorage().updateRepliesMaxReadId(-topicKey.dialogId, (int) topicKey.topicId, savedReadInbox.get(topicKey), -1, true);
+            for (Map.Entry<MessagesStorage.TopicKey, Integer> entry : savedReadInbox.entrySet()) {
+                final MessagesStorage.TopicKey topicKey = entry.getKey();
+                getMessagesStorage().updateRepliesMaxReadId(-topicKey.dialogId, (int) topicKey.topicId, entry.getValue(), -1, true);
             }
         }
         if (savedReadOutbox != null) {
@@ -19961,9 +19984,9 @@ public class MessagesController extends BaseController implements NotificationCe
             try {
                 SQLiteCursor cursor = null;
                 if (topicId == 0) {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT message_id, state FROM %s WHERE message_id IN (%s) AND dialog_id = %d", tableMentionsForDialogs, stringBuilder, dialogId));
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT message_id, state FROM " + tableMentionsForDialogs + " WHERE message_id IN (" + stringBuilder + ") AND dialog_id = " + dialogId);
                 } else {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT message_id, state FROM %s WHERE message_id IN (%s) AND dialog_id = %d AND topic_id = %d", tableMentionsForTopics, stringBuilder, dialogId, topicId));
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT message_id, state FROM " + tableMentionsForTopics + " WHERE message_id IN (" + stringBuilder + ") AND dialog_id = " + dialogId + " AND topic_id = " + topicId);
                 }
                 while (cursor.next()) {
                     int messageId = cursor.intValue(0);
@@ -19993,7 +20016,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 SQLitePreparedStatement state = null;
                 try {
                     if (topicId == 0) {
-                        state = getMessagesStorage().getDatabase().executeFast(String.format(Locale.US, "REPLACE INTO %s VALUES(?, ?, ?)", tableMentionsForDialogs));
+                        state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO " + tableMentionsForDialogs + " VALUES(?, ?, ?)");
                         state.requery();
                         state.bindInteger(1, messageId);
                         state.bindInteger(2, hasUnreadReaction ? 1 : 0);
@@ -20001,7 +20024,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         state.step();
                         state.dispose();
                     } else {
-                        state = getMessagesStorage().getDatabase().executeFast(String.format(Locale.US, "REPLACE INTO %s VALUES(?, ?, ?, ?)", tableMentionsForTopics));
+                        state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO " + tableMentionsForTopics + " VALUES(?, ?, ?, ?)");
                         state.requery();
                         state.bindInteger(1, messageId);
                         state.bindInteger(2, hasUnreadReaction ? 1 : 0);
