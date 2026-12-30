@@ -1964,7 +1964,10 @@ public class Theme {
     public static double autoNightLocationLatitude;
     public static double autoNightLocationLongitude;
 
-    private static Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static {
+        maskPaint.setColor(0xffffffff);
+    }
 
     private static int loadingCurrentTheme;
     private static int lastLoadingCurrentThemeTime;
@@ -4265,12 +4268,7 @@ public class Theme {
         if (pressedColor != 0) {
             pressedDrawable.setColorFilter(new PorterDuffColorFilter(pressedColor, PorterDuff.Mode.MULTIPLY));
         }
-        StateListDrawable stateListDrawable = new StateListDrawable() {
-            @Override
-            public boolean selectDrawable(int index) {
-                return super.selectDrawable(index);
-            }
-        };
+        StateListDrawable stateListDrawable = new StateListDrawable();
         stateListDrawable.setEnterFadeDuration(1);
         stateListDrawable.setExitFadeDuration(200);
         stateListDrawable.addState(new int[]{android.R.attr.state_selected}, pressedDrawable);
@@ -4288,12 +4286,7 @@ public class Theme {
         defaultDrawable.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
         Drawable pressedDrawable = resources.getDrawable(R.drawable.search_dark_activated).mutate();
         pressedDrawable.setColorFilter(new PorterDuffColorFilter(colorActivated, PorterDuff.Mode.MULTIPLY));
-        StateListDrawable stateListDrawable = new StateListDrawable() {
-            @Override
-            public boolean selectDrawable(int index) {
-                return super.selectDrawable(index);
-            }
-        };
+        StateListDrawable stateListDrawable = new StateListDrawable();
         stateListDrawable.addState(new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, pressedDrawable);
         stateListDrawable.addState(new int[]{android.R.attr.state_focused}, pressedDrawable);
         stateListDrawable.addState(StateSet.WILD_CARD, defaultDrawable);
@@ -4376,12 +4369,7 @@ public class Theme {
         if (pressedColor != 0) {
             pressedDrawable.setColorFilter(new PorterDuffColorFilter(pressedColor, PorterDuff.Mode.MULTIPLY));
         }
-        StateListDrawable stateListDrawable = new StateListDrawable() {
-            @Override
-            public boolean selectDrawable(int index) {
-                return super.selectDrawable(index);
-            }
-        };
+        StateListDrawable stateListDrawable = new StateListDrawable();
         stateListDrawable.addState(new int[]{android.R.attr.state_pressed}, pressedDrawable);
         stateListDrawable.addState(new int[]{android.R.attr.state_selected}, pressedDrawable);
         stateListDrawable.addState(StateSet.WILD_CARD, defaultDrawable);
@@ -4524,10 +4512,7 @@ public class Theme {
         defaultDrawable.getPaint().setColor(defaultColor);
         ShapeDrawable pressedDrawable = new ShapeDrawable(ovalShape);
         pressedDrawable.getPaint().setColor(0xffffffff);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{pressedColor}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(pressedColor);
         return new RippleDrawableSafe(colorStateList, defaultDrawable, pressedDrawable);
     }
 
@@ -4627,10 +4612,7 @@ public class Theme {
         ShapeDrawable pressedDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
         pressedDrawable.getPaint().setColor(maskColor);
         pressedDrawable.setPadding(inset, inset, inset, inset);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{pressedColor}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(pressedColor);
         return new RippleDrawableSafe(colorStateList, defaultDrawable, pressedDrawable);
     }
 
@@ -4648,19 +4630,13 @@ public class Theme {
 
     public static Drawable getRoundRectSelectorDrawable(int corners, int color) {
         Drawable maskDrawable = createRoundRectDrawable(corners, 0xffffffff);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{(color & 0x00ffffff) | 0x19000000}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf((color & 0x00ffffff) | 0x19000000);
         return new RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
     public static Drawable createSelectorWithBackgroundDrawable(int backgroundColor, int color) {
         Drawable maskDrawable = new ColorDrawable(backgroundColor);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new RippleDrawableSafe(colorStateList, new ColorDrawable(backgroundColor), maskDrawable);
     }
 
@@ -4690,10 +4666,7 @@ public class Theme {
     public static Drawable getSelectorDrawable(int color, int backgroundColor, Theme.ResourcesProvider resourcesProvider) {
         if (backgroundColor >= 0) {
             Drawable maskDrawable = new ColorDrawable(0xffffffff);
-            ColorStateList colorStateList = new ColorStateList(
-                    new int[][]{StateSet.WILD_CARD},
-                    new int[]{color}
-            );
+            ColorStateList colorStateList = ColorStateList.valueOf(color);
             return new RippleDrawableSafe(colorStateList, new ColorDrawable(getColor(backgroundColor, resourcesProvider)), maskDrawable);
         } else {
             return createSelectorDrawable(color, 2);
@@ -4728,7 +4701,6 @@ public class Theme {
                             maskType == 6 ||
                             maskType == RIPPLE_MASK_ROUNDRECT_6DP
             ) {
-                maskPaint.setColor(0xffffffff);
                 maskDrawable = new Drawable() {
 
                 RectF rect;
@@ -4776,10 +4748,7 @@ public class Theme {
         } else if (maskType == RIPPLE_MASK_ALL) {
             maskDrawable = new ColorDrawable(0xffffffff);
         }
-        ColorStateList colorStateList = new ColorStateList(
-                    new int[][]{ StateSet.WILD_CARD },
-                    new int[]{ color }
-            );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
             RippleDrawable rippleDrawable = new org.telegram.ui.Cells.RippleDrawableSafe(colorStateList, null, maskDrawable);
             if (Build.VERSION.SDK_INT >= 23) {
                 if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
@@ -4801,7 +4770,6 @@ public class Theme {
     }
 
     public static Drawable createInsetRoundRectDrawable(int color, float radius, int insetL, int insetT, int insetR, int insetB) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new Drawable() {
             private final RectF rectF = new RectF();
 
@@ -4828,15 +4796,11 @@ public class Theme {
                 return PixelFormat.UNKNOWN;
             }
         };
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
     public static Drawable createCircleSelectorDrawable(int color, int leftInset, int rightInset) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new Drawable() {
 
             @Override
@@ -4859,10 +4823,7 @@ public class Theme {
                 return PixelFormat.UNKNOWN;
             }
         };
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
@@ -5023,10 +4984,7 @@ public class Theme {
                 ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
             }
             return new RippleDrawableSafe(
-                new ColorStateList(
-                    new int[][]{ StateSet.WILD_CARD },
-                    new int[]{ rippleColor }
-                ),
+                ColorStateList.valueOf(rippleColor),
                 background,
                 maskDrawable
             );
@@ -5044,10 +5002,7 @@ public class Theme {
         }
         private static Drawable createCircle(Drawable background, int rippleColor, float radius) {
             return new RippleDrawableSafe(
-                new ColorStateList(
-                        new int[][]{StateSet.WILD_CARD},
-                        new int[]{rippleColor}
-                ),
+                ColorStateList.valueOf(rippleColor),
                 background,
                 new CircleDrawable(radius)
             );
@@ -5063,7 +5018,6 @@ public class Theme {
                 this.radius = radius;
                 if (maskPaint == null) {
                     maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    maskPaint.setColor(0xffffffff);
                 }
                 this.paint = maskPaint;
             }
@@ -5257,42 +5211,26 @@ public class Theme {
     }
 
     public static Drawable createRadSelectorDrawable(int color, int topRad, int bottomRad) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad);
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][] { StateSet.WILD_CARD },
-            new int[] { color }
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int topRad, int bottomRad, int paddingLeft, int paddingTop, int paddingRight, int paddingBottom) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad, paddingLeft, paddingTop, paddingRight, paddingBottom);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new org.telegram.ui.Cells.RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int rippleColor, int topRad, int bottomRad) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad);
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][] { StateSet.WILD_CARD },
-            new int[] { rippleColor }
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(rippleColor);
         return new RippleDrawableSafe(colorStateList, createRoundRectDrawable(dp(topRad), dp(bottomRad), color), maskDrawable);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int topLeftRad, int topRightRad, int bottomRightRad, int bottomLeftRad) {
-        maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new RippleRadMaskDrawable(topLeftRad, topRightRad, bottomRightRad, bottomLeftRad);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
+        ColorStateList colorStateList = ColorStateList.valueOf(color);
         return new RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
@@ -9256,10 +9194,7 @@ public class Theme {
         } else if (drawable instanceof RippleDrawable) {
             RippleDrawable rippleDrawable = (RippleDrawable) drawable;
             if (selected) {
-                rippleDrawable.setColor(new ColorStateList(
-                    new int[][]{StateSet.WILD_CARD},
-                    new int[]{color}
-                ));
+                rippleDrawable.setColor(ColorStateList.valueOf(color));
             } else {
                 if (rippleDrawable.getNumberOfLayers() > 0) {
                     Drawable drawable1 = rippleDrawable.getDrawable(0);
