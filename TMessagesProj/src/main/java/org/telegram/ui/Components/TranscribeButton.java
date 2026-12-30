@@ -3,6 +3,7 @@ package org.telegram.ui.Components;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.graphics.Canvas;
+import android.os.Build;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -791,15 +792,16 @@ public class TranscribeButton {
                     String text;
                     long id = 0;
                     boolean isFinal = false;
-                    if (res instanceof TLGen_messages_TranscribedAudio) {
-                        TLGen_messages_TranscribedAudio r = (TLGen_messages_TranscribedAudio) res;
+                    if (response instanceof TLGen_messages_TranscribedAudio) {
+                        TLGen_messages_TranscribedAudio r = (TLGen_messages_TranscribedAudio) response;
                         text = r.text;
                         id = r.transcription_id;
                         isFinal = !r.pending;
                         if (TextUtils.isEmpty(text)) {
                             text = !isFinal ? null : "";
                         }
-                        if ((res.flags & 2) != 0) {
+                        if (response instanceof TLGen_messages_TranscribedAudio && (((TLGen_messages_TranscribedAudio) response).flags & 2) != 0) {
+                            final TLGen_messages_TranscribedAudio res = (TLGen_messages_TranscribedAudio) response;
                             MessagesController.getInstance(account).updateTranscribeAudioTrialCurrentNumber(res.trial_remains_num);
                             MessagesController.getInstance(account).updateTranscribeAudioTrialCooldownUntil(res.trial_remains_until_date);
                             AndroidUtilities.runOnUIThread(() -> {

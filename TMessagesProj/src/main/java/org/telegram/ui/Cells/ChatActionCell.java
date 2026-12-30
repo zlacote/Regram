@@ -474,34 +474,6 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
         this.canDrawInParent = canDrawInParent;
         this.themeDelegate = resourcesProvider;
         serviceFill.setResourcesProvider(resourcesProvider);
-        imageReceiver = new ImageReceiver(this);
-        imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(AndroidUtilities.roundMessageSize, true));
-        avatarDrawable = new AvatarDrawable();
-        TAG = DownloadController.getInstance(currentAccount).generateObserverTag();
-
-        giftTitlePaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics()));
-        giftSubtitlePaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 15, getResources().getDisplayMetrics()));
-        giftTextPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 15, getResources().getDisplayMetrics()));
-
-        rippleView = new View(context);
-        rippleView.setBackground(Theme.createSelectorDrawable(Theme.multAlpha(Color.BLACK, .1f), Theme.RIPPLE_MASK_ROUNDRECT_6DP, dp(16)));
-        rippleView.setVisibility(GONE);
-        addView(rippleView);
-
-        starParticlesDrawable = new StarParticlesView.Drawable(10);
-        starParticlesDrawable.type = 100;
-        starParticlesDrawable.isCircle = false;
-        starParticlesDrawable.roundEffect = true;
-        starParticlesDrawable.useRotate = false;
-        starParticlesDrawable.useBlur = true;
-        starParticlesDrawable.checkBounds = true;
-        starParticlesDrawable.size1 = 1;
-        starParticlesDrawable.k1 = starParticlesDrawable.k2 = starParticlesDrawable.k3 = 0.98f;
-        starParticlesDrawable.paused = false;
-        starParticlesDrawable.speedScale = 0f;
-        starParticlesDrawable.minLifeTime = 750;
-        starParticlesDrawable.randLifeTime = 750;
-        starParticlesDrawable.init();
     }
 
     public void setDelegate(ChatActionCellDelegate delegate) {

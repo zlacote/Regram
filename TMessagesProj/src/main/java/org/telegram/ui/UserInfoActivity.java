@@ -1,5 +1,6 @@
 package org.telegram.ui;
 
+import org.telegram.tlgen.TLGen_Chat;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.replaceArrows;
 import static org.telegram.messenger.AndroidUtilities.replaceSingleTag;
@@ -644,6 +645,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
     private String currentBio;
     private TLGen_Birthday currentBirthday;
     private long currentChannel;
+    private TLGen_Chat channel;
 
     private NowPlayingServiceType nowPlayingService;
     private TLGen_Birthday birthday;

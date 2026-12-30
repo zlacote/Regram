@@ -672,7 +672,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             final float sk = s * (1f - a);
             final float inset = dp(12) * (1f - sk);
             final float hh = half * lerp(0.85f, 1f, sk);
-            final float right = getWidth() - p - (searchCloseCircle ? half * 2 + p : 0);
+            final float right = getWidth() - dp(6) - (searchCloseCircle ? half * 2 + dp(6) : 0);
             rect.set(getSearchPillLeft() + inset, cy - hh, right - inset, cy + hh);
             return sk;
         }
@@ -845,9 +845,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             itemCount = centered && menu.usesAnimatedSlots() ? menu.getAnimatedItemsCount() : targetItemCount;
             menuWidth = itemCount != targetItemCount ? menu.getPillWidth() : menu.getTargetPillWidth();
         }
-        final int titleRight = Math.max((int) (menuWidth + getDoneButtonSpace(true)) + side + dp(12), titleMinSideInset);
+        final int titleRight = Math.max((int) (menuWidth + getDoneButtonSpace(true)) + side + dp(12), sideChildrenInsets[1]);
         if (centered) {
-            final int titleLeft = side + dp(hasBack ? 58 : 12);
+            final int titleLeft = Math.max(side + dp(hasBack ? 58 : 12), sideChildrenInsets[0]);
             final int titleSide = Math.max(titleLeft, titleRight);
             final float freeSpace = Utilities.clamp01(itemCount - 2f);
             titleLayout.setInsets(
@@ -874,9 +874,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         final float menuWidth = menu != null && menu.getVisibility() != GONE ? menu.getTargetPillWidth() : 0;
         final float doneSpace = getDoneButtonSpace(true);
         measureSideChildren(width, height);
-        final int titleLeft = Math.max(hasBack ? dp(64) : dp(18), sideChildrenInsets[0]);
-        final int titleRight = Math.max(menuWidth > 0 || doneSpace > 0 ? (int) (menuWidth + doneSpace) + dp(6 + 12) : dp(18), sideChildrenInsets[1]);
-        titleLayout.setSideInsets(titleLeft, titleRight);
+        updateTitleInsets(false);
         setMargins(titleLayout, 0, rowTop, 0);
         titleLayout.getLayoutParams().height = rowHeight;
 
@@ -2240,6 +2238,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         SimpleTextView subtitleOutView;
         CharSequence subtitle;
         private int leftInset, rightInset;
+        private boolean centered = true;
         Runnable onClick;
         /** The arrow of the title set next (TITLE_ARROW_*). */
         int arrow;
@@ -2311,11 +2310,15 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             return pressed;
         }
 
-        void setSideInsets(int left, int right) {
-            if (leftInset != left || rightInset != right) {
-                leftInset = left;
-                rightInset = right;
-                requestLayout();
+        void setInsets(int left, int right, boolean centered, boolean inPlace) {
+            if (this.centered != centered) {
+                inPlace = false;
+                this.centered = centered;
+                for (SimpleTextView view : titleViews) {
+                    applyTitleStyle(view);
+                }
+                applySubtitleStyle(subtitleView);
+                applySubtitleStyle(subtitleOutView);
             }
             if (leftInset != left || rightInset != right) {
                 leftInset = left;
