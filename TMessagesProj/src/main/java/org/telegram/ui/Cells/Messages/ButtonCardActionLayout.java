@@ -1,5 +1,7 @@
 package org.telegram.ui.Cells.Messages;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.AvatarCornerType;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.Stars.StarsController.findAttribute;
@@ -329,7 +331,7 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
     }
 
     protected int getPictureRadius() {
-        return newStyle ? stickerSize / 2 : 0;
+        return newStyle ? ExteraConfig.getAvatarCorners(stickerSize * 0.7f, true) : 0;
     }
 
     protected int getImageSize(@NonNull MessageObject messageObject) {
@@ -563,6 +565,10 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             if (giftPremiumReleasedText != null) {
                 backgroundRectHeight += dp(15);
             }
+            // exteraGram: fix action message button padding
+            if (giftPremiumTitleLayout != null) {
+                backgroundRectHeight += giftPremiumTitleLayout.getHeight() + dp(4);
+            }
             backgroundRectHeight += giftTextHeight;
             float rectX = (giftRectSize - giftPremiumButtonWidth) / 2f;
             if (giftPremiumButtonLayout != null) {
@@ -690,6 +696,8 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             if (insetsPicture()) {
                 imageSize += dp(20);
             }
+            imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(imageSize, true,
+                    messageObject.type == MessageObject.TYPE_COMMUNITY_CHANGED ? AvatarCornerType.COMMUNITY : AvatarCornerType.DEFAULT));
         } else if (messageObject.type == MessageObject.TYPE_GIFT_PREMIUM_CHANNEL) {
             imageSize = (int) (stickerSize * (AndroidUtilities.isTablet() ? 1.0f : 1.2f));
             setImageCoords((giftRectSize - imageSize) / 2f, textBottom + giftRectSize * 0.075f - dp(22), imageSize);
@@ -909,8 +917,7 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             canvas.save();
             float s = 1f - progressToProgress;
             canvas.scale(s, s, giftButtonRect.centerX(), giftButtonRect.centerY());
-            canvas.translate(isTextFullWidth() ? 0 : dp(8), giftButtonRect.top + dp(7));
-            canvas.translate((giftRectSize - dp(16) - giftPremiumButtonLayout.getWidth()) / 2f, 0);
+            canvas.translate(giftButtonRect.centerX() - giftPremiumButtonLayout.getWidth() / 2f, giftButtonRect.top + dp(7));
             giftPremiumButtonLayout.draw(canvas);
             canvas.restore();
         }

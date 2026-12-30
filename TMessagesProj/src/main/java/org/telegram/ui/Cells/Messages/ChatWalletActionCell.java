@@ -204,6 +204,10 @@ public class ChatWalletActionCell extends ChatCardActionCell {
                 y - cardY - getPaddingTop());
     }
 
+    public float getWalletActionRight() {
+        return hasWalletActionLayout() ? cardX + sideMenuWidth / 2f + walletActionLayout.getWidth() : getWidth() / 2f;
+    }
+
     public float getWalletSlidingOffset() {
         return walletSlidingOffset;
     }

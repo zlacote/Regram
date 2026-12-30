@@ -437,7 +437,8 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
             float y = AndroidUtilities.dp(20) * (1f - swipeToReleaseProgress) - AndroidUtilities.dp(36) * swipeToReleaseProgress + bounceOffset;
             AndroidUtilities.rectTmp.set((lastWidth - chatNameWidth) / 2f, y, lastWidth - (lastWidth - chatNameWidth) / 2f, y + chatNameLayout.getHeight());
             AndroidUtilities.rectTmp.inset(-AndroidUtilities.dp(8), -AndroidUtilities.dp(4));
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(15), AndroidUtilities.dp(15), serviceFill.getPaint(ServiceType.ACTION, alpha));
+            final int nameRadius = ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true);
+            canvas.drawRoundRect(AndroidUtilities.rectTmp, nameRadius, nameRadius, serviceFill.getPaint(ServiceType.ACTION, alpha));
 
             canvas.save();
             canvas.translate((lastWidth - chatNameWidth) / 2f, y);

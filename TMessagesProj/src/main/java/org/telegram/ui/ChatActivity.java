@@ -5389,6 +5389,9 @@ public class ChatActivity extends BaseFragment implements
             }
 
             private float getSlidingBubbleRight() {
+                if (slidingView instanceof ChatWalletActionCell walletCell) {
+                    return walletCell.getWalletActionRight();
+                }
                 if (!(slidingView instanceof ChatMessageCell view)) {
                     return 0;
                 }

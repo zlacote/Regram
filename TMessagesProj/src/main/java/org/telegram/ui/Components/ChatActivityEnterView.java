@@ -1198,16 +1198,20 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                 }
                 vmResetStop(false); // a new message starts clean
-                delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
-                if (!recordingAudioVideo) {
-                    recordingAudioVideo = true;
-                    if (lastRecordState == RECORD_STATE_PREPARING) lastRecordState = RECORD_STATE_CANCEL; // (a press is never a resume)
-                    updateRecordInterface(RECORD_STATE_ENTER, true);
-                    if (recordCircle != null) {
-                        recordCircle.showWaves(vmVideoMode(), false); // the halo rides on the waves' switch
-                    }
-                    if (recordTimerView != null) {
-                        recordTimerView.reset();
+                if (ExteraConfig.getVideoMessagesCamera() == VideoMessagesCamera.ASK) {
+                    onAudioLongClick(); // recording starts after the camera is chosen
+                } else {
+                    delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
+                    if (!recordingAudioVideo) {
+                        recordingAudioVideo = true;
+                        if (lastRecordState == RECORD_STATE_PREPARING) lastRecordState = RECORD_STATE_CANCEL; // (a press is never a resume)
+                        updateRecordInterface(RECORD_STATE_ENTER, true);
+                        if (recordCircle != null) {
+                            recordCircle.showWaves(vmVideoMode(), false); // the halo rides on the waves' switch
+                        }
+                        if (recordTimerView != null) {
+                            recordTimerView.reset();
+                        }
                     }
                 }
             } else {
@@ -4373,7 +4377,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         animatorInputFieldHeight.setStartDelay(0);
                         animatorInputFieldHeight.setInterpolator(getLineAnimationInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR));
                     }
-                    animatorInputFieldHeight.animateTo(height);
+                    // exteraGram: ignore sub-pixel height jitter
+                    if (Math.abs(animatorInputFieldHeight.getToFactor() - height) > 1f) {
+                        animatorInputFieldHeight.animateTo(height);
+                    }
                 } else {
                     animatorInputFieldHeight.forceFactor(height);
                 }
@@ -4413,7 +4420,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         frameLayout.setClipChildren(false);
         textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, DEFAULT_HEIGHT, 0));
 
-        emojiButton = new ChatActivityEnterViewAnimatedIconView(context) {
+        emojiButton = new ChatActivityEnterViewAnimatedIconView(context, 32, ChatInputIconUiHelper.getStaticIcons()) {
             @Override
             protected void onDraw(Canvas canvas) {
                 if (dictTrashShown()) { // [DICT-VOICE] the recording's own bin stays in the smiley's place (same glyph, same size)
@@ -22337,9 +22344,11 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private void openCamera(boolean frontface) {
         delegate.setFrontface(frontface);
+        vmResetStop(false);
         delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
         if (!recordingAudioVideo) {
             recordingAudioVideo = true;
+            if (lastRecordState == RECORD_STATE_PREPARING) lastRecordState = RECORD_STATE_CANCEL;
             updateRecordInterface(RECORD_STATE_ENTER, true);
             if (recordCircle != null) {
                 recordCircle.showWaves(false, false);

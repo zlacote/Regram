@@ -165,7 +165,19 @@ public class BaseFragmentSimpleGlass {
 
     @NonNull
     public Drawable createActionBarFadeDrawable(View view) {
-        return createActionBarFadeDrawable(glassEngine, glassSourceForFadeDrawable, glassBackgroundSourceColor, view);
+        final HeaderBlurStyle style = ExteraConfig.getHeaderBlurStyle();
+        final boolean progressive = style == HeaderBlurStyle.PROGRESSIVE && glassSourceForHeaderFade != glassSourceForFadeDrawable;
+        final Drawable drawable = createActionBarFadeDrawable(glassEngine,
+            style == HeaderBlurStyle.FADE ? GlassSourceEmpty.INSTANCE : progressive ? glassSourceForHeaderFade : glassSourceForFadeDrawable,
+            glassBackgroundSourceColor, view);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && progressive) {
+            final float[] sigmas = new float[GlassProgressiveBlur.HEADER_SIGMAS_DP.length];
+            for (int i = 0; i < sigmas.length; i++) {
+                sigmas[i] = AndroidUtilities.dpf2(GlassProgressiveBlur.HEADER_SIGMAS_DP[i]);
+            }
+            ((GlassFadeBlurredDrawable) drawable).setProgressiveBlur(sigmas);
+        }
+        return drawable;
     }
 
     /**

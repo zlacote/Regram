@@ -22972,7 +22972,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     canvas.save();
                     canvas.translate(replyStartX + offsetX - replyNameOffset + offset + (needReplyImage ? replyImageSz + dp(3) : 0), replyStartY + offsetY);
                     if (morphDraws(MORPH_NAME)) {
-                        replyNameLayout.draw(canvas);
+                        if (replyNameSpoiler != null && replyNameLayout.getLineCount() > 0) {
+                            replyNameSpoiler.setColor(replyNameLayout.getPaint().getColor());
+                            replyNameSpoiler.setBounds((int) replyNameLayout.getLineLeft(0), replyNameLayout.getLineTop(0), (int) Math.ceil(replyNameLayout.getLineRight(0)), replyNameLayout.getLineBottom(0));
+                            replyNameSpoiler.draw(canvas);
+                        } else {
+                            replyNameLayout.draw(canvas);
+                        }
                     }
                     canvas.restore();
                     if (stylePreview != null) {
