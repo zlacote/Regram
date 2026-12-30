@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.plugins.catalog
 
+import org.telegram.tlgen.TLGen_chatlists_ChatlistInvite_chatlistInviteAlready
+import org.telegram.tlgen.TLGen_chatlists_ChatlistInvite_chatlistInvite
 import org.telegram.tlgen.TLGen_chatlists_ChatlistInvite
 import org.telegram.tlgen.TLMethod_chatlists_checkChatlistInvite
 import org.telegram.tlgen.TLGen_Chat
@@ -156,13 +158,13 @@ class PluginCatalogController private constructor(private val account: Int) :
                 val chats: ArrayList<TLGen_Chat>
                 val users: ArrayList<TLGen_User>
                 when (response) {
-                    is TLGen_chatlists_ChatlistInvite -> {
+                    is TLGen_chatlists_ChatlistInvite_chatlistInvite -> {
                         peers = response.peers
                         chats = response.chats
                         users = response.users
                     }
 
-                    is TL_chatlists.TL_chatlists_chatlistInviteAlready -> {
+                    is TLGen_chatlists_ChatlistInvite_chatlistInviteAlready -> {
                         peers = response.already_peers + response.missing_peers
                         chats = response.chats
                         users = response.users

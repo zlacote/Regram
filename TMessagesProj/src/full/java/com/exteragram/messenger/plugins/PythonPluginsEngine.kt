@@ -2307,7 +2307,12 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 }
             }
 
-            class PythonSdkUpdateInfo : TLGen_help_AppUpdate_appUpdate() {
+            class PythonSdkUpdateInfo {
+                var can_not_skip = false
+                var version: String? = null
+                var text: String? = null
+                var entities = ArrayList<TLRPC.MessageEntity>()
+                var document: TLRPC.Document? = null
                 var message: TLRPC.Message? = null
                 internal var account = UserConfig.selectedAccount
                 var available = false
@@ -2321,6 +2326,15 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
                 init {
                     clear()
+                }
+
+                /** What the update dialog shows. */
+                fun toAppUpdate() = TLGen_help_AppUpdate_appUpdate().also {
+                    it.can_not_skip = can_not_skip
+                    it.version = version
+                    it.text = text
+                    it.entities = entities
+                    it.document = document
                 }
 
                 fun clear() {

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.ui.components
 
+import org.telegram.tlgen.TLGen_Page_page
 import org.telegram.tlgen.TLGen_Page
 import org.telegram.tlgen.TLGen_Peer_peerUser
 import org.telegram.tlgen.TLGen_WebPage_webPage
@@ -163,7 +164,7 @@ object PluginFileViewer {
     private fun createMessageObject(file: File, fileName: String): MessageObject {
         val fileText = file.readText(Charsets.UTF_8)
 
-        val page = TLGen_Page().apply {
+        val page = TLGen_Page_page().apply {
             local = file
             url = fileName
         }
