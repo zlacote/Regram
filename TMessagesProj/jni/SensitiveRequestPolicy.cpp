@@ -50,7 +50,7 @@ constexpr uint32_t tonConnectSubmitConnectResult = 0xc2c00779;
 constexpr uint32_t tonConnectSubmitResponse = 0xfac67d3c;
 
 constexpr uint32_t sendMessage = 0xfef48f62;
-constexpr uint32_t sendMedia = 0x0330e77f;
+constexpr uint32_t sendMedia = 0x57af76ca;
 constexpr uint32_t forwardMessages = 0x13704a7c;
 constexpr uint32_t sendMultiMedia = 0x1bf89d74;
 constexpr uint32_t sendInlineBotResult = 0xc0cf7646;
