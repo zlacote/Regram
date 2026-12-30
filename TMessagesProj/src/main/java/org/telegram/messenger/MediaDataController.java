@@ -9011,9 +9011,9 @@ public class MediaDataController extends BaseController {
             return;
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLiteCursor cursor = null;
             try {
                 TLRPC.Message botKeyboard = null;
-                SQLiteCursor cursor;
                 if (topicKey.topicId != 0) {
                     cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT info FROM bot_keyboard_topics WHERE uid = %d AND tid = %d", topicKey.dialogId, topicKey.topicId));
                 } else {
@@ -9031,6 +9031,7 @@ public class MediaDataController extends BaseController {
                     }
                 }
                 cursor.dispose();
+                cursor = null;
 
                 if (botKeyboard != null || postNotificationIfNotFound) {
                     TLRPC.Message botKeyboardFinal = botKeyboard;
@@ -9038,6 +9039,10 @@ public class MediaDataController extends BaseController {
                 }
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
             }
         });
     }
@@ -9045,18 +9050,21 @@ public class MediaDataController extends BaseController {
     private TLGen_BotInfo loadBotInfoInternal(long uid, long dialogId) throws SQLiteException {
         TLGen_BotInfo botInfo = null;
         SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT info FROM bot_info_v2 WHERE uid = %d AND dialogId = %d", uid, dialogId));
-        if (cursor.next()) {
-            NativeByteBuffer data;
+        try {
+            if (cursor.next()) {
+                NativeByteBuffer data;
 
-            if (!cursor.isNull(0)) {
-                data = cursor.byteBufferValue(0);
-                if (data != null) {
-                    botInfo = TLGen_BotInfo.TLdeserialize(data, data.readInt32(false), false);
-                    data.reuse();
+                if (!cursor.isNull(0)) {
+                    data = cursor.byteBufferValue(0);
+                    if (data != null) {
+                        botInfo = TLGen_BotInfo.TLdeserialize(data, data.readInt32(false), false);
+                        data.reuse();
+                    }
                 }
             }
+        } finally {
+            cursor.dispose();
         }
-        cursor.dispose();
         return botInfo;
     }
 
@@ -9105,9 +9113,11 @@ public class MediaDataController extends BaseController {
         if (topicKey == null) {
             return;
         }
+        SQLiteCursor cursor = null;
+        SQLitePreparedStatement state = null;
+        NativeByteBuffer data = null;
         try {
             int mid = 0;
-            SQLiteCursor cursor;
             if (topicKey.topicId != 0) {
                 cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT mid FROM bot_keyboard_topics WHERE uid = %d AND tid = %d", topicKey.dialogId, topicKey.topicId));
             } else {
@@ -9117,11 +9127,11 @@ public class MediaDataController extends BaseController {
                 mid = cursor.intValue(0);
             }
             cursor.dispose();
+            cursor = null;
             if (mid >= message.id && !MessageObject.isEphemeralMessageId(mid) && !MessageObject.isEphemeralMessageId(message.id)) {
                 return;
             }
 
-            SQLitePreparedStatement state;
             if (topicKey.topicId != 0) {
                 state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO bot_keyboard_topics VALUES(?, ?, ?, ?)");
             } else {
@@ -9129,7 +9139,7 @@ public class MediaDataController extends BaseController {
             }
             state.requery();
             MessageObject.normalizeFlags(message);
-            NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
+            data = new NativeByteBuffer(message.getObjectSize());
             message.serializeToStream(data);
             if (topicKey.topicId != 0) {
                 state.bindLong(1, topicKey.dialogId);
@@ -9143,7 +9153,9 @@ public class MediaDataController extends BaseController {
             }
             state.step();
             data.reuse();
+            data = null;
             state.dispose();
+            state = null;
 
             AndroidUtilities.runOnUIThread(() -> {
                 TLRPC.Message old = botKeyboards.get(topicKey);
@@ -9165,6 +9177,16 @@ public class MediaDataController extends BaseController {
             });
         } catch (Exception e) {
             FileLog.e(e);
+        } finally {
+            if (cursor != null) {
+                cursor.dispose();
+            }
+            if (data != null) {
+                data.reuse();
+            }
+            if (state != null) {
+                state.dispose();
+            }
         }
     }
 
@@ -9174,19 +9196,26 @@ public class MediaDataController extends BaseController {
         }
         botInfos.put(botInfo.user_id + "_" + dialogId, botInfo);
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state = null;
+            NativeByteBuffer data = null;
             try {
-                SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO bot_info_v2 VALUES(?, ?, ?)");
+                state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO bot_info_v2 VALUES(?, ?, ?)");
                 state.requery();
-                NativeByteBuffer data = new NativeByteBuffer(botInfo.getObjectSize());
+                data = new NativeByteBuffer(botInfo.getObjectSize());
                 botInfo.serializeToStream(data);
                 state.bindLong(1, botInfo.user_id);
                 state.bindLong(2, dialogId);
                 state.bindByteBuffer(3, data);
                 state.step();
-                data.reuse();
-                state.dispose();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                if (data != null) {
+                    data.reuse();
+                }
+                if (state != null) {
+                    state.dispose();
+                }
             }
         });
     }

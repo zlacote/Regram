@@ -948,6 +948,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             if (imagePath != null) {
                 new File(imagePath).delete(); imagePath = null;
             }
+            if (bitmap == null) {
+                return;
+            }
 
             Bitmap b;
             if (cropState != null) {
@@ -970,15 +973,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     b = bitmap;
                 }
             }
+            if (b == null) {
+                return;
+            }
             if (fullPaintPath == null) {
                 TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(b, compressFormat, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), highQuality ? 99 : 87, false, 101, 101);
-                imagePath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, true).toString();
+                if (size != null) {
+                    imagePath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, true).toString();
+                }
             } else {
-                Bitmap paintBitmap;
+                Bitmap paintBitmap = null;
                 if (cropState != null) {
                     Bitmap b2 = BitmapFactory.decodeFile(fullPaintPath);
-                    paintBitmap = PhotoViewer.createCroppedBitmap(b2, cropState, null, false);
-                    AndroidUtilities.recycleBitmap(b2);
+                    if (b2 != null) {
+                        paintBitmap = PhotoViewer.createCroppedBitmap(b2, cropState, null, false);
+                        AndroidUtilities.recycleBitmap(b2);
+                    }
                 } else {
                     paintBitmap = BitmapFactory.decodeFile(fullPaintPath);
                 }
@@ -988,11 +998,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     final Canvas canvas = new Canvas(resultBitmap);
 
                     canvas.drawBitmap(b, 0, 0, bitmapPaint);
-                    canvas.scale(b.getWidth() / (float) paintBitmap.getWidth(), b.getHeight() / (float) paintBitmap.getHeight());
-                    canvas.drawBitmap(paintBitmap, 0, 0, bitmapPaint);
+                    if (paintBitmap != null && paintBitmap.getWidth() > 0 && paintBitmap.getHeight() > 0) {
+                        canvas.scale(b.getWidth() / (float) paintBitmap.getWidth(), b.getHeight() / (float) paintBitmap.getHeight());
+                        canvas.drawBitmap(paintBitmap, 0, 0, bitmapPaint);
+                    }
 
                     imagePath = getTempFileAbsolutePath();
-                    resultBitmap.compress(Bitmap.CompressFormat.JPEG, highQuality ? 99 : 87, new FileOutputStream(imagePath));
+                    try (FileOutputStream fos = new FileOutputStream(imagePath)) {
+                        resultBitmap.compress(Bitmap.CompressFormat.JPEG, highQuality ? 99 : 87, fos);
+                    }
+                    resultBitmap.recycle();
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
@@ -1000,9 +1015,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     paintBitmap.recycle();
                 }
             }
-            if (b != null) {
-                b.recycle();
-            }
+            b.recycle();
         }
     }
 
@@ -1629,17 +1642,19 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void startMediaObserver() {
-        ApplicationLoader.applicationHandler.removeCallbacks(stopMediaObserverRunnable);
+        if (stopMediaObserverRunnable != null) {
+            ApplicationLoader.applicationHandler.removeCallbacks(stopMediaObserverRunnable);
+        }
         startObserverToken++;
         try {
-            if (internalObserver == null) {
+            if (externalObserver == null) {
                 ApplicationLoader.applicationContext.getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, false, externalObserver = new ExternalObserver());
             }
         } catch (Exception e) {
             FileLog.e(e);
         }
         try {
-            if (externalObserver == null) {
+            if (internalObserver == null) {
                 ApplicationLoader.applicationContext.getContentResolver().registerContentObserver(MediaStore.Images.Media.INTERNAL_CONTENT_URI, false, internalObserver = new InternalObserver());
             }
         } catch (Exception e) {
@@ -1764,7 +1779,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         playMessage(playingMessageObject);
                     } else if (audioInfo == null) {
                         try {
-                            File cacheFile = FileLoader.getInstance(UserConfig.selectedAccount).getPathToMessage(playingMessageObject.messageOwner);
+                            File cacheFile = FileLoader.getInstance(playingMessageObject.currentAccount).getPathToMessage(playingMessageObject.messageOwner);
                             audioInfo = AudioInfo.getAudioInfo(cacheFile);
                         } catch (Exception e) {
                             FileLog.e(e);
@@ -2330,7 +2345,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void startRaiseToEarSensors(ChatActivity chatActivity) {
-        if (chatActivity == null || accelerometerSensor == null && (gravitySensor == null || linearAcceleration == null) || proximitySensor == null) {
+        if (chatActivity == null || accelerometerSensor == null && (gravitySensor == null || linearSensor == null) || proximitySensor == null) {
             return;
         }
         if (!SharedConfig.enabledRaiseTo(false) && (playingMessageObject == null || !playingMessageObject.isVoice() && !playingMessageObject.isRoundVideo())) {
@@ -2381,7 +2396,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 stopRecording(fromChat ? 2 : 0, false, 0, false, 0);
             }
         }
-        if (!sensorsStarted || ignoreOnPause || accelerometerSensor == null && (gravitySensor == null || linearAcceleration == null) || proximitySensor == null || raiseChat != chatActivity) {
+        if (!sensorsStarted || ignoreOnPause || accelerometerSensor == null && (gravitySensor == null || linearSensor == null) || proximitySensor == null || raiseChat != chatActivity) {
             return;
         }
         raiseChat = null;
@@ -2597,9 +2612,13 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     }
                 }
             } else if (videoPlayer != null) {
-                videoPlayer.seekTo((long) (videoPlayer.getDuration() * progress));
-                if (!ignorePlayerUpdate) {
-                    CastSync.seekTo((long) (videoPlayer.getDuration() * progress));
+                long duration = videoPlayer.getDuration();
+                if (duration != C.TIME_UNSET && duration > 0) {
+                    long seekTo = (long) (duration * progress);
+                    videoPlayer.seekTo(seekTo);
+                    if (!ignorePlayerUpdate) {
+                        CastSync.seekTo(seekTo);
+                    }
                 }
             }
         } catch (Exception e) {
@@ -2748,14 +2767,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         req.min_date = (int) (playlistGlobalSearchParams.minDate / 1000);
                     }
                     if (playlistGlobalSearchParams.maxDate > 0) {
-                        req.min_date = (int) (playlistGlobalSearchParams.maxDate / 1000);
+                        req.max_date = (int) (playlistGlobalSearchParams.maxDate / 1000);
                     }
                     request = req;
                 } else {
                     final TLMethod_messages_searchGlobal req = new TLMethod_messages_searchGlobal();
                     req.limit = 20;
                     req.q = playlistGlobalSearchParams.query;
-                    req.filter = playlistGlobalSearchParams.filter.filter;
+                    req.filter = playlistGlobalSearchParams.filter == null ? new TLGen_MessagesFilter_inputMessagesFilterEmpty() : playlistGlobalSearchParams.filter.filter;
                     MessageObject lastMessage = playlist.get(playlist.size() - 1);
                     req.offset_id = lastMessage.getId();
                     req.offset_rate = playlistGlobalSearchParams.nextSearchRate;
@@ -2774,7 +2793,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         req.min_date = (int) (playlistGlobalSearchParams.minDate / 1000);
                     }
                     if (playlistGlobalSearchParams.maxDate > 0) {
-                        req.min_date = (int) (playlistGlobalSearchParams.maxDate / 1000);
+                        req.max_date = (int) (playlistGlobalSearchParams.maxDate / 1000);
                     }
                     request = req;
                 }
@@ -2784,6 +2803,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         return;
                     }
                     if (error != null) {
+                        loadingPlaylist = false;
                         return;
                     }
                     loadingPlaylist = false;
@@ -2823,7 +2843,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             AccountInstance.getInstance(playingMessageObject.currentAccount).getMediaDataController().loadMedia(playingMessageObject.getDialogId(), 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, playlistTopicId, 1, playlistClassGuid, 0, null, null);
         } else if (playlistMergeDialogId != 0 && !playlistEndReached[1]) {
             loadingPlaylist = true;
-            AccountInstance.getInstance(playingMessageObject.currentAccount).getMediaDataController().loadMedia(playlistMergeDialogId, 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, 0, 1, playlistClassGuid, 0, null, null);
+            AccountInstance.getInstance(playingMessageObject.currentAccount).getMediaDataController().loadMedia(playlistMergeDialogId, 50, playlistMaxId[1], 0, MediaDataController.MEDIA_MUSIC, 0, 1, playlistClassGuid, 0, null, null);
         }
     }
 
@@ -5232,13 +5252,13 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
         generatingWaveform.put(id, messageObject);
         Utilities.globalQueue.postRunnable(() -> {
-            final byte[] waveform;
+            byte[] result = null;
             try {
-                waveform = getWaveform(path);
+                result = getWaveform(path);
             } catch (Exception e) {
                 FileLog.e(e);
-                return;
             }
+            final byte[] waveform = result;
             AndroidUtilities.runOnUIThread(() -> {
                 MessageObject messageObject1 = generatingWaveform.remove(id);
                 if (messageObject1 == null) {
