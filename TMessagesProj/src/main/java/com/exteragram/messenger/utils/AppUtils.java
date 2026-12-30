@@ -83,6 +83,10 @@ public class AppUtils {
         return gson;
     }
 
+    public static int getNotificationIconColor() {
+        return BuildVars.isBetaApp() ? 0xff747f9f : 0xff2b2b2b;
+    }
+
     public static int getNotificationColor() {
         if (true) { // force for now
             int color = 0;
