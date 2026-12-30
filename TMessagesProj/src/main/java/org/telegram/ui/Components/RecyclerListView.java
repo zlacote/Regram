@@ -1793,11 +1793,23 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        super.onLayout(changed, l, t, r, b);
-        layoutFastScroll(t);
-        checkSection(false);
-        if (pendingHighlightPosition != null) {
-            highlightRowInternal(pendingHighlightPosition, 700, false);
+        try {
+            super.onLayout(changed, l, t, r, b);
+            layoutFastScroll(t);
+            checkSection(false);
+            if (pendingHighlightPosition != null) {
+                highlightRowInternal(pendingHighlightPosition, 700, false);
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+            resetLayoutStateAfterException();
+            post(() -> {
+                try {
+                    getAdapter().notifyDataSetChanged();
+                } catch (Exception e2) {
+                    FileLog.e(e2);
+                }
+            });
         }
     }
 
