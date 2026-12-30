@@ -682,6 +682,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 }
                                 break;
                             case "settings": {
+                                if (args == null) {
+                                    args = new Bundle();
+                                }
                                 args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                                 ProfileActivity settings = new ProfileActivity(args);
                                 actionBarLayout.addFragmentToStack(settings);
@@ -762,18 +765,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         MediaController.getInstance().setBaseActivity(this, true);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            FingerprintController.checkKeyReady();
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-            if (am.isBackgroundRestricted() && System.currentTimeMillis() - SharedConfig.BackgroundActivityPrefs.getLastCheckedBackgroundActivity() >= 86400000L && SharedConfig.BackgroundActivityPrefs.getDismissedCount() < 3) {
-                AlertsCreator.createBackgroundActivityDialog(this).show();
-                SharedConfig.BackgroundActivityPrefs.setLastCheckedBackgroundActivity(System.currentTimeMillis());
-            }
-        }
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetUtils.registerReceiver(this);
             getWindow().getDecorView().addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -800,12 +791,29 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         AndroidUtilities.enableEdgeToEdge(this);
 
-        checkAppUpdate(false);
         ExteraConfig.init();
 
-        BackupAgent.requestBackup();
-
-        RestrictedLanguagesSelectActivity.checkRestrictedLanguages(false);
+        // Defer non-critical cold-start tasks until after the first frame is scheduled
+        AndroidUtilities.runOnUIThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                if (am != null && am.isBackgroundRestricted() && System.currentTimeMillis() - SharedConfig.BackgroundActivityPrefs.getLastCheckedBackgroundActivity() >= 86400000L && SharedConfig.BackgroundActivityPrefs.getDismissedCount() < 3) {
+                    AlertsCreator.createBackgroundActivityDialog(LaunchActivity.this).show();
+                    SharedConfig.BackgroundActivityPrefs.setLastCheckedBackgroundActivity(System.currentTimeMillis());
+                }
+            }
+            checkAppUpdate(false);
+            RestrictedLanguagesSelectActivity.checkRestrictedLanguages(false);
+        });
+        Utilities.globalQueue.postRunnable(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                FingerprintController.checkKeyReady();
+            }
+            BackupAgent.requestBackup();
+        });
         if (PredictiveBackAnimationHelper.isEnabled()) {
             if (onBackAnimationCallback == null) {
                 onBackAnimationCallback =  new OnBackAnimationCallback() {
@@ -2001,22 +2009,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             FileLog.d("export path = " + originalPath);
                                         }
                                         Set<String> exportUris = MessagesController.getInstance(intentAccount[0]).config.exportUri.get();
-                                        String fileName = FileLoader.fixFileName(MediaController.getFileName(uri));
-                                        for (String u : exportUris) {
-                                            try {
-                                                Pattern pattern = Pattern.compile(u);
-                                                if (pattern.matcher(originalPath).find() || pattern.matcher(fileName).find()) {
-                                                    exportingChatUri = uri;
-                                                    break;
-                                                }
-                                            } catch (Exception e) {
-                                                FileLog.e(e);
-                                            }
-                                        }
-                                        if (exportingChatUri == null) {
-                                            if (originalPath.startsWith("content://com.kakao.talk") && originalPath.endsWith("KakaoTalkChats.txt")) {
-                                                exportingChatUri = uri;
-                                            }
+                                        if (isExportChatUri(uri, originalPath, exportUris)) {
+                                            exportingChatUri = uri;
                                         }
                                     }
                                     if (exportingChatUri == null) {
@@ -2145,23 +2139,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                         FileLog.d("export path = " + originalPath);
                                     }
                                     if (dialogId == 0 && originalPath != null && exportingChatUri == null) {
-                                        boolean ok = false;
-                                        String fileName = FileLoader.fixFileName(MediaController.getFileName(uri));
-                                        for (String u : exportUris) {
-                                            try {
-                                                Pattern pattern = Pattern.compile(u);
-                                                if (pattern.matcher(originalPath).find() || pattern.matcher(fileName).find()) {
-                                                    exportingChatUri = uri;
-                                                    ok = true;
-                                                    break;
-                                                }
-                                            } catch (Exception e) {
-                                                FileLog.e(e);
-                                            }
-                                        }
-                                        if (ok) {
-                                            continue;
-                                        } else if (originalPath.startsWith("content://com.kakao.talk") && originalPath.endsWith("KakaoTalkChats.txt")) {
+                                        if (isExportChatUri(uri, originalPath, exportUris)) {
                                             exportingChatUri = uri;
                                             continue;
                                         }
@@ -3756,6 +3734,35 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         } else {
             presentFragment(loginActivity);
         }
+    }
+
+    private static final HashMap<String, Pattern> exportUriPatternsCache = new HashMap<>();
+
+    private static boolean isExportChatUri(Uri uri, String originalPath, Set<String> exportUris) {
+        if (originalPath == null) {
+            return false;
+        }
+        String fileName = FileLoader.fixFileName(MediaController.getFileName(uri));
+        if (exportUris != null) {
+            for (String u : exportUris) {
+                try {
+                    Pattern pattern = exportUriPatternsCache.get(u);
+                    if (pattern == null) {
+                        pattern = Pattern.compile(u);
+                        if (exportUriPatternsCache.size() > 64) {
+                            exportUriPatternsCache.clear();
+                        }
+                        exportUriPatternsCache.put(u, pattern);
+                    }
+                    if (pattern.matcher(originalPath).find() || pattern.matcher(fileName).find()) {
+                        return true;
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            }
+        }
+        return originalPath.startsWith("content://com.kakao.talk") && originalPath.endsWith("KakaoTalkChats.txt");
     }
 
     private static Pattern timestampPattern;

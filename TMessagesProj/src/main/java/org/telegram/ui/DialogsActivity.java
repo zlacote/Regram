@@ -3173,9 +3173,42 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private Runnable createChatResourcesRunnable;
+    private Runnable createSearchViewPagerRunnable;
+
     @Override
     public void onFragmentDestroy() {
         AndroidUtilities.cancelRunOnUIThread(resortAfterTopicsLoaded);
+        if (createChatResourcesRunnable != null) {
+            AndroidUtilities.cancelRunOnUIThread(createChatResourcesRunnable);
+            createChatResourcesRunnable = null;
+        }
+        if (createSearchViewPagerRunnable != null) {
+            AndroidUtilities.cancelRunOnUIThread(createSearchViewPagerRunnable);
+            createSearchViewPagerRunnable = null;
+        }
+        if (contactsAlphaAnimator != null) {
+            contactsAlphaAnimator.cancel();
+            contactsAlphaAnimator = null;
+        }
+        if (searchAnimator != null) {
+            searchAnimator.cancel();
+            searchAnimator = null;
+        }
+        if (tabsAnimation != null) {
+            tabsAnimation.removeAllListeners();
+            tabsAnimation.cancel();
+            tabsAnimation = null;
+            tabsAnimationInProgress = false;
+        }
+        if (actionBarColorAnimator != null) {
+            actionBarColorAnimator.cancel();
+            actionBarColorAnimator = null;
+        }
+        if (doneItemAnimator != null) {
+            doneItemAnimator.cancel();
+            doneItemAnimator = null;
+        }
         endListViews();
         super.onFragmentDestroy();
         if (observersGroup != null) {
@@ -3385,7 +3418,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
 
-        AndroidUtilities.runOnUIThread(() -> Theme.createChatResources(context, false));
+        if (createChatResourcesRunnable != null) {
+            AndroidUtilities.cancelRunOnUIThread(createChatResourcesRunnable);
+        }
+        createChatResourcesRunnable = () -> {
+            createChatResourcesRunnable = null;
+            if (!isFinished) {
+                Theme.createChatResources(context, false);
+            }
+        };
+        AndroidUtilities.runOnUIThread(createChatResourcesRunnable, 250);
 
         authHintCell = null;
         activeGiftAuctionsHintCell = null;
@@ -3401,6 +3443,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             showSearch(true, false, true);
             fragmentSearchFieldWatcher.toggleSearch(true);
             AndroidUtilities.runOnUIThread(() -> {
+                if (isFinished || fragmentSearchField == null) {
+                    return;
+                }
                 fragmentSearchField.editText.requestFocus();
                 AndroidUtilities.showKeyboard(fragmentSearchField.editText);
             }, 100);
@@ -4730,14 +4775,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     viewPage.dialogsItemAnimator.onListScroll(-dy);
                     int firstVisiblePosition = -1;
                     int lastVisiblePosition = -1;
-                    for (int i = 0; i < recyclerView.getChildCount(); i++) {
-                        int position = recyclerView.getChildAdapterPosition(recyclerView.getChildAt(i));
+                    View firstVisibleChild = null;
+                    final int childCount = recyclerView.getChildCount();
+                    for (int i = 0; i < childCount; i++) {
+                        View child = recyclerView.getChildAt(i);
+                        int position = recyclerView.getChildAdapterPosition(child);
                         if (position >= 0) {
                             if (lastVisiblePosition == -1 || position > lastVisiblePosition) {
                                 lastVisiblePosition = position;
                             }
                             if (firstVisiblePosition == -1 || position < firstVisiblePosition) {
                                 firstVisiblePosition = position;
+                                firstVisibleChild = child;
                             }
                         }
                     }
@@ -4749,8 +4798,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (initialDialogsType != DIALOGS_TYPE_WIDGET && updateMainTabsByScroll && recyclerView.getChildCount() > 0) {
                         if (firstVisiblePosition != RecyclerView.NO_POSITION) {
-                            RecyclerView.ViewHolder holder = recyclerView.findViewHolderForAdapterPosition(firstVisiblePosition);
-                            if (!hasHiddenArchive() || holder != null && holder.getAdapterPosition() >= 0) {
+                            if (!hasHiddenArchive() || firstVisibleChild != null) {
                                 final Boolean hide = hideOnScrollTracker.onScrolled(dy, !recyclerView.canScrollVertically(1));
                                 if (hide != null) {
                                     hideFloatingButton(hide);
@@ -4758,7 +4806,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             }
                         }
                     }
-                    if (!hasStories && recyclerView == viewPages[0].listView && !searching && actionBar != null && !actionBar.isActionModeShowed() && !disableActionBarScrolling && !rightSlidingDialogContainer.hasFragment()) {
+                    if (!hasStories && recyclerView == viewPages[0].listView && !searching && actionBar != null && !actionBar.isActionModeShowed() && !disableActionBarScrolling && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment())) {
                         if (dy > 0 && hasHiddenArchive() && viewPages[0].dialogsType == DIALOGS_TYPE_DEFAULT) {
                             View child = recyclerView.getChildAt(0);
                             if (child != null) {
@@ -4777,12 +4825,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         }
                         float currentTranslation = scrollYOffset;
                         float newTranslation = currentTranslation - dy;
-                        boolean applyScrollY = true;
-                        applyScrollY = false;
-                        invalidateScrollY = true;
-                        if (fragmentView != null) {
-                            fragmentView.invalidate();
-                        }
+                        boolean applyScrollY = false;
                         if (applyScrollY) {
                             int maxScrollYOffset = getMaxScrollYOffset();
                             if (!(filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && animatorFilterTabsVisible.getValue())) {
@@ -7802,10 +7845,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final boolean isEmpty = getDialogsArray(currentAccount, initialDialogsType, folderId, false).isEmpty();
             if (showArchiveHint && isEmpty) {
                 showArchiveHint = false;
-                MessagesController.getGlobalMainSettings().edit().putBoolean("archivehint", false).commit();
+                MessagesController.getGlobalMainSettings().edit().putBoolean("archivehint", false).apply();
             }
             if (showArchiveHint) {
-                preferences.edit().putBoolean("archivehint", false).commit();
+                preferences.edit().putBoolean("archivehint", false).apply();
                 showArchiveHelp();
             }
         }
@@ -7814,7 +7857,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             canShowStoryHint = false;
             storyHint.show();
         }
-        AndroidUtilities.runOnUIThread(this::createSearchViewPager, 200);
+        if (createSearchViewPagerRunnable != null) {
+            AndroidUtilities.cancelRunOnUIThread(createSearchViewPagerRunnable);
+        }
+        createSearchViewPagerRunnable = () -> {
+            createSearchViewPagerRunnable = null;
+            if (!isFinished) {
+                createSearchViewPager();
+            }
+        };
+        AndroidUtilities.runOnUIThread(createSearchViewPagerRunnable, 600);
     }
 
     private boolean hasStoryHintAudience() {
@@ -13452,6 +13504,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     public void createSearchViewPager() {
+        if (isFinished) return;
         if (searchViewPager != null && searchViewPager.getParent() == fragmentView) return;
         if (fragmentView == null) return;
         if (getContext() == null) return;
