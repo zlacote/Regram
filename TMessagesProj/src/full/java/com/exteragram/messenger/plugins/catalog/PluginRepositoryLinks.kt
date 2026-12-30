@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.catalog
 
+import org.telegram.tlgen.TLGen_Chat
 import android.net.Uri
 import com.exteragram.messenger.plugins.catalog.db.PluginRepositoryEntity
 import com.exteragram.messenger.plugins.catalog.ui.PluginCatalogActivity
@@ -112,7 +113,7 @@ object PluginRepositoryLinks {
         }
     }
 
-    private fun showAddAlert(fragment: BaseFragment, controller: PluginCatalogController, chat: TLRPC.Chat) {
+    private fun showAddAlert(fragment: BaseFragment, controller: PluginCatalogController, chat: TLGen_Chat) {
         val activity = fragment.parentActivity ?: return
         val dialog = AlertDialog.Builder(activity, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.PluginCatalogAddRepository))

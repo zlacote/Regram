@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.plugins.ui.components
 
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_WebPage_webPage
 import com.exteragram.messenger.plugins.PluginsConstants
 import com.exteragram.messenger.utils.MarkdownUtils
 import org.telegram.messenger.AndroidUtilities
@@ -166,7 +168,7 @@ object PluginFileViewer {
         }
         MarkdownUtils.appendPreformattedBlocks(page.blocks, fileText, "python", MAX_BLOCK_LENGTH)
 
-        val webPage = TLRPC.TL_webPage().apply {
+        val webPage = TLGen_WebPage_webPage().apply {
             id = file.absolutePath.hashCode().toLong()
             url = fileName
             display_url = fileName
@@ -181,10 +183,10 @@ object PluginFileViewer {
             date = (System.currentTimeMillis() / 1000L).toInt()
             this.message = fileName
             out = true
-            peer_id = TLRPC.TL_peerUser().apply {
+            peer_id = TLGen_Peer_peerUser().apply {
                 user_id = userId
             }
-            from_id = TLRPC.TL_peerUser().apply {
+            from_id = TLGen_Peer_peerUser().apply {
                 user_id = userId
             }
             media = TLRPC.TL_messageMediaWebPage().apply {

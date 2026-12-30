@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.analyzer
 
+import org.telegram.tlgen.TLGen_messages_Messages
 import android.content.Context
 import android.os.SystemClock
 import androidx.core.content.edit
@@ -199,7 +200,7 @@ internal object AnalyzerUpdater {
 
     internal class Candidate(val update: AnalyzerUpdate, val message: TLRPC.Message, val document: TLRPC.Document)
 
-    fun select(response: TLRPC.messages_Messages, canStage: (AnalyzerUpdate) -> Boolean): Candidate? =
+    fun select(response: TLGen_messages_Messages, canStage: (AnalyzerUpdate) -> Boolean): Candidate? =
         response.messages.asSequence().mapNotNull { message ->
             val document = (message.media as? TLRPC.TL_messageMediaDocument)?.document ?: return@mapNotNull null
             if (document.size !in 1..AnalyzerUpdate.MAX_ARCHIVE_BYTES) return@mapNotNull null

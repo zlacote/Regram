@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.catalog.ui
 
+import org.telegram.tlgen.TLGen_Chat
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
@@ -344,7 +345,7 @@ class PluginRepositoriesActivity : BasePreferencesActivity(), NotificationCenter
         }
     }
 
-    private fun addRepository(chat: TLRPC.Chat) {
+    private fun addRepository(chat: TLGen_Chat) {
         controller.addRepository(chat) { added ->
             if (fragmentView == null) {
                 return@addRepository

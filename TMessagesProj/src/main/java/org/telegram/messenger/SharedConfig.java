@@ -1621,6 +1621,10 @@ public class SharedConfig {
         return LiteMode.isBlurSupported();
     }
 
+    public static void toggleChatBlur() {
+        LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR);
+    }
+
     public static boolean chatBlurEnabled() {
         return canBlurChat() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
     }

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.utils.network
 
+import org.telegram.tlgen.TLMethod_bots_invokeWebViewCustomMethod
 import org.telegram.tlgen.TLGen_DataJSON
 import org.telegram.tlgen.TLGen_User
 import com.exteragram.messenger.getApiBotInfo
@@ -77,7 +78,7 @@ class BotCloudStorage private constructor(private val account: Int) {
     }
 
     private fun send(bot: TLGen_User, method: String, params: JSONObject, callback: (String?) -> Unit) {
-        val req = TL_bots.invokeWebViewCustomMethod()
+        val req = TLMethod_bots_invokeWebViewCustomMethod()
         req.bot = MessagesController.getInstance(account).getInputUser(bot)
         req.custom_method = method
         req.params = TLGen_DataJSON()

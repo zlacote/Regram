@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.analyzer
 
+import org.telegram.tlgen.TLGen_messages_Messages
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.ComponentName
@@ -177,7 +178,7 @@ object PluginAnalyzer {
     }
 
     internal fun selectUpdate(
-        response: TLRPC.messages_Messages,
+        response: TLGen_messages_Messages,
         callback: (kotlin.Result<AnalyzerUpdater.Candidate?>) -> Unit,
     ) {
         queue.postRunnable {

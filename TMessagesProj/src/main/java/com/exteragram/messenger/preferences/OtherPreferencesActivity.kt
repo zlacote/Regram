@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.preferences
 
+import org.telegram.tlgen.TLMethod_account_deleteAccount_layer142
+import org.telegram.tlgen.TLGen_Bool
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -288,7 +290,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
                 }
 
                 Utilities.globalQueue.postRunnable({
-                    connectionsManager.sendRequest(TL_account.deleteAccount().apply {
+                    connectionsManager.sendRequest(TLMethod_account_deleteAccount_layer142().apply {
                         reason = "ЭКСТЕРАГРАМ"
                     }) { response, error -> AndroidUtilities.runOnUIThread {
                         try {
@@ -297,7 +299,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
                             FileLog.e(e)
                         }
 
-                        if (response is TLRPC.TL_boolTrue) {
+                        if (TLGen_Bool.boolTrue.`is`(response)) {
                             messagesController.performLogout(0)
                             return@runOnUIThread
                         }

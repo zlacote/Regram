@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.ui.components
 
+import org.telegram.tlgen.TLGen_InputStickerSet_inputStickerSetShortName
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -1297,7 +1298,7 @@ class InstallPluginBottomSheet(
         val name = plugin.getName()
 
         if (plugin.getPack() != null && plugin.getIndex() >= 0) {
-            val inputStickerSet = TLRPC.TL_inputStickerSetShortName().apply {
+            val inputStickerSet = TLGen_InputStickerSet_inputStickerSetShortName().apply {
                 short_name = plugin.getPack()
             }
 

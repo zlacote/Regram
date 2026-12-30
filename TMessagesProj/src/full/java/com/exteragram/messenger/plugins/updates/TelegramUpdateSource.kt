@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.plugins.updates
 
+import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterDocument
+import org.telegram.tlgen.TLGen_messages_Messages
 import com.exteragram.messenger.utils.network.RemoteUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DownloadController
@@ -28,9 +30,9 @@ internal object TelegramUpdateSource {
     fun search(
         account: Int,
         query: String,
-        callback: (TLRPC.messages_Messages?, TLRPC.TL_error?) -> Unit,
+        callback: (TLGen_messages_Messages?, TLRPC.TL_error?) -> Unit,
     ) {
-        RemoteUtils.searchMessages(account, 50, query, TLRPC.TL_inputMessagesFilterDocument(), { result, error ->
+        RemoteUtils.searchMessages(account, 50, query, TLGen_MessagesFilter_inputMessagesFilterDocument(), { result, error ->
             AndroidUtilities.runOnUIThread { callback(result, error) }
         }, 3000)
     }

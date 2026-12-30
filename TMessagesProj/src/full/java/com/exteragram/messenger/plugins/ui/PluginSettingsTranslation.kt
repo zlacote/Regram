@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.plugins.ui
 
+import org.telegram.tlgen.TLGen_messages_TranslatedText
+import org.telegram.tlgen.TLMethod_messages_translateText
 import com.exteragram.messenger.translator.ChatTranslator
 import com.exteragram.messenger.translator.TranslatorUtils
 import com.exteragram.messenger.translator.core.HttpTranslator
@@ -178,7 +180,7 @@ class PluginSettingsTranslation private constructor() {
         retry: Boolean,
         done: () -> Unit
     ) {
-        val req = TLRPC.TL_messages_translateText().apply {
+        val req = TLMethod_messages_translateText().apply {
             flags = flags or 2
             for (index in chunk) {
                 text.add(TLRPC.TL_textWithEntities().apply { text = texts[index] })
@@ -187,7 +189,7 @@ class PluginSettingsTranslation private constructor() {
         }
         ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req) { res, err ->
             AndroidUtilities.runOnUIThread {
-                if (res is TLRPC.TL_messages_translateResult) {
+                if (res is TLGen_messages_TranslatedText) {
                     val unresolved = ArrayList<Int>()
                     if (res.result.size == chunk.size) {
                         chunk.forEachIndexed { position, index ->

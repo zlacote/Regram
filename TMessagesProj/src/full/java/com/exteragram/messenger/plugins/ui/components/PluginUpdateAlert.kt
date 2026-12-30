@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.ui.components
 
+import org.telegram.tlgen.TLGen_help_AppUpdate_appUpdate
 import android.app.Activity
 import android.util.TypedValue
 import android.view.Gravity
@@ -30,7 +31,7 @@ import org.telegram.ui.Components.StickerImageView
 
 abstract class PluginUpdateAlert protected constructor(
     activity: Activity,
-    update: TLRPC.TL_help_appUpdate,
+    update: TLGen_help_AppUpdate_appUpdate,
     account: Int,
 ) : UpdateAppAlertDialog(activity, update, account) {
 

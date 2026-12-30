@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.ui.components
 
+import org.telegram.tlgen.TLGen_help_AppUpdate_appUpdate
 import android.app.Activity
 import android.widget.FrameLayout
 import org.telegram.messenger.LocaleController.getString
@@ -26,7 +27,7 @@ internal class AnalyzerUpdateAlert(
     analyzerVersion: String,
     updateDocument: TLRPC.Document,
     private val onConfirm: () -> Unit,
-) : PluginUpdateAlert(activity, TLRPC.TL_help_appUpdate().apply {
+) : PluginUpdateAlert(activity, TLGen_help_AppUpdate_appUpdate().apply {
     version = analyzerVersion
     document = updateDocument
     text = getString(R.string.PluginAnalyzerUpdateInfo)

@@ -157,10 +157,6 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
     private HashSet<String> customLanguages;
     private org.telegram.messenger.Utilities.Callback<HashSet<String>> onCustomChanged;
 
-    public RestrictedLanguagesSelectActivity() {
-        super();
-    }
-
     public RestrictedLanguagesSelectActivity(HashSet<String> languages, org.telegram.messenger.Utilities.Callback<HashSet<String>> onChanged) {
         super();
         customLanguages = new HashSet<>(languages);
