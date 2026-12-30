@@ -161,7 +161,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/exteraGram.jks")
+            storeFile file("config/regram.jks")
             storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
             keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
             keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
@@ -182,7 +182,8 @@ android {
         debug {
             debuggable false
             jniDebuggable false
-            signingConfig signingConfigs.release
+            // without Regram's own key the build is signed with the Android debug key
+            signingConfig file("config/regram.jks").exists() ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
@@ -195,7 +196,8 @@ android {
 
         release {
             jniDebuggable false
-            signingConfig signingConfigs.release
+            // without Regram's own key the build is signed with the Android debug key
+            signingConfig file("config/regram.jks").exists() ? signingConfigs.release : signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             multiDexEnabled true

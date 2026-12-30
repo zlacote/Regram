@@ -202,6 +202,8 @@ private:
     int epolFd = 0;
     int eventFd = -1;
     int *pipeFd = nullptr;
+    EventObject *wakeupEventObject = nullptr;
+    EventObject *pipeEventObject = nullptr;
 
     requestsList waitingLoginRequests;
     requestsList requestsQueue;
