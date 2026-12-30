@@ -79,26 +79,22 @@ public class ForumUtilities {
         return chat != null ? chat.title : null;
     }
 
-    public static void setMonoForumAvatar(int currentAccount, TLGen_Chat chat, AvatarDrawable avatarDrawable, BackupImageView imageView) {
+    private static TLGen_Chat resolveMonoForumAvatarChat(int currentAccount, TLGen_Chat chat, AvatarDrawable avatarDrawable) {
         TLGen_Chat mfChat = null;
         if (ChatObject.isMonoForum(chat)) {
             mfChat = MessagesController.getInstance(currentAccount).getChat(chat.linked_monoforum_id);
         }
         avatarDrawable.setInfo(currentAccount, mfChat != null ? mfChat : chat);
-        imageView.setForUserOrChat(mfChat, avatarDrawable);
+        return mfChat;
+    }
+
+    public static void setMonoForumAvatar(int currentAccount, TLGen_Chat chat, AvatarDrawable avatarDrawable, BackupImageView imageView) {
+        imageView.setForUserOrChat(resolveMonoForumAvatarChat(currentAccount, chat, avatarDrawable), avatarDrawable);
     }
 
     public static void setMonoForumAvatar(int currentAccount, TLGen_Chat chat, AvatarDrawable avatarDrawable, ImageReceiver imageView) {
-        TLGen_Chat mfChat = null;
-        if (ChatObject.isMonoForum(chat)) {
-            mfChat = MessagesController.getInstance(currentAccount).getChat(chat.linked_monoforum_id);
-        }
-        avatarDrawable.setInfo(currentAccount, mfChat != null ? mfChat : chat);
-        imageView.setForUserOrChat(mfChat, avatarDrawable);
+        imageView.setForUserOrChat(resolveMonoForumAvatarChat(currentAccount, chat, avatarDrawable), avatarDrawable);
     }
-
-
-
 
     public static void setTopicIcon(BackupImageView backupImageView, TLRPC.TL_forumTopic forumTopic) {
         setTopicIcon(backupImageView, forumTopic, false, false, null);

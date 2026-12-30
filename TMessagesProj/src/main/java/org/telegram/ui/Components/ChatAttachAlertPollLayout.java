@@ -2064,8 +2064,8 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                         checkDurationInfoRow(textCell, false);
                     } else {
                         textCell.setColors(-1, Theme.key_telegram_color_text);
-                        Drawable drawable1 = mContext.getResources().getDrawable(R.drawable.poll_add_circle);
-                        Drawable drawable2 = mContext.getResources().getDrawable(R.drawable.poll_add_plus);
+                        Drawable drawable1 = mContext.getResources().getDrawable(R.drawable.poll_add_circle).mutate();
+                        Drawable drawable2 = mContext.getResources().getDrawable(R.drawable.poll_add_plus).mutate();
                         addOptionCircleDrawable = drawable1;
                         addOptionPlusDrawable = drawable2;
                         CombinedDrawable combinedDrawable = new CombinedDrawable(drawable1, drawable2);

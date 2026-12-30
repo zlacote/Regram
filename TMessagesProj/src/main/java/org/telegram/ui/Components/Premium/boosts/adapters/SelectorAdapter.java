@@ -176,10 +176,14 @@ public class SelectorAdapter extends AdapterWithDiffUtils {
     }
 
     public int getParticipantsCount(TLGen_Chat chat) {
+        return resolveParticipantsCount(chat, chatsParticipantsCount);
+    }
+
+    static int resolveParticipantsCount(TLGen_Chat chat, HashMap<Long, Integer> chatsParticipantsCount) {
         TLGen_ChatFull chatFull = MessagesController.getInstance(UserConfig.selectedAccount).getChatFull(chat.id);
         if (chatFull != null && chatFull.participants_count > 0) {
             return chatFull.participants_count;
-        } else if (!chatsParticipantsCount.isEmpty()) {
+        } else if (chatsParticipantsCount != null && !chatsParticipantsCount.isEmpty()) {
             Integer count = chatsParticipantsCount.get(chat.id);
             if (count != null) {
                 return count;
