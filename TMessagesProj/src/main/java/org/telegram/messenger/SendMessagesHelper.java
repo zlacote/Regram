@@ -10828,6 +10828,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             info.path = info.imagePath;
                         } else {
                             copyRange(wholeFile, 0, videoStart, imageFile);
+                            // keep the unrotated frame if the rotation below fails
+                            info.path = imageFile.getAbsolutePath();
                             info.path = normalizeLivePhotoImageOrientation(imageFile);
                         }
 
@@ -11199,6 +11201,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                             info.coverPath = info.imagePath;
                                         } else {
                                             copyRange(wholeFile, 0, videoStart, imageFile);
+                                            // keep the unrotated frame if the rotation below fails
+                                            info.coverPath = imageFile.getAbsolutePath();
                                             info.coverPath = normalizeLivePhotoImageOrientation(imageFile);
                                         }
                                     } catch (Exception e) {
