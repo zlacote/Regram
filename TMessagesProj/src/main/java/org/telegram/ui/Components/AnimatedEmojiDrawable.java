@@ -102,13 +102,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         return 31 * (31 + account) + cacheType;
     }
 
-    @NonNull
-    public static AnimatedEmojiDrawable make(int account, int cacheType, long documentId) {
-        return make(account, cacheType, documentId, null);
-    }
-
-    @NonNull
-    public static AnimatedEmojiDrawable make(int account, int cacheType, long documentId, String absolutePath) {
+    private static LongSparseArray<AnimatedEmojiDrawable> getCache(int account, int cacheType) {
         if (globalEmojiCache == null) {
             globalEmojiCache = new SparseArray<>();
         }
@@ -117,6 +111,17 @@ public class AnimatedEmojiDrawable extends Drawable {
         if (cache == null) {
             globalEmojiCache.put(key, cache = new LongSparseArray<>());
         }
+        return cache;
+    }
+
+    @NonNull
+    public static AnimatedEmojiDrawable make(int account, int cacheType, long documentId) {
+        return make(account, cacheType, documentId, null);
+    }
+
+    @NonNull
+    public static AnimatedEmojiDrawable make(int account, int cacheType, long documentId, String absolutePath) {
+        LongSparseArray<AnimatedEmojiDrawable> cache = getCache(account, cacheType);
         AnimatedEmojiDrawable drawable = cache.get(documentId);
         if (drawable == null) {
             cache.put(documentId, drawable = new AnimatedEmojiDrawable(cacheType, account, documentId, absolutePath));
@@ -126,14 +131,7 @@ public class AnimatedEmojiDrawable extends Drawable {
 
     @NonNull
     public static AnimatedEmojiDrawable make(int account, int cacheType, @NonNull TLRPC.Document document) {
-        if (globalEmojiCache == null) {
-            globalEmojiCache = new SparseArray<>();
-        }
-        final int key = getCacheKey(account, cacheType);
-        LongSparseArray<AnimatedEmojiDrawable> cache = globalEmojiCache.get(key);
-        if (cache == null) {
-            globalEmojiCache.put(key, cache = new LongSparseArray<>());
-        }
+        LongSparseArray<AnimatedEmojiDrawable> cache = getCache(account, cacheType);
         AnimatedEmojiDrawable drawable = cache.get(document.id);
         if (drawable == null) {
             cache.put(document.id, drawable = new AnimatedEmojiDrawable(cacheType, account, document));
@@ -264,34 +262,38 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         private void loadFromDatabase(ArrayList<Long> emojiToLoad) {
+            if (emojiToLoad == null || emojiToLoad.isEmpty()) {
+                return;
+            }
             MessagesStorage messagesStorage = MessagesStorage.getInstance(currentAccount);
             SQLiteDatabase database = messagesStorage.getDatabase();
             if (database == null) {
                 return;
             }
+            SQLiteCursor cursor = null;
             try {
                 String idsStr = TextUtils.join(",", emojiToLoad);
-                SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM animated_emoji WHERE document_id IN (%s)", idsStr));
+                cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM animated_emoji WHERE document_id IN (%s)", idsStr));
                 ArrayList<Object> documents = new ArrayList<>();
                 HashSet<Long> loadFromServerIds = new HashSet<>(emojiToLoad);
                 while (cursor.next()) {
                     NativeByteBuffer byteBuffer = cursor.byteBufferValue(0);
-                    try {
-                        TLRPC.Document document = TLRPC.Document.TLdeserialize(byteBuffer, byteBuffer.readInt32(true), true);
-                        if (document != null && document.id != 0) {
-                            documents.add(document);
-                            loadFromServerIds.remove(document.id);
-                        }
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
                     if (byteBuffer != null) {
-                        byteBuffer.reuse();
+                        try {
+                            TLRPC.Document document = TLRPC.Document.TLdeserialize(byteBuffer, byteBuffer.readInt32(true), true);
+                            if (document != null && document.id != 0) {
+                                documents.add(document);
+                                loadFromServerIds.remove(document.id);
+                            }
+                        } catch (Exception e) {
+                            FileLog.e(e);
+                        } finally {
+                            byteBuffer.reuse();
+                        }
                     }
                 }
 
                 processDatabaseResult(documents, loadFromServerIds);
-                cursor.dispose();
 
                 if (uiDbCallback != null) {
                     uiDbCallback.run();
@@ -299,6 +301,10 @@ public class AnimatedEmojiDrawable extends Drawable {
                 }
             } catch (SQLiteException e) {
                 messagesStorage.checkSQLException(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
             }
         }
 
@@ -333,7 +339,7 @@ public class AnimatedEmojiDrawable extends Drawable {
                         }
                     }
 
-                    if (!loadedFromServer.isEmpty()) {
+                    if (!loadedFromServer.isEmpty() && loadedFromServer.size() < loadFromServerIds.size()) {
                         loadFromServer(new ArrayList<>(loadedFromServer));
                     }
                 }
@@ -343,8 +349,12 @@ public class AnimatedEmojiDrawable extends Drawable {
         private void putToStorage(ArrayList<Object> objects) {
             MessagesStorage.getInstance(currentAccount).getStorageQueue().postRunnable(() -> {
                 SQLiteDatabase database = MessagesStorage.getInstance(currentAccount).getDatabase();
+                if (database == null) {
+                    return;
+                }
+                SQLitePreparedStatement state = null;
                 try {
-                    SQLitePreparedStatement state = database.executeFast("REPLACE INTO animated_emoji VALUES(?, ?)");
+                    state = database.executeFast("REPLACE INTO animated_emoji VALUES(?, ?)");
                     for (int i = 0; i < objects.size(); i++) {
                         if (objects.get(i) instanceof TLRPC.Document) {
                             TLRPC.Document document = (TLRPC.Document) objects.get(i);
@@ -357,22 +367,26 @@ public class AnimatedEmojiDrawable extends Drawable {
                                 state.bindByteBuffer(2, data);
                                 state.step();
                             } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                            if (data != null) {
-                                data.reuse();
+                                FileLog.e(e);
+                            } finally {
+                                if (data != null) {
+                                    data.reuse();
+                                }
                             }
                         }
                     }
-                    state.dispose();
                 } catch (SQLiteException e) {
                     FileLog.e(e);
+                } finally {
+                    if (state != null) {
+                        state.dispose();
+                    }
                 }
             });
         }
 
         public void processDocuments(ArrayList<?> documents) {
-            if (!checkThread()) {
+            if (!checkThread() || documents == null) {
                 return;
             }
             updateLiteModeValues();
@@ -408,6 +422,7 @@ public class AnimatedEmojiDrawable extends Drawable {
                 emojiDocumentsCache.put(document.id, document);
             }
         }
+
         public void putDocuments(ArrayList<TLRPC.Document> documents) {
             if (documents == null) {
                 return;
@@ -416,8 +431,11 @@ public class AnimatedEmojiDrawable extends Drawable {
                 if (emojiDocumentsCache == null) {
                     emojiDocumentsCache = new LongSparseArray<>();
                 }
-                for (TLRPC.Document d : documents) {
-                    emojiDocumentsCache.put(d.id, d);
+                for (int i = 0, size = documents.size(); i < size; i++) {
+                    TLRPC.Document d = documents.get(i);
+                    if (d != null) {
+                        emojiDocumentsCache.put(d.id, d);
+                    }
                 }
             }
         }
@@ -434,14 +452,17 @@ public class AnimatedEmojiDrawable extends Drawable {
                 return MessageObject.getInputStickerSet(document);
             }
         }
+
+        private TLRPC.Document getCachedDocument(long documentId) {
+            synchronized (this) {
+                return emojiDocumentsCache != null ? emojiDocumentsCache.get(documentId) : null;
+            }
+        }
     }
 
     public static TLRPC.Document findDocument(int account, long documentId) {
         EmojiDocumentFetcher fetcher = getDocumentFetcher(account);
-        if (fetcher == null || fetcher.emojiDocumentsCache == null) {
-            return null;
-        }
-        return fetcher.emojiDocumentsCache.get(documentId);
+        return fetcher != null ? fetcher.getCachedDocument(documentId) : null;
     }
 
     public static TLGen_InputStickerSet findStickerSet(int account, long documentId) {
@@ -469,14 +490,7 @@ public class AnimatedEmojiDrawable extends Drawable {
     private float alpha = 1f;
 
     public AnimatedEmojiDrawable(int cacheType, int currentAccount, long documentId) {
-        this.currentAccount = currentAccount;
-        this.cacheType = cacheType;
-        updateSize();
-        this.documentId = documentId;
-        getDocumentFetcher(currentAccount).fetchDocument(documentId, document -> {
-            this.document = document;
-            this.initDocument(false);
-        });
+        this(cacheType, currentAccount, documentId, null);
     }
 
     public AnimatedEmojiDrawable(int cacheType, int currentAccount, long documentId, String absolutePath) {
@@ -588,7 +602,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             if (cacheType == CACHE_TYPE_RENDERING_VIDEO) {
                 imageReceiver.ignoreNotifications = true;
             }
-        };
+        }
     }
 
     public void setupDocument(TLRPC.Document document) {
@@ -644,7 +658,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(document.thumbs, Theme.key_windowBackgroundWhiteGrayIcon, 0.2f, true);
             thumbDrawable = svgThumb;
         } else if ("application/x-tgsticker".equals(document.mime_type)) {
-            String probableCacheKey = (cacheType != 0 ? cacheType + "_" : "") + documentId + "@" + filter;
+            String probableCacheKey = (cacheType != 0 ? cacheType + "_" : "") + getDocumentId() + "@" + filter;
             if (SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW || ((cacheType == CACHE_TYPE_KEYBOARD || cacheType == CACHE_TYPE_TOGGLEABLE_EDIT) || cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN || !ImageLoader.getInstance().hasLottieMemCache(probableCacheKey))) {
                 float thumbAlpha = cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN ? 0.8f : 0.2f;
                 SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(document.thumbs, Theme.key_windowBackgroundWhiteGrayIcon, thumbAlpha);
@@ -842,6 +856,9 @@ public class AnimatedEmojiDrawable extends Drawable {
     }
 
     public void addViewListening(View view) {
+        if (view == null) {
+            return;
+        }
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(@NonNull View v) {
@@ -856,6 +873,9 @@ public class AnimatedEmojiDrawable extends Drawable {
     }
 
     public void addView(View callback) {
+        if (callback == null) {
+            return;
+        }
         if (callback instanceof SelectAnimatedEmojiDialog.EmojiListView) {
             throw new RuntimeException();
         }
@@ -870,6 +890,9 @@ public class AnimatedEmojiDrawable extends Drawable {
     }
 
     public void addView(AnimatedEmojiSpan.InvalidateHolder holder) {
+        if (holder == null) {
+            return;
+        }
         if (holders == null) {
             holders = new ArrayList<>(10);
         }
@@ -949,9 +972,12 @@ public class AnimatedEmojiDrawable extends Drawable {
             if (globalEmojiCache != null) {
                 for (int i = 0; i < globalEmojiCache.size(); ++i) {
                     final LongSparseArray<AnimatedEmojiDrawable> array = globalEmojiCache.valueAt(i);
+                    if (array == null) {
+                        continue;
+                    }
                     for (int j = 0; j < array.size(); ++j) {
                         final AnimatedEmojiDrawable drawable = array.valueAt(j);
-                        if (!drawable.attached) {
+                        if (drawable == null || !drawable.attached) {
                             array.removeAt(j);
                             j--;
                         }
@@ -1049,7 +1075,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         return imageReceiver;
     }
 
-    private static HashMap<Long, Integer> dominantColors;
+    private static LongSparseArray<Integer> dominantColors;
 
     public static int getDominantColor(AnimatedEmojiDrawable yourDrawable) {
         if (yourDrawable == null) {
@@ -1060,12 +1086,13 @@ public class AnimatedEmojiDrawable extends Drawable {
             return 0;
         }
         if (dominantColors == null) {
-            dominantColors = new HashMap<>();
+            dominantColors = new LongSparseArray<>();
         }
         Integer color = dominantColors.get(documentId);
         if (color == null) {
-            if (yourDrawable.getImageReceiver() != null && yourDrawable.getImageReceiver().getBitmap() != null) {
-                dominantColors.put(documentId, color = AndroidUtilities.getDominantColor(yourDrawable.getImageReceiver().getBitmap()));
+            ImageReceiver receiver = yourDrawable.getImageReceiver();
+            if (receiver != null && receiver.getBitmap() != null) {
+                dominantColors.put(documentId, color = AndroidUtilities.getDominantColor(receiver.getBitmap()));
             }
         }
         return color == null ? 0 : color;
@@ -1162,8 +1189,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         public SwapAnimatedEmojiDrawable(View parentView, boolean invalidateParent, int size, int cacheType) {
-            changeProgress.setParent(this.parentView = parentView);
-            particlesAlpha.setParent(this.parentView = parentView);
+            setParentView(parentView);
             this.size = size;
             this.cacheType = cacheType;
             this.invalidateParent = invalidateParent;
@@ -1192,6 +1218,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         private boolean hasParticles;
+        private boolean hasParticleCallback;
         private StarsReactionsSheet.Particles particles;
         public void setParticles(boolean show, boolean animated) {
             setParticles(show, animated, 8);
@@ -1241,6 +1268,27 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         private final Rect bounds = new Rect();
+
+        private void applyDrawableBounds(Drawable drawable, int dw, int dh) {
+            if (drawable instanceof AnimatedEmojiDrawable) {
+                drawable.setBounds(bounds);
+            } else if (center) {
+                drawable.setBounds(
+                    bounds.centerX() - dw / 2,
+                    bounds.centerY() - dh / 2,
+                    bounds.centerX() + dw / 2,
+                    bounds.centerY() + dh / 2
+                );
+            } else { // left
+                drawable.setBounds(
+                    bounds.left,
+                    bounds.centerY() - dh / 2,
+                    bounds.left + dw,
+                    bounds.centerY() + dh / 2
+                );
+            }
+        }
+
         @Override
         public void draw(@NonNull Canvas canvas) {
             float progress = changeProgress.set(1);
@@ -1252,75 +1300,54 @@ public class AnimatedEmojiDrawable extends Drawable {
                 particles.process();
                 particles.draw(canvas, Theme.multAlpha(lastColor == null ? 0xFFFFFFFF : lastColor, particlesAlpha));
                 Choreographer60FpsContent.getInstance().addFrameCallback(invalidateRunnable, 15);
-            } else {
+                hasParticleCallback = true;
+            } else if (hasParticleCallback) {
                 Choreographer60FpsContent.getInstance().removeFrameCallback(invalidateRunnable);
+                hasParticleCallback = false;
             }
             if (drawables[1] != null && progress < 1) {
-                drawables[1].setAlpha((int) (alpha * (1f - progress)));
-                int dw = drawables[1].getIntrinsicWidth() < 0 ? getIntrinsicWidth() : drawables[1].getIntrinsicWidth();
-                int dh = drawables[1].getIntrinsicHeight() < 0 ? getIntrinsicHeight() : drawables[1].getIntrinsicHeight();
-                if (drawables[1] instanceof AnimatedEmojiDrawable) {
-                    drawables[1].setBounds(bounds);
-                } else if (center) {
-                    drawables[1].setBounds(
-                        bounds.centerX() - dw / 2,
-                        bounds.centerY() - dh / 2,
-                        bounds.centerX() + dw / 2,
-                        bounds.centerY() + dh / 2
-                    );
-                } else { // left
-                    drawables[1].setBounds(
-                        bounds.left,
-                        bounds.centerY() - dh / 2,
-                        bounds.left + dw,
-                        bounds.centerY() + dh / 2
-                    );
+                Drawable d1 = drawables[1];
+                d1.setAlpha((int) (alpha * (1f - progress)));
+                int dw = d1.getIntrinsicWidth();
+                if (dw < 0) dw = getIntrinsicWidth();
+                int dh = d1.getIntrinsicHeight();
+                if (dh < 0) dh = getIntrinsicHeight();
+                applyDrawableBounds(d1, dw, dh);
+                d1.setColorFilter(colorFilter);
+                d1.draw(canvas);
+                if (colorFilter != null) {
+                    d1.setColorFilter(null);
                 }
-                drawables[1].setColorFilter(colorFilter);
-                drawables[1].draw(canvas);
-                drawables[1].setColorFilter(null);
             }
             if (drawables[0] != null) {
-                canvas.save();
-                int dw = drawables[0].getIntrinsicWidth() < 0 ? getIntrinsicWidth() : drawables[0].getIntrinsicWidth();
-                int dh = drawables[0].getIntrinsicHeight() < 0 ? getIntrinsicHeight() : drawables[0].getIntrinsicHeight();
-                if (drawables[0] instanceof AnimatedEmojiDrawable) {
-                    if (((AnimatedEmojiDrawable) drawables[0]).imageReceiver != null) {
-                        ((AnimatedEmojiDrawable) drawables[0]).imageReceiver.setRoundRadius(dp(4));
-                    }
-                    if (progress < 1) {
-                        float scale = overshootInterpolator.getInterpolation(progress);
+                Drawable d0 = drawables[0];
+                int dw = d0.getIntrinsicWidth();
+                if (dw < 0) dw = getIntrinsicWidth();
+                int dh = d0.getIntrinsicHeight();
+                if (dh < 0) dh = getIntrinsicHeight();
+                final boolean scaling = progress < 1;
+                if (scaling) {
+                    canvas.save();
+                    float scale = overshootInterpolator.getInterpolation(progress);
+                    if (d0 instanceof AnimatedEmojiDrawable || center) {
                         canvas.scale(scale, scale, bounds.centerX(), bounds.centerY());
-                    }
-                    drawables[0].setBounds(bounds);
-                } else if (center) {
-                    if (progress < 1) {
-                        float scale = overshootInterpolator.getInterpolation(progress);
-                        canvas.scale(scale, scale, bounds.centerX(), bounds.centerY());
-                    }
-                    drawables[0].setBounds(
-                            bounds.centerX() - dw / 2,
-                            bounds.centerY() - dh / 2,
-                            bounds.centerX() + dw / 2,
-                            bounds.centerY() + dh / 2
-                    );
-                } else { // left
-                    if (progress < 1) {
-                        float scale = overshootInterpolator.getInterpolation(progress);
+                    } else {
                         canvas.scale(scale, scale, bounds.left + dw / 2f, bounds.centerY());
                     }
-                    drawables[0].setBounds(
-                            bounds.left,
-                            bounds.centerY() - dh / 2,
-                            bounds.left + dw,
-                            bounds.centerY() + dh / 2
-                    );
                 }
-                drawables[0].setAlpha(alpha);
-                drawables[0].setColorFilter(colorFilter);
-                drawables[0].draw(canvas);
-                drawables[0].setColorFilter(null);
-                canvas.restore();
+                if (d0 instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) d0).imageReceiver != null) {
+                    ((AnimatedEmojiDrawable) d0).imageReceiver.setRoundRadius(dp(4));
+                }
+                applyDrawableBounds(d0, dw, dh);
+                d0.setAlpha(alpha);
+                d0.setColorFilter(colorFilter);
+                d0.draw(canvas);
+                if (colorFilter != null) {
+                    d0.setColorFilter(null);
+                }
+                if (scaling) {
+                    canvas.restore();
+                }
             }
         }
 
@@ -1356,10 +1383,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             return drawables[0] != null && changeProgress.get() == 1;
         }
 
-        public boolean set(long documentId, int cacheType, boolean animated) {
-            if (drawables[0] instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == documentId) {
-                return false;
-            }
+        private void applyDrawable(Drawable newDrawable, boolean animated) {
             if (animated) {
                 changeProgress.set(0, true);
                 if (drawables[1] != null) {
@@ -1369,8 +1393,8 @@ public class AnimatedEmojiDrawable extends Drawable {
                     drawables[1] = null;
                 }
                 drawables[1] = drawables[0];
-                drawables[0] = AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, documentId);
-                if (attached) {
+                drawables[0] = newDrawable;
+                if (attached && drawables[0] instanceof AnimatedEmojiDrawable) {
                     ((AnimatedEmojiDrawable) drawables[0]).addView(this);
                 }
             } else {
@@ -1379,7 +1403,8 @@ public class AnimatedEmojiDrawable extends Drawable {
                 if (attachedLocal) {
                     detach();
                 }
-                drawables[0] = AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, documentId);
+                drawables[1] = null;
+                drawables[0] = newDrawable;
                 if (attachedLocal) {
                     attach();
                 }
@@ -1389,6 +1414,13 @@ public class AnimatedEmojiDrawable extends Drawable {
             colorFilterLastColor = 0;
             play();
             invalidate();
+        }
+
+        public boolean set(long documentId, int cacheType, boolean animated) {
+            if (drawables[0] instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == documentId) {
+                return false;
+            }
+            applyDrawable(AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, documentId), animated);
             return true;
         }
 
@@ -1409,75 +1441,15 @@ public class AnimatedEmojiDrawable extends Drawable {
             if (drawables[0] instanceof AnimatedEmojiDrawable && document != null && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == document.id) {
                 return;
             }
-            if (animated) {
-                changeProgress.set(0, true);
-                if (drawables[1] != null) {
-                    if (drawables[1] instanceof AnimatedEmojiDrawable) {
-                        ((AnimatedEmojiDrawable) drawables[1]).removeView(this);
-                    }
-                    drawables[1] = null;
-                }
-                drawables[1] = drawables[0];
-                if (document != null) {
-                    drawables[0] = AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, document);
-                    if (attached) {
-                        ((AnimatedEmojiDrawable) drawables[0]).addView(this);
-                    }
-                } else {
-                    drawables[0] = null;
-                }
-            } else {
-                changeProgress.set(1, true);
-                boolean attachedLocal = attached;
-                if (attachedLocal) {
-                    detach();
-                }
-                if (document != null) {
-                    drawables[0] = AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, document);
-                } else {
-                    drawables[0] = null;
-                }
-                if (attachedLocal) {
-                    attach();
-                }
-            }
-            lastColor = null;
-            colorFilter = null;
-            colorFilterLastColor = 0;
-            play();
-            invalidate();
+            Drawable newDrawable = document != null ? AnimatedEmojiDrawable.make(account != null ? account : UserConfig.selectedAccount, cacheType, document) : null;
+            applyDrawable(newDrawable, animated);
         }
 
         public void set(Drawable drawable, boolean animated) {
             if (drawables[0] == drawable) {
                 return;
             }
-            if (animated) {
-                changeProgress.set(0, true);
-                if (drawables[1] != null) {
-                    if (attached && drawables[1] instanceof AnimatedEmojiDrawable) {
-                        ((AnimatedEmojiDrawable) drawables[1]).removeView(this);
-                    }
-                    drawables[1] = null;
-                }
-                drawables[1] = drawables[0];
-                drawables[0] = drawable;
-            } else {
-                changeProgress.set(1, true);
-                boolean attachedLocal = attached;
-                if (attachedLocal) {
-                    detach();
-                }
-                drawables[0] = drawable;
-                if (attachedLocal) {
-                    attach();
-                }
-            }
-            lastColor = null;
-            colorFilter = null;
-            colorFilterLastColor = 0;
-            play();
-            invalidate();
+            applyDrawable(drawable, animated);
         }
 
         public void detach() {
@@ -1485,6 +1457,10 @@ public class AnimatedEmojiDrawable extends Drawable {
                 return;
             }
             attached = false;
+            if (hasParticleCallback) {
+                Choreographer60FpsContent.getInstance().removeFrameCallback(invalidateRunnable);
+                hasParticleCallback = false;
+            }
             if (drawables[0] instanceof AnimatedEmojiDrawable) {
                 ((AnimatedEmojiDrawable) drawables[0]).removeView(this);
             }
@@ -1561,13 +1537,16 @@ public class AnimatedEmojiDrawable extends Drawable {
         updateLiteModeValues();
         for (int i = 0; i < globalEmojiCache.size(); i++) {
             LongSparseArray<AnimatedEmojiDrawable> map = globalEmojiCache.valueAt(i);
+            if (map == null) {
+                continue;
+            }
             for (int j = 0; j < map.size(); j++) {
-                long documentId = map.keyAt(j);
-                AnimatedEmojiDrawable animatedEmojiDrawable = map.get(documentId);
+                AnimatedEmojiDrawable animatedEmojiDrawable = map.valueAt(j);
                 if (animatedEmojiDrawable != null && animatedEmojiDrawable.attached) {
                     animatedEmojiDrawable.initDocument(true);
                 } else {
-                    map.remove(documentId);
+                    map.removeAt(j);
+                    j--;
                 }
             }
         }

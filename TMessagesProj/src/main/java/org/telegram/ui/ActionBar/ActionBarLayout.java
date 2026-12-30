@@ -523,8 +523,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             } else if (event.getAction() == MotionEvent.ACTION_MOVE || event.getAction() == MotionEvent.ACTION_UP) {
                 if (previewMenu != null && highlightActionButtons) {
 //                    movePreviewFragment(Math.min(pressY, AndroidUtilities.displaySize.y * .4f) - event.getY());
-                    if (!allowToPressByHover && Math.sqrt(Math.pow(pressX - event.getX(), 2) + Math.pow(pressY - event.getY(), 2)) > dp(30)) {
-                        allowToPressByHover = true;
+                    if (!allowToPressByHover) {
+                        float dx = pressX - event.getX();
+                        float dy = pressY - event.getY();
+                        float slop = dp(30);
+                        if (dx * dx + dy * dy > slop * slop) {
+                            allowToPressByHover = true;
+                        }
                     }
                     if (allowToPressByHover && (previewMenu.getSwipeBack() == null || !previewMenu.getSwipeBack().isForegroundOpen())) {
                         for (int i = 0; i < previewMenu.getItemsCount(); ++i) {
@@ -536,7 +541,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                         enabled = ripple.getState().length == 2;
                                 if (event.getAction() == MotionEvent.ACTION_MOVE) {
                                     if (shouldBeEnabled != enabled) {
-                                        ripple.setState(shouldBeEnabled ? new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled} : new int[]{});
+                                        ripple.setState(shouldBeEnabled ? STATE_PRESSED : STATE_EMPTY);
                                         if (shouldBeEnabled) {
                                             AndroidUtilities.vibrateCursor(button);
                                         }
@@ -584,7 +589,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         return (sheetFragment == null || sheetFragment.getLastSheet() == null || !sheetFragment.getLastSheet().isShown());
     }
 
+    private static final int[] STATE_PRESSED = new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled};
+    private static final int[] STATE_EMPTY = new int[0];
     private static Paint scrimPaint;
+    private final Rect previewRect = new Rect();
 
     private Runnable waitingForKeyboardCloseRunnable;
     private Runnable delayedOpenAnimationRunnable;
@@ -919,44 +927,15 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             layoutParams.gravity = Gravity.BOTTOM | Gravity.FILL_HORIZONTAL;
             addView(bottomSheetTabs, layoutParams);
 
-            if (LaunchActivity.instance.getBottomSheetTabsOverlay() != null) {
+            if (LaunchActivity.instance != null && LaunchActivity.instance.getBottomSheetTabsOverlay() != null) {
                 LaunchActivity.instance.getBottomSheetTabsOverlay().setTabsView(bottomSheetTabs);
             }
         }
 
-        if (containerViewBack != null) {
-            AndroidUtilities.removeFromParent(containerViewBack);
-        }
-        this.containerViewBack = new LayoutContainer(parentActivity);
-        addView(containerViewBack);
-        layoutParams = (LayoutParams) containerViewBack.getLayoutParams();
-        layoutParams.width = LayoutHelper.MATCH_PARENT;
-        layoutParams.height = LayoutHelper.MATCH_PARENT;
-        layoutParams.gravity = Gravity.TOP | Gravity.LEFT;
-        containerViewBack.setLayoutParams(layoutParams);
-
-        if (containerView != null) {
-            AndroidUtilities.removeFromParent(containerView);
-        }
-        containerView = new LayoutContainer(parentActivity);
-        addView(containerView);
-        layoutParams = (LayoutParams) containerView.getLayoutParams();
-        layoutParams.width = LayoutHelper.MATCH_PARENT;
-        layoutParams.height = LayoutHelper.MATCH_PARENT;
-        layoutParams.gravity = Gravity.TOP | Gravity.LEFT;
-        containerView.setLayoutParams(layoutParams);
-
-        if (sheetContainer != null) {
-            AndroidUtilities.removeFromParent(sheetContainer);
-        }
-        sheetContainer = new LayoutContainer(parentActivity);
+        this.containerViewBack = createLayoutContainer(containerViewBack);
+        containerView = createLayoutContainer(containerView);
+        sheetContainer = createLayoutContainer(sheetContainer);
         hasSheetsAnimator.setParent(sheetContainer);
-        addView(sheetContainer);
-        layoutParams = (LayoutParams) sheetContainer.getLayoutParams();
-        layoutParams.width = LayoutHelper.MATCH_PARENT;
-        layoutParams.height = LayoutHelper.MATCH_PARENT;
-        layoutParams.gravity = Gravity.TOP | Gravity.LEFT;
-        sheetContainer.setLayoutParams(layoutParams);
         if (sheetFragment != null) {
             sheetFragment.setParentLayout(this);
             View fragmentView = sheetFragment.fragmentView;
@@ -975,6 +954,20 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         for (BaseFragment fragment : fragmentsStack) {
             fragment.setParentLayout(this);
         }
+    }
+
+    private LayoutContainer createLayoutContainer(LayoutContainer existing) {
+        if (existing != null) {
+            AndroidUtilities.removeFromParent(existing);
+        }
+        LayoutContainer container = new LayoutContainer(parentActivity);
+        addView(container);
+        LayoutParams layoutParams = (LayoutParams) container.getLayoutParams();
+        layoutParams.width = LayoutHelper.MATCH_PARENT;
+        layoutParams.height = LayoutHelper.MATCH_PARENT;
+        layoutParams.gravity = Gravity.TOP | Gravity.LEFT;
+        container.setLayoutParams(layoutParams);
+        return container;
     }
 
     @Override
@@ -1400,7 +1393,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (!predictiveBackTransition && springRouteBackgroundDrawable == null && (translationX != 0 || overrideWidthOffset != -1)) {
             int widthOffset = overrideWidthOffset != -1 ? overrideWidthOffset : width - translationX;
             if (child == getBackgroundView()) {
-                float opacity = MathUtils.clamp(widthOffset / (float) width, 0, 0.8f);
+                float opacity = width > 0 ? MathUtils.clamp(widthOffset / (float) width, 0, 0.8f) : 0f;
                 scrimPaint.setColor(Color.argb((int) ((ExteraConfig.getSpringSwipeback() ? 0x66 : 120) * opacity), 0x00, 0x00, 0x00));
                 if (overrideWidthOffset != -1) {
                     canvas.drawRect(0, 0, getWidth(), getHeight() * 1.5f, scrimPaint);
@@ -1453,7 +1446,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 final View child = v.getChildAt(0);
                 if (child != null) {
                     final MarginLayoutParams lp = (MarginLayoutParams) child.getLayoutParams();
-                    final Rect rect = new Rect();
+                    final Rect rect = previewRect;
                     child.getLocalVisibleRect(rect);
                     rect.offset(lp.leftMargin, lp.topMargin);
                     rect.top += AndroidUtilities.statusBarHeight - 1;
@@ -1563,6 +1556,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     }
 
     private void prepareForMoving() {
+        if (fragmentsStack.size() < 2) {
+            return;
+        }
         maybeStartTracking = false;
         startedTracking = true;
         layoutToIgnore = containerViewBack;
@@ -1658,7 +1654,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         }
                     } else if (startedTracking) {
                         if (!beginTrackingSent) {
-                            if (parentActivity.getCurrentFocus() != null) {
+                            if (parentActivity != null && parentActivity.getCurrentFocus() != null) {
                                 AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
                             }
                             BaseFragment currentFragment = fragmentsStack.get(fragmentsStack.size() - 1);
@@ -1696,8 +1692,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                             startedTrackingX = (int) ev.getX();
                             prepareForMoving();
                             if (!beginTrackingSent) {
-                                if (((Activity) getContext()).getCurrentFocus() != null) {
-                                    AndroidUtilities.hideKeyboard(((Activity) getContext()).getCurrentFocus());
+                                if (parentActivity != null && parentActivity.getCurrentFocus() != null) {
+                                    AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
                                 }
                                 beginTrackingSent = true;
                             }
@@ -1944,14 +1940,15 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         AnimatorSet animatorSet = new AnimatorSet();
         float distToMove;
         boolean overrideTransition = currentFragment.shouldOverrideSlideTransition(false, backAnimation);
+        int measuredWidth = containerView.getMeasuredWidth();
 
         if (!backAnimation) {
-            distToMove = Math.abs(containerView.getMeasuredWidth() - x);
-            int duration = Math.max((int) (200.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 380 : 50);
+            distToMove = Math.abs(measuredWidth - x);
+            int duration = Math.max(measuredWidth > 0 ? (int) (200.0f / measuredWidth * distToMove) : 0, newBackTransitions() ? 380 : 50);
             if (!overrideTransition) {
                 animatorSet.playTogether(
-                    ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (containerView.getMeasuredWidth() + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
-                    ObjectAnimator.ofFloat(this, "innerTranslationX", (float) containerView.getMeasuredWidth()).setDuration(duration)
+                    ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (measuredWidth + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
+                    ObjectAnimator.ofFloat(this, "innerTranslationX", (float) measuredWidth).setDuration(duration)
                 );
                 if (newBackTransitions()) {
                     animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -1962,7 +1959,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
         } else {
             distToMove = x;
-            int duration = Math.max((int) (320.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 320 : 120);
+            int duration = Math.max(measuredWidth > 0 ? (int) (320.0f / measuredWidth * distToMove) : 0, newBackTransitions() ? 320 : 120);
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0).setDuration(duration),
@@ -2523,18 +2520,22 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             return;
         }
         AndroidUtilities.runOnUIThread(animationRunnable = new Runnable() {
+            private boolean isFirst = first;
+
             @Override
             public void run() {
                 if (animationRunnable != this) {
                     return;
                 }
                 animationRunnable = null;
-                if (first) {
+                final boolean firstFrame = isFirst;
+                isFirst = false;
+                if (firstFrame) {
                     transitionAnimationStartTime = System.currentTimeMillis();
                 }
                 long newTime = System.nanoTime() / 1000000;
                 long dt = newTime - lastFrameTime;
-                if (dt > 40 && first) {
+                if (dt > 40 && firstFrame) {
                     dt = 0;
                 } else if (dt > 18 && !useAospTransition) {
                     dt = 18;
@@ -2626,7 +2627,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     }
                 }
                 if (animationProgress < 1) {
-                    startLayoutAnimation(open, false, preview);
+                    animationRunnable = this;
+                    AndroidUtilities.runOnUIThread(this);
                 } else {
                     onAnimationEndCheck(false);
                 }
@@ -2710,7 +2712,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         }
         previewMenu = menu;
         fragment.setInMenuMode(previewMenu != null);
-        if (parentActivity.getCurrentFocus() != null && fragment.hideKeyboardOnShow() && !preview) {
+        if (parentActivity != null && parentActivity.getCurrentFocus() != null && fragment.hideKeyboardOnShow() && !preview) {
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
         boolean needAnimation = preview || !forceWithoutAnimation && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);
@@ -2805,15 +2807,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 if (menu != null) {
                     fragmentView.setOutlineProvider(new ViewOutlineProvider() {
                         private final Path path = new Path();
+                        private final float[] radii = new float[8];
 
                         @Override
                         public void getOutline(View view, Outline outline) {
                             final float rTop = dp(29);
                             final float rBottom = dp(12);
-                            final float[] radii = new float[] {
-                                rTop, rTop, rTop, rTop,
-                                rBottom, rBottom, rBottom, rBottom
-                            };
+                            radii[0] = radii[1] = radii[2] = radii[3] = rTop;
+                            radii[4] = radii[5] = radii[6] = radii[7] = rBottom;
 
                             path.rewind();
                             path.addRoundRect(0, 0, view.getWidth(), view.getHeight(), radii, Path.Direction.CW);
@@ -3301,7 +3302,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_X, 1.0f, 1.05f, 1.0f),
                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_Y, 1.0f, 1.05f, 1.0f));
         animatorSet.setDuration(200);
-        animatorSet.setInterpolator(new CubicBezierInterpolator(0.42, 0.0, 0.58, 1.0));
+        animatorSet.setInterpolator(CubicBezierInterpolator.EASE_BOTH);
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -3356,7 +3357,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (delegate != null && !delegate.needCloseLastFragment(this) || onCloseAnimationEndRunnable != null && checkTransitionAnimation() || transitionBlocksNavigation() || fragmentsStack.isEmpty()) {
             return;
         }
-        if (parentActivity.getCurrentFocus() != null) {
+        if (parentActivity != null && parentActivity.getCurrentFocus() != null) {
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
         setInnerTranslationX(0);
@@ -4249,6 +4250,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         attached = false;
+        AndroidUtilities.cancelRunOnUIThread(debugBlackScreenRunnable);
+        if (velocityTracker != null) {
+            velocityTracker.recycle();
+            velocityTracker = null;
+        }
+        if (containerView != null && containerView.getLayerType() != LAYER_TYPE_NONE) {
+            containerView.setLayerType(LAYER_TYPE_NONE, null);
+        }
     }
 
     public int measureKeyboardHeight() {

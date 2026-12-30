@@ -147,9 +147,9 @@ public class FileLoader extends BaseController {
             filePathDatabase.putPath(documentId, dcId, type, FilePathDatabase.FLAG_LOCALLY_CREATED, attachPath);
         } else if (attach instanceof TLRPC.PhotoSize) {
             TLRPC.PhotoSize photoSize = (TLRPC.PhotoSize) attach;
-            if (photoSize instanceof TLRPC.TL_photoStrippedSize || photoSize instanceof TLRPC.TL_photoPathSize) {
+            if (photoSize instanceof TLRPC.TL_photoStrippedSize || photoSize instanceof TLRPC.TL_photoPathSize || photoSize.location == null) {
                 return;
-            } else if (photoSize.location == null || photoSize.location.key != null || photoSize.location.volume_id == Integer.MIN_VALUE && photoSize.location.local_id < 0 || photoSize.size < 0) {
+            } else if (photoSize.location.key != null || photoSize.location.volume_id == Integer.MIN_VALUE && photoSize.location.local_id < 0 || photoSize.size < 0) {
                 type = MEDIA_DIR_CACHE;
             } else {
                 type = MEDIA_DIR_IMAGE;
@@ -287,10 +287,13 @@ public class FileLoader extends BaseController {
     }
 
     public static File checkDirectory(int type) {
-        return mediaDirs.get(type);
+        return mediaDirs != null ? mediaDirs.get(type) : null;
     }
 
     public static File getDirectory(int type) {
+        if (mediaDirs == null) {
+            return null;
+        }
         File dir = mediaDirs.get(type);
         if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
             dir = mediaDirs.get(FileLoader.MEDIA_DIR_CACHE);
@@ -309,7 +312,9 @@ public class FileLoader extends BaseController {
 
     public int getFileReference(Object parentObject) {
         int reference = lastReferenceId++;
-        parentObjectReferences.put(reference, new WeakReference<>(parentObject));
+        if (parentObject != null) {
+            parentObjectReferences.put(reference, new WeakReference<>(parentObject));
+        }
         return reference;
     }
 
@@ -387,7 +392,11 @@ public class FileLoader extends BaseController {
             }
             uploadSizes.remove(location);
             if (operation != null) {
-                uploadOperationPathsEnc.remove(location);
+                if (enc) {
+                    uploadOperationPathsEnc.remove(location);
+                } else {
+                    uploadOperationPaths.remove(location);
+                }
                 uploadOperationQueue.remove(operation);
                 uploadSmallOperationQueue.remove(operation);
                 operation.cancel();
@@ -569,9 +578,12 @@ public class FileLoader extends BaseController {
                 }
                 operation.setForceRequest(true);
                 operation.setPriority(getPriorityValue(PRIORITY_STREAM));
-                operation.getQueue().remove(operation);
-                operation.getQueue().add(operation);
-                operation.getQueue().checkLoadingOperations();
+                FileLoaderPriorityQueue queue = operation.getQueue();
+                if (queue != null) {
+                    queue.remove(operation);
+                    queue.add(operation);
+                    queue.checkLoadingOperations(true);
+                }
             }
         });
     }
@@ -597,6 +609,9 @@ public class FileLoader extends BaseController {
     }
 
     public void cancelLoadFile(TLRPC.PhotoSize photo, boolean deleteFile) {
+        if (photo == null) {
+            return;
+        }
         cancelLoadFile(null, null, null, photo.location, null, null, deleteFile);
     }
 
@@ -613,6 +628,9 @@ public class FileLoader extends BaseController {
     }
 
     public void cancelLoadFiles(ArrayList<String> fileNames) {
+        if (fileNames == null) {
+            return;
+        }
         for (int a = 0, N = fileNames.size(); a < N; a++) {
             cancelLoadFile(null, null, null, null, null, fileNames.get(a), true);
         }
@@ -644,7 +662,12 @@ public class FileLoader extends BaseController {
             FileLoadOperation operation = loadOperationPaths.remove(fileName);
             if (operation != null) {
                 FileLoaderPriorityQueue queue = operation.getQueue();
-                queue.cancel(operation);
+                if (queue != null) {
+                    queue.cancel(operation);
+                    queue.checkLoadingOperations(true);
+                } else {
+                    operation.cancel();
+                }
             }
         });
         if (removed && document != null) {
@@ -666,7 +689,13 @@ public class FileLoader extends BaseController {
         fileLoaderQueue.postRunnable(() -> {
             FileLoadOperation operation2 = loadOperationPaths.remove(fileName);
             if (operation2 != null) {
-                operation2.getQueue().cancel(operation2);
+                FileLoaderPriorityQueue queue = operation2.getQueue();
+                if (queue != null) {
+                    queue.cancel(operation2);
+                    queue.checkLoadingOperations(true);
+                } else {
+                    operation2.cancel();
+                }
             }
         });
         if (removed) {
@@ -701,9 +730,11 @@ public class FileLoader extends BaseController {
                 }
                 operation.setPriority(newPriority);
                 FileLoaderPriorityQueue queue = operation.getQueue();
-                queue.remove(operation);
-                queue.add(operation);
-                queue.checkLoadingOperations();
+                if (queue != null) {
+                    queue.remove(operation);
+                    queue.add(operation);
+                    queue.checkLoadingOperations(newPriority >= FileLoaderPriorityQueue.PRIORITY_VALUE_MAX);
+                }
                 FileLog.d("update priority " + fileName + " position in queue " + operation.getPositionInQueue() + " account=" + currentAccount);
             }
         });
@@ -712,9 +743,8 @@ public class FileLoader extends BaseController {
 
     public void cancelLoadAllFiles() {
         for (String fileName : loadOperationPathsUI.keySet()) {
-            LoadOperationUIObject uiObject = loadOperationPathsUI.get(fileName);
+            LoadOperationUIObject uiObject = loadOperationPathsUI.remove(fileName);
             Runnable runnable = uiObject != null ? uiObject.loadInternalRunnable : null;
-            boolean removed = uiObject != null;
             if (runnable != null) {
                 fileLoaderQueue.cancelRunnable(runnable);
             }
@@ -722,14 +752,11 @@ public class FileLoader extends BaseController {
                 FileLoadOperation operation = loadOperationPaths.remove(fileName);
                 if (operation != null) {
                     FileLoaderPriorityQueue queue = operation.getQueue();
-                    queue.cancel(operation);
+                    if (queue != null) {
+                        queue.cancel(operation);
+                    }
                 }
             });
-//            if (removed && document != null) {
-//                AndroidUtilities.runOnUIThread(() -> {
-//                    getNotificationCenter().postNotificationName(NotificationCenter.onDownloadingFilesChanged);
-//                });
-//            }
         }
     }
 
@@ -930,10 +957,13 @@ public class FileLoader extends BaseController {
                 priorityChanged = true;
                 operation.setPriority(priority);
             }
-            operation.getQueue().add(operation);
+            FileLoaderPriorityQueue queue = operation.getQueue();
+            if (queue != null) {
+                queue.add(operation);
+            }
             operation.updateProgress();
-            if (priorityChanged) {
-                operation.getQueue().checkLoadingOperations();
+            if (queue != null && (priorityChanged || stream != null)) {
+                queue.checkLoadingOperations(stream != null || priority >= FileLoaderPriorityQueue.PRIORITY_VALUE_MAX);
             }
 //            FileLog.d("load operation update position fileName=" + finalFileName + " position in queue " + operation.getPositionInQueue() + " preloadFinish " + operation.isPreloadFinished() + " priority=" + operation.getPriority());
             return operation;
@@ -1061,10 +1091,12 @@ public class FileLoader extends BaseController {
             @Override
             public void didPreFinishLoading(FileLoadOperation operation, File finalFile) {
                 FileLoaderPriorityQueue queue = operation.getQueue();
-                fileLoaderQueue.postRunnable(() -> {
-                    operation.preFinished = true;
-                    queue.checkLoadingOperations();
-                });
+                if (queue != null) {
+                    fileLoaderQueue.postRunnable(() -> {
+                        operation.preFinished = true;
+                        queue.checkLoadingOperations(true);
+                    });
+                }
             }
 
             @Override
@@ -1145,7 +1177,7 @@ public class FileLoader extends BaseController {
         }
 
         loaderQueue.add(operation);
-        loaderQueue.checkLoadingOperations(operation.isStory && priority >= FileLoaderPriorityQueue.PRIORITY_VALUE_MAX);
+        loaderQueue.checkLoadingOperations(stream != null || priority >= FileLoaderPriorityQueue.PRIORITY_VALUE_MAX || loaderQueue.getCount() <= 1);
 
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("create load operation fileName=" + finalFileName + " documentName=" + getDocumentFileName(document) + " size=" + AndroidUtilities.formatFileSize(operation.totalBytesCount) + " position in queue " + operation.getPositionInQueue() + " account=" + currentAccount + " cacheType=" + cacheType + " priority=" + operation.getPriority() + " stream=" + stream);
@@ -1224,6 +1256,8 @@ public class FileLoader extends BaseController {
         String fileName;
         if (location != null) {
             fileName = getAttachFileName(location, locationExt);
+        } else if (secureDocument != null) {
+            fileName = getAttachFileName(secureDocument);
         } else if (document != null) {
             fileName = getAttachFileName(document);
         } else if (webDocument != null) {
@@ -1283,9 +1317,9 @@ public class FileLoader extends BaseController {
 
     private void checkDownloadQueue(FileLoadOperation operation, FileLoaderPriorityQueue queue, long delay) {
         fileLoaderQueue.postRunnable(() -> {
-            if (queue.remove(operation)) {
-                loadOperationPaths.remove(operation.getFileName());
-                queue.checkLoadingOperations(operation.isStory);
+            if (queue != null && queue.remove(operation)) {
+                loadOperationPaths.remove(operation.getFileName(), operation);
+                queue.checkLoadingOperations(true);
             }
         }, delay);
     }
@@ -1462,8 +1496,10 @@ public class FileLoader extends BaseController {
                 } else {
                     dir = getDirectory(type = MEDIA_DIR_IMAGE);
                 }
-                documentId = photoSize.location.volume_id;
-                dcId = photoSize.location.dc_id + (photoSize.location.local_id << 16);
+                if (photoSize.location != null) {
+                    documentId = photoSize.location.volume_id;
+                    dcId = photoSize.location.dc_id + (photoSize.location.local_id << 16);
+                }
             } else if (attach instanceof TLRPC.TL_videoSize) {
                 TLRPC.TL_videoSize videoSize = (TLRPC.TL_videoSize) attach;
                 if (videoSize.location == null || videoSize.location.key != null || videoSize.location.volume_id == Integer.MIN_VALUE && videoSize.location.local_id < 0 || videoSize.size < 0) {
@@ -1471,8 +1507,10 @@ public class FileLoader extends BaseController {
                 } else {
                     dir = getDirectory(type = MEDIA_DIR_IMAGE);
                 }
-                documentId = videoSize.location.volume_id;
-                dcId = videoSize.location.dc_id + (videoSize.location.local_id << 16);
+                if (videoSize.location != null) {
+                    documentId = videoSize.location.volume_id;
+                    dcId = videoSize.location.dc_id + (videoSize.location.local_id << 16);
+                }
             } else if (attach instanceof TLRPC.FileLocation) {
                 TLRPC.FileLocation fileLocation = (TLRPC.FileLocation) attach;
                 if (fileLocation.key != null || fileLocation.volume_id == Integer.MIN_VALUE && fileLocation.local_id < 0) {
@@ -1862,20 +1900,20 @@ public class FileLoader extends BaseController {
     }
 
     public static boolean copyFile(InputStream sourceFile, File destFile, int maxSize) throws IOException {
-        FileOutputStream out = new FileOutputStream(destFile);
-        byte[] buf = new byte[4096];
-        int len;
-        int totalLen = 0;
-        while ((len = sourceFile.read(buf)) > 0) {
-            Thread.yield();
-            out.write(buf, 0, len);
-            totalLen += len;
-            if (maxSize > 0 && totalLen >= maxSize) {
-                break;
+        try (FileOutputStream out = new FileOutputStream(destFile)) {
+            byte[] buf = new byte[32768];
+            int len;
+            int totalLen = 0;
+            while ((len = sourceFile.read(buf)) > 0) {
+                Thread.yield();
+                out.write(buf, 0, len);
+                totalLen += len;
+                if (maxSize > 0 && totalLen >= maxSize) {
+                    break;
+                }
             }
+            out.getFD().sync();
         }
-        out.getFD().sync();
-        out.close();
         return true;
     }
 
