@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.plugins.utils
 
+import org.telegram.tlgen.TLGen_BotInfo
 import org.telegram.tlgen.TLGen_Chat
 import org.telegram.tlgen.TLGen_ChatFull
 import org.telegram.tlgen.TLGen_User

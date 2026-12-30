@@ -360,8 +360,8 @@ public class ChatObject {
 //            TLMethod_phone_getGroupCallStreamChannels getGroupCallStreamChannels = new TLMethod_phone_getGroupCallStreamChannels();
 //            getGroupCallStreamChannels.call = getInputGroupCall();
 //            currentAccount.getConnectionsManager().sendRequest(getGroupCallStreamChannels, (response, error, timestamp) -> {
-//                if (response instanceof TLRPC.TL_phone_groupCallStreamChannels) {
-//                    TLRPC.TL_phone_groupCallStreamChannels streamChannels = (TLRPC.TL_phone_groupCallStreamChannels) response;
+//                if (response instanceof TLGen_phone_GroupCallStreamChannels) {
+//                    TLGen_phone_GroupCallStreamChannels streamChannels = (TLGen_phone_GroupCallStreamChannels) response;
 //                    createRtmpStreamParticipant(streamChannels.channels);
 //                    loadedRtmpStreamParticipant = true;
 //                }

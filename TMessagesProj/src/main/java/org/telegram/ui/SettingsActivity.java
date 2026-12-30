@@ -216,10 +216,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     }
 
     private void loadSessionsCount() {
-        TL_account.getAuthorizations req = new TL_account.getAuthorizations();
+        TLMethod_account_getAuthorizations req = new TLMethod_account_getAuthorizations();
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (error == null) {
-                TL_account.authorizations res = (TL_account.authorizations) response;
+                TLGen_account_Authorizations res = (TLGen_account_Authorizations) response;
                 int count = res.authorizations.size();
                 if (getMessagesController().lastKnownSessionsCount != count) {
                     getMessagesController().lastKnownSessionsCount = count;

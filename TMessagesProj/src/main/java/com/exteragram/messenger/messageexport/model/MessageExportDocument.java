@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.messageexport.model;
 
+import org.telegram.tlgen.TLGen_RichMessage;
 import org.telegram.tlgen.TLGen_MessageFwdHeader;
 import org.telegram.tlgen.TLGen_Peer_peerChannel;
 import android.util.SparseArray;
@@ -371,7 +372,7 @@ public final class MessageExportDocument {
         owner.entities = new ArrayList<>(source.messageOwner.entities);
         owner.voiceTranscriptionOpen = false;
         if (owner.rich_message != null) {
-            TL_iv.RichMessage richMessage = TLObject.deepCopy(owner.rich_message, TL_iv.RichMessage::TLdeserialize);
+            TLGen_RichMessage richMessage = TLObject.deepCopy(owner.rich_message, TLGen_RichMessage::TLdeserialize);
             if (richMessage != null) {
                 owner.rich_message = richMessage;
             }

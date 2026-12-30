@@ -17904,7 +17904,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         setRichDraftPreview(rich);
     }
 
-    private TL_iv.RichMessage buildAiRichInsert(TL_iv.RichMessage richMessage, String prompt) {
+    private TLGen_RichMessage buildAiRichInsert(TLGen_RichMessage richMessage, String prompt) {
         if (richMessage == null || editingMessageObject != null || parentFragment != null && parentFragment.isSecretChat()) {
             return null;
         }
@@ -17915,7 +17915,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!messagesController.richEditorAvailable() || !messagesController.richEditorAllowed()) {
             return null;
         }
-        final TL_iv.RichMessage result = new TL_iv.RichMessage();
+        final TLGen_RichMessage result = new TLGen_RichMessage();
         result.rtl = richMessage.rtl;
         result.photos = new ArrayList<>(richMessage.photos);
         result.documents = new ArrayList<>(richMessage.documents);
@@ -17937,9 +17937,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         return result;
     }
 
-    public void insertAiResponse(String prompt, CharSequence response, TL_iv.RichMessage richMessage) {
+    public void insertAiResponse(String prompt, CharSequence response, TLGen_RichMessage richMessage) {
         if (richDraftPreview != null) {
-            final TL_iv.RichMessage rich = buildAiRichInsert(richMessage, prompt);
+            final TLGen_RichMessage rich = buildAiRichInsert(richMessage, prompt);
             if (rich != null) {
                 saveRichDraft(rich);
                 return;

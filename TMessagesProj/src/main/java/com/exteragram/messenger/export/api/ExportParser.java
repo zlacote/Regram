@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_account_Authorizations;
+import org.telegram.tlgen.TLGen_account_WebAuthorizations;
+import org.telegram.tlgen.TLGen_contacts_TopPeers;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_Chat_channel;
 import org.telegram.tlgen.TLGen_Chat_channelForbidden;
@@ -1105,7 +1108,7 @@ public final class ExportParser {
         return result;
     }
 
-    public static boolean appendTopPeers(ExportData.ContactsList to, TLRPC.contacts_TopPeers data) {
+    public static boolean appendTopPeers(ExportData.ContactsList to, TLGen_contacts_TopPeers data) {
         if (data instanceof TLGen_contacts_TopPeers_topPeersDisabled) {
             return true;
         }
@@ -1148,7 +1151,7 @@ public final class ExportParser {
         return indices;
     }
 
-    public static ExportData.SessionsList parseSessionsList(TL_account.authorizations sessions, TL_account.webAuthorizations webSessions) {
+    public static ExportData.SessionsList parseSessionsList(TLGen_account_Authorizations sessions, TLGen_account_WebAuthorizations webSessions) {
         ExportData.SessionsList result = new ExportData.SessionsList();
         result.list.addAll(sessions.authorizations);
         if (webSessions != null) {

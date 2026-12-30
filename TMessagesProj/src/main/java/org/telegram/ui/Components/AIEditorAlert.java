@@ -1867,7 +1867,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             fixedText = loadingText;
         }
 
-        final Utilities.Callback2<TLRPC.TL_composedMessageWithAI, TLRPC.TL_error> onResult = (res, err) -> {
+        final Utilities.Callback2<TLGen_messages_ComposedMessageWithAI, TLRPC.TL_error> onResult = (res, err) -> {
             requestId = -1;
             aiFallbackCancel = null;
 

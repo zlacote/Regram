@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_Bool;
+import org.telegram.tlgen.TLGen_MessageRange;
 import org.telegram.tlgen.TLGen_InputFileLocation;
 import org.telegram.tlgen.TLGen_messages_Chats;
 import org.telegram.tgnet.InputSerializedData;
@@ -96,7 +98,7 @@ public final class TakeoutRequests {
 
         @Override
         public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return TLRPC.Bool.TLdeserialize(stream, constructor, exception);
+            return TLGen_Bool.TLdeserialize(stream, constructor, exception);
         }
 
         @Override
@@ -129,7 +131,7 @@ public final class TakeoutRequests {
     public static class TL_invokeWithMessagesRange extends TLObject {
         public static final int constructor = 0x365275f2;
 
-        public TLRPC.TL_messageRange range;
+        public TLGen_MessageRange range;
         public TLObject query;
 
         @Override
@@ -150,7 +152,7 @@ public final class TakeoutRequests {
 
         @Override
         public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return Vector.TLDeserialize(stream, constructor, exception, TLRPC.TL_messageRange::TLdeserialize);
+            return Vector.TLDeserialize(stream, constructor, exception, TLGen_MessageRange::TLdeserialize);
         }
 
         @Override

@@ -9537,7 +9537,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
         private void handleError(String errorText) {
             if (errorText.contains("SESSION_PASSWORD_NEEDED")) {
-                TL_account.getPassword req = new TL_account.getPassword();
+                TLMethod_account_getPassword req = new TLMethod_account_getPassword();
                 passwordRequestId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                     passwordRequestId = 0;
                     if (currentViewNum != VIEW_QR_CODE_LOGIN && currentViewNum != VIEW_PASSWORD) {
@@ -9545,7 +9545,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     }
                     showDoneButton(false, true);
                     if (error == null) {
-                        TL_account.Password password = (TL_account.Password) response;
+                        TLGen_account_Password password = (TLGen_account_Password) response;
                         if (!TwoStepVerificationActivity.canHandleCurrentPassword(password, true)) {
                             AlertsCreator.showUpdateAppAlert(getParentActivity(), getString(R.string.UpdateAppAlert), true);
                             return;

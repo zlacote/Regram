@@ -605,7 +605,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
         dismiss(context, false);
     }
 
-    private static void releaseCall(TL_phone.PhoneCall call) {
+    private static void releaseCall(TLGen_phone_PhoneCall call) {
         if (call != null && VoIPService.callIShouldHavePutIntoIntent != null && VoIPService.callIShouldHavePutIntoIntent.id == call.id) {
             VoIPService.callIShouldHavePutIntoIntent = null;
         }

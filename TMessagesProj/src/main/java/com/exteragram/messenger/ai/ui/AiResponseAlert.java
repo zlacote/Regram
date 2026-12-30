@@ -14,6 +14,15 @@
 
 package com.exteragram.messenger.ai.ui;
 
+import org.telegram.tlgen.TLGen_PageListItem;
+import org.telegram.tlgen.TLGen_PageListItem_pageListItemBlocks;
+import org.telegram.tlgen.TLGen_PageListItem_pageListItemText;
+import org.telegram.tlgen.TLGen_PageListOrderedItem;
+import org.telegram.tlgen.TLGen_PageListOrderedItem_pageListOrderedItemBlocks;
+import org.telegram.tlgen.TLGen_PageListOrderedItem_pageListOrderedItemText;
+import org.telegram.tlgen.TLGen_PageTableCell;
+import org.telegram.tlgen.TLGen_PageTableRow;
+import org.telegram.tlgen.TLGen_RichMessage;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
@@ -139,11 +148,11 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
     private String prompt;
     private String imagePath;
     private CharSequence currentResponse;
-    private TL_iv.RichMessage currentRichMessage;
+    private TLGen_RichMessage currentRichMessage;
     private String pendingMarkdown;
     private boolean parsingMarkdown;
     private int parseGeneration;
-    private Utilities.Callback3<String, CharSequence, TL_iv.RichMessage> onInsertPress;
+    private Utilities.Callback3<String, CharSequence, TLGen_RichMessage> onInsertPress;
     private Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress;
     private BaseFragment fragment;
     private String currentRequestId;
@@ -342,11 +351,11 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
         };
     }
 
-    public static AiResponseAlert showAlert(BaseFragment fragment, Client client, String text, boolean useHistory, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss, Utilities.Callback3<String, CharSequence, TL_iv.RichMessage> onInsertPress) {
+    public static AiResponseAlert showAlert(BaseFragment fragment, Client client, String text, boolean useHistory, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss, Utilities.Callback3<String, CharSequence, TLGen_RichMessage> onInsertPress) {
         return showAlert(fragment, client, text, null, useHistory, noforwards, onLinkPress, onDismiss, onInsertPress);
     }
 
-    public static AiResponseAlert showAlert(BaseFragment fragment, Client client, String text, String imagePath, boolean useHistory, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss, Utilities.Callback3<String, CharSequence, TL_iv.RichMessage> onInsertPress) {
+    public static AiResponseAlert showAlert(BaseFragment fragment, Client client, String text, String imagePath, boolean useHistory, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss, Utilities.Callback3<String, CharSequence, TLGen_RichMessage> onInsertPress) {
         AiResponseAlert alert = new AiResponseAlert(fragment.getContext(), client, text, imagePath, useHistory, fragment.getResourceProvider()) {
             @Override
             public void dismiss() {
@@ -617,7 +626,7 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
         pendingMarkdown = null;
         parsingMarkdown = true;
         Utilities.globalQueue.postRunnable(() -> {
-            final TL_iv.RichMessage richMessage = parseMarkdown(source);
+            final TLGen_RichMessage richMessage = parseMarkdown(source);
             AndroidUtilities.runOnUIThread(() -> {
                 parsingMarkdown = false;
                 if (generation != parseGeneration) {
@@ -632,8 +641,8 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
         });
     }
 
-    private static TL_iv.RichMessage parseMarkdown(String source) {
-        final TL_iv.RichMessage richMessage = new TL_iv.RichMessage();
+    private static TLGen_RichMessage parseMarkdown(String source) {
+        final TLGen_RichMessage richMessage = new TLGen_RichMessage();
         try {
             MarkdownParser.parse(source, richMessage.blocks);
         } catch (Throwable t) {
@@ -658,24 +667,24 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
                 details.title = linkify(details.title);
                 linkifyBlocks(details.blocks);
             } else if (block instanceof TL_iv.pageBlockList bulletList) {
-                for (TL_iv.PageListItem item : bulletList.items) {
-                    if (item instanceof TL_iv.TL_pageListItemText textItem) {
+                for (TLGen_PageListItem item : bulletList.items) {
+                    if (item instanceof TLGen_PageListItem_pageListItemText textItem) {
                         textItem.text = linkify(textItem.text);
-                    } else if (item instanceof TL_iv.TL_pageListItemBlocks blocksItem) {
+                    } else if (item instanceof TLGen_PageListItem_pageListItemBlocks blocksItem) {
                         linkifyBlocks(blocksItem.blocks);
                     }
                 }
             } else if (block instanceof TL_iv.pageBlockOrderedList orderedList) {
-                for (TL_iv.PageListOrderedItem item : orderedList.items) {
-                    if (item instanceof TL_iv.TL_pageListOrderedItemText textItem) {
+                for (TLGen_PageListOrderedItem item : orderedList.items) {
+                    if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemText textItem) {
                         textItem.text = linkify(textItem.text);
-                    } else if (item instanceof TL_iv.TL_pageListOrderedItemBlocks blocksItem) {
+                    } else if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemBlocks blocksItem) {
                         linkifyBlocks(blocksItem.blocks);
                     }
                 }
             } else if (block instanceof TL_iv.pageBlockTable table) {
-                for (TL_iv.pageTableRow row : table.rows) {
-                    for (TL_iv.pageTableCell cell : row.cells) {
+                for (TLGen_PageTableRow row : table.rows) {
+                    for (TLGen_PageTableCell cell : row.cells) {
                         cell.text = linkify(cell.text);
                     }
                 }
@@ -774,7 +783,7 @@ public class AiResponseAlert extends BottomSheet implements NotificationCenter.N
         this.onLinkPress = onLinkPress;
     }
 
-    private void setOnInsertPress(Utilities.Callback3<String, CharSequence, TL_iv.RichMessage> onInsertPress) {
+    private void setOnInsertPress(Utilities.Callback3<String, CharSequence, TLGen_RichMessage> onInsertPress) {
         this.onInsertPress = onInsertPress;
     }
 

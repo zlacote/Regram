@@ -14,6 +14,15 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_MessageRange;
+import org.telegram.tlgen.TLGen_account_Authorizations;
+import org.telegram.tlgen.TLGen_account_WebAuthorizations;
+import org.telegram.tlgen.TLGen_contacts_TopPeers;
+import org.telegram.tlgen.TLGen_stories_Stories;
+import org.telegram.tlgen.TLMethod_account_getAuthorizations;
+import org.telegram.tlgen.TLMethod_account_getWebAuthorizations;
+import org.telegram.tlgen.TLMethod_stories_getStoriesArchive;
+import org.telegram.tlgen.TLMethod_stories_getStoriesByID;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_InputChannel_inputChannel;
 import org.telegram.tlgen.TLGen_InputChannel_inputChannelFromMessage;
@@ -250,7 +259,7 @@ public class ExportApi {
     private final DispatchQueue queue;
     private final Listener listener;
     private final HashSet<Integer> requests = new HashSet<>();
-    private final ArrayList<TLRPC.TL_messageRange> splits = new ArrayList<>();
+    private final ArrayList<TLGen_MessageRange> splits = new ArrayList<>();
     private final HashMap<Long, ExportData.Document> resolvedCustomEmoji = new HashMap<>();
     private final LinkedHashSet<Long> unresolvedCustomEmoji = new LinkedHashSet<>();
     private final Map<String, String> fileCache = new LinkedHashMap<>(16, 0.75f, false) {
@@ -483,8 +492,8 @@ public class ExportApi {
         return request;
     }
 
-    private TL_stories.TL_stories_getStoriesArchive storiesRequest(int offsetId, int limit) {
-        TL_stories.TL_stories_getStoriesArchive request = new TL_stories.TL_stories_getStoriesArchive();
+    private TLMethod_stories_getStoriesArchive storiesRequest(int offsetId, int limit) {
+        TLMethod_stories_getStoriesArchive request = new TLMethod_stories_getStoriesArchive();
         request.peer = new TLGen_InputPeer_inputPeerSelf();
         request.offset_id = offsetId;
         request.limit = limit;
@@ -508,7 +517,7 @@ public class ExportApi {
 
     private void requestStoriesCount() {
         mainRequest(storiesRequest(0, 0), response -> {
-            if (!(response instanceof TL_stories.TL_stories_stories stories)) {
+            if (!(response instanceof TLGen_stories_Stories stories)) {
                 error("Unexpected stories response.");
                 return;
             }
@@ -541,13 +550,13 @@ public class ExportApi {
             splits.clear();
             if (response instanceof Vector<?> vector) {
                 for (Object object : vector.objects) {
-                    if (object instanceof TLRPC.TL_messageRange range) {
+                    if (object instanceof TLGen_MessageRange range) {
                         splits.add(range);
                     }
                 }
             }
             if (splits.isEmpty()) {
-                TLRPC.TL_messageRange range = new TLRPC.TL_messageRange();
+                TLGen_MessageRange range = new TLGen_MessageRange();
                 range.min_id = 1;
                 range.max_id = Integer.MAX_VALUE;
                 splits.add(range);
@@ -935,7 +944,7 @@ public class ExportApi {
         storiesProcess.handleSlice = slice;
         storiesProcess.finish = finish;
         mainRequest(storiesRequest(storiesProcess.offsetId, STORIES_SLICE_LIMIT), response -> {
-            if (!(response instanceof TL_stories.TL_stories_stories stories)) {
+            if (!(response instanceof TLGen_stories_Stories stories)) {
                 error("Unexpected stories response.");
                 return;
             }
@@ -946,7 +955,7 @@ public class ExportApi {
         });
     }
 
-    private void handleStoriesSlice(TL_stories.TL_stories_stories stories) {
+    private void handleStoriesSlice(TLGen_stories_Stories stories) {
         ExportData.StoriesSlice slice = ExportParser.parseStoriesSlice(stories.stories, storiesProcess.processed);
         if (slice.lastId == 0) {
             storiesProcess.lastSlice = true;
@@ -1000,7 +1009,7 @@ public class ExportApi {
             return;
         }
         mainRequest(storiesRequest(storiesProcess.offsetId, STORIES_SLICE_LIMIT), response -> {
-            if (!(response instanceof TL_stories.TL_stories_stories stories)) {
+            if (!(response instanceof TLGen_stories_Stories stories)) {
                 error("Unexpected stories response.");
                 return;
             }
@@ -1114,7 +1123,7 @@ public class ExportApi {
         request.offset = contactsProcess.topPeersOffset;
         request.limit = TOP_PEER_SLICE_LIMIT;
         mainRequest(request, response -> {
-            if (!(response instanceof TLRPC.contacts_TopPeers topPeers) || !ExportParser.appendTopPeers(contactsProcess.result, topPeers)) {
+            if (!(response instanceof TLGen_contacts_TopPeers topPeers) || !ExportParser.appendTopPeers(contactsProcess.result, topPeers)) {
                 error("Unexpected data in ApiWrap::requestTopPeersSlice.");
                 return;
             }
@@ -1140,13 +1149,13 @@ public class ExportApi {
     }
 
     public void requestSessions(Utilities.Callback<ExportData.SessionsList> done) {
-        mainRequest(new TL_account.getAuthorizations(), response -> {
-            if (!(response instanceof TL_account.authorizations authorizations)) {
+        mainRequest(new TLMethod_account_getAuthorizations(), response -> {
+            if (!(response instanceof TLGen_account_Authorizations authorizations)) {
                 error("Unexpected sessions response.");
                 return;
             }
-            mainRequest(new TL_account.getWebAuthorizations(), webResponse -> {
-                TL_account.webAuthorizations web = webResponse instanceof TL_account.webAuthorizations w ? w : null;
+            mainRequest(new TLMethod_account_getWebAuthorizations(), webResponse -> {
+                TLGen_account_WebAuthorizations web = webResponse instanceof TLGen_account_WebAuthorizations w ? w : null;
                 done.run(ExportParser.parseSessionsList(authorizations, web));
             });
         });
@@ -1765,12 +1774,12 @@ public class ExportApi {
             return true;
         };
         if (origin.storyId() != 0) {
-            TL_stories.TL_stories_getStoriesByID request = new TL_stories.TL_stories_getStoriesByID();
+            TLMethod_stories_getStoriesByID request = new TLMethod_stories_getStoriesByID();
             request.peer = new TLGen_InputPeer_inputPeerSelf();
             request.id.add(origin.storyId());
             fileProcess.requestId = mainRequest(request, response -> {
                 fileProcess.requestId = 0;
-                ExportData.StoriesSlice stories = response instanceof TL_stories.TL_stories_stories result
+                ExportData.StoriesSlice stories = response instanceof TLGen_stories_Stories result
                         ? ExportParser.parseStoriesSlice(result.stories, 0)
                         : new ExportData.StoriesSlice();
                 for (ExportData.Story story : stories.list) {

@@ -5029,7 +5029,7 @@ public class StoriesController {
                     lastCollections.clear();
                     lastCollections.addAll(albums);
 
-                    /*for (TL_stories.StoryAlbum collection : collections) {
+                    /*for (TLGen_StoryAlbum collection : collections) {
                         StoriesList list = getListById(collection.album_id);
                         if (list != null) continue;
                         list = new StoriesList(currentAccount, dialogId, collection.album_id, false);

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.ai;
 
+import org.telegram.tlgen.TLGen_messages_ComposedMessageWithAI;
 import org.telegram.tlgen.TLMethod_messages_composeMessageWithAI;
 import android.text.TextUtils;
 
@@ -25,7 +26,6 @@ import com.exteragram.messenger.ai.network.GenerationCallback;
 
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_aicompose;
 
 import java.util.Locale;
 
@@ -58,11 +58,11 @@ public final class TelegramAiReplacement {
             TLMethod_messages_composeMessageWithAI req,
             @Nullable TL_aicompose.AiComposeTone selectedTone,
             @Nullable String fromLang,
-            Utilities.Callback<TLRPC.TL_composedMessageWithAI> onResult,
+            Utilities.Callback<TLGen_messages_ComposedMessageWithAI> onResult,
             Utilities.Callback2<Integer, String> onError
     ) {
         return run(buildComposeTask(req, selectedTone, fromLang), req.text.text, text -> {
-            TLRPC.TL_composedMessageWithAI res = new TLRPC.TL_composedMessageWithAI();
+            TLGen_messages_ComposedMessageWithAI res = new TLGen_messages_ComposedMessageWithAI();
             res.result_text = text;
             onResult.run(res);
         }, onError);

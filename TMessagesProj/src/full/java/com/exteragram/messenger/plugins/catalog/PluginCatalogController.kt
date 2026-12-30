@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.plugins.catalog
 
+import org.telegram.tlgen.TLGen_chatlists_ChatlistInvite
+import org.telegram.tlgen.TLMethod_chatlists_checkChatlistInvite
 import org.telegram.tlgen.TLGen_Chat
 import org.telegram.tlgen.TLGen_InputPeer
 import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterDocument
@@ -146,7 +148,7 @@ class PluginCatalogController private constructor(private val account: Int) :
         resolvingFolder = true
         postUpdate(ALL_REPOSITORIES)
 
-        val req = TL_chatlists.TL_chatlists_checkChatlistInvite()
+        val req = TLMethod_chatlists_checkChatlistInvite()
         req.slug = TRUSTED_FOLDER_SLUG
         ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
@@ -154,7 +156,7 @@ class PluginCatalogController private constructor(private val account: Int) :
                 val chats: ArrayList<TLGen_Chat>
                 val users: ArrayList<TLGen_User>
                 when (response) {
-                    is TL_chatlists.TL_chatlists_chatlistInvite -> {
+                    is TLGen_chatlists_ChatlistInvite -> {
                         peers = response.peers
                         chats = response.chats
                         users = response.users

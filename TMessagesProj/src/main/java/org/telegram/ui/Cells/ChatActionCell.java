@@ -923,7 +923,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
                 MessageObject messageObject = currentMessageObject.replyMessageObject;
                 if (messageObject != null && messageObject.messageOwner.reply_markup != null) {
                     for (int a = 0; a < messageObject.messageOwner.reply_markup.rows.size(); a++) {
-                        TLRPC.TL_keyboardButtonRow row = messageObject.messageOwner.reply_markup.rows.get(a);
+                        TLGen_KeyboardButtonRow row = messageObject.messageOwner.reply_markup.rows.get(a);
                         for (int b = 0; b < row.buttons.size(); b++) {
                             TLRPC.KeyboardButton button = row.buttons.get(b);
                             if (button instanceof TLRPC.TL_keyboardButtonGame && button.game_id == currentMessageObject.messageOwner.action.game_id) {
