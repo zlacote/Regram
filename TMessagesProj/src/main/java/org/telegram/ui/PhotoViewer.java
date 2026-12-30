@@ -10962,7 +10962,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             pickerViewSendButton.invalidate();
         }
         if (checkImageView != null) {
-            checkImageView.setColor(getThemedColor(Theme.key_chat_editMediaButton), Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : 0xffffffff);
+            checkImageView.setColor(color, Theme.isCurrentThemeMonet(resourcesProvider) ? getThemedColor(Theme.key_chats_actionIcon) : 0xffffffff);
         }
         PorterDuffColorFilter filter = getEditMediaButtonColorFilter();
         if (paintItem != null && paintItem.getColorFilter() != null) {
@@ -12323,17 +12323,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 canvas.drawBitmap(thumb, null, dstRect, bitmapPaint);
                 canvas.drawBitmap(bitmap, null, dstRect, bitmapPaint);
             }
-            FileOutputStream stream = new FileOutputStream(new File(finalPath));
-            dst.compress(format, size == thumbSize ? 83 : 87, stream);
             try {
-                stream.close();
-            } catch (Exception e) {
-                FileLog.e(e);
+                try (FileOutputStream stream = new FileOutputStream(new File(finalPath))) {
+                    dst.compress(format, size == thumbSize ? 83 : 87, stream);
+                }
+            } finally {
+                if (recycle) {
+                    thumb.recycle();
+                }
+                dst.recycle();
             }
-            if (recycle) {
-                thumb.recycle();
-            }
-            dst.recycle();
         } catch (Throwable e) {
             FileLog.e(e);
         }
@@ -19213,10 +19212,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     predictiveBackActive = false;
                     predictiveBackProgress = 0;
                     predictiveBackTranslationX = 0;
-                    dispatcher.registerOnBackInvokedCallback(
-                        OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                        PredictiveBackAnimationHelper.isEnabled() ? createPredictiveBackCallback(onBackInvoked) : onBackInvoked
-                    );
+                    unregisterOnBackInvokedCallback();
+                    final OnBackInvokedCallback callback = PredictiveBackAnimationHelper.isEnabled() ? createPredictiveBackCallback(onBackInvoked) : onBackInvoked;
+                    backInvokedCallback = callback;
+                    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
                 }
             }
         } catch (Exception e) {
