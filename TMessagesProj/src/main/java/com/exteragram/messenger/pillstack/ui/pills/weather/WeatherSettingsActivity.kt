@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.pillstack.ui.pills.weather
 
+import org.telegram.tlgen.TLGen_ChannelLocation_channelLocation
+import org.telegram.tlgen.TLGen_GeoPoint
+import org.telegram.tlgen.TLGen_GeoPoint_geoPoint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -72,7 +75,7 @@ class WeatherSettingsActivity : BasePreferencesActivity() {
     private lateinit var mapMarker: View
     private var mapLoadingDrawable: ClipRoundedDrawable? = null
     private lateinit var mapPreview: BackupImageView
-    private var currentGeo: TLRPC.GeoPoint? = null
+    private var currentGeo: TLGen_GeoPoint? = null
     private lateinit var addressContainer: FrameLayout
     private lateinit var addressText: TextView
 
@@ -147,7 +150,7 @@ class WeatherSettingsActivity : BasePreferencesActivity() {
 
         customWeatherLocation?.let { json ->
             try {
-                currentGeo = GSON.fromJson(json, TLRPC.TL_geoPoint::class.java)
+                currentGeo = GSON.fromJson(json, TLGen_GeoPoint_geoPoint::class.java)
             } catch (_: Exception) {
             }
         }
@@ -222,7 +225,7 @@ class WeatherSettingsActivity : BasePreferencesActivity() {
             ITEM_USE_CUSTOM_LOCATION -> {
                 if (useCurrentLocation) {
                     if (currentGeo == null) {
-                        currentGeo = TLRPC.TL_geoPoint().apply { // default is Moscow
+                        currentGeo = TLGen_GeoPoint_geoPoint().apply { // default is Moscow
                             lat = 55.7558
                             _long = 37.6173
                         }
@@ -248,7 +251,7 @@ class WeatherSettingsActivity : BasePreferencesActivity() {
     private fun openMapPicker() {
         val locationFragment = LocationActivity(ChatAttachAlertLocationLayout.LOCATION_TYPE_BIZ)
         currentGeo?.let { geo ->
-            val initialLocation = TLRPC.TL_channelLocation()
+            val initialLocation = TLGen_ChannelLocation_channelLocation()
             initialLocation.geo_point = geo
             initialLocation.address = customWeatherAddress
             locationFragment.setInitialLocation(initialLocation)

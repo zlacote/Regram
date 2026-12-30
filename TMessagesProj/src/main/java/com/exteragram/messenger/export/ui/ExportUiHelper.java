@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.export.ui;
 
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_Chat_channelForbidden;
+import org.telegram.tlgen.TLGen_Chat_chatForbidden;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -52,11 +55,11 @@ public final class ExportUiHelper {
     private ExportUiHelper() {
     }
 
-    public static boolean canExportHistory(TLRPC.Chat chat, boolean topic) {
+    public static boolean canExportHistory(TLGen_Chat chat, boolean topic) {
         if (chat == null) {
             return !topic;
         }
-        if (chat instanceof TLRPC.TL_chatForbidden || chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
+        if (chat instanceof TLGen_Chat_chatForbidden || chat instanceof TLGen_Chat_channelForbidden || chat.kicked) {
             return false;
         }
         return !topic || ChatObject.isForum(chat) && !ChatObject.isMonoForum(chat);

@@ -1199,7 +1199,7 @@ public class TranslateController extends BaseController {
             return;
         }
 
-        final TLRPC.TL_messages_summarizeText req = new TLRPC.TL_messages_summarizeText();
+        final TLMethod_messages_summarizeText req = new TLMethod_messages_summarizeText();
         req.peer = MessagesController.getInstance(currentAccount).getInputPeer(message.getDialogId());
         req.id = messageId;
         if (language != null) {
@@ -1643,7 +1643,7 @@ public class TranslateController extends BaseController {
                     return;
                 }
 
-                final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
+                final TLMethod_messages_translateText req = new TLMethod_messages_translateText();
                 req.flags |= 2;
                 req.text = pollSources;
                 if (newsDialogs.contains(dialogId)) req.ref = NEWS_REF;

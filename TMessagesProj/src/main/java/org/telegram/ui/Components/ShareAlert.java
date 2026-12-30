@@ -2330,7 +2330,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     hasCaption = true;
                 }
                 if (messageObject.messageOwner.fwd_from != null) {
-                    TLRPC.MessageFwdHeader header = messageObject.messageOwner.fwd_from;
+                    TLGen_MessageFwdHeader header = messageObject.messageOwner.fwd_from;
                     if (header.from_id == null && !hiddenSendersName.contains(header.from_name)) {
                         hiddenSendersName.add(header.from_name);
                     }
@@ -2344,7 +2344,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                 if (object.isFromUser()) {
                     uid = object.messageOwner.from_id.user_id;
                 } else {
-                    TLRPC.Chat chat = MessagesController.getInstance(object.currentAccount).getChat(object.messageOwner.peer_id.channel_id);
+                    TLGen_Chat chat = MessagesController.getInstance(object.currentAccount).getChat(object.messageOwner.peer_id.channel_id);
                     if (ChatObject.isChannel(chat) && chat.megagroup && object.isForwardedChannelPost()) {
                         uid = -object.messageOwner.fwd_from.from_id.channel_id;
                     } else {

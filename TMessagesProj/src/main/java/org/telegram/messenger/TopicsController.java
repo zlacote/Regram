@@ -763,7 +763,7 @@ public class TopicsController extends BaseController {
         return null;
     }
 
-    public CharSequence getTopicIconNameSafe(TLRPC.Chat chat, long topicId, TextPaint paint, Drawable[] drawableToSet) {
+    public CharSequence getTopicIconNameSafe(TLGen_Chat chat, long topicId, TextPaint paint, Drawable[] drawableToSet) {
         if (topicId != 0) {
             TLRPC.TL_forumTopic topic = findTopic(chat.id, topicId);
             if (topic != null) {

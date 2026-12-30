@@ -2995,8 +2995,8 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     @Override
                     public boolean didLongPressUserAvatar(ChatMessageCell cell, TLGen_User user, float touchX, float touchY) {
                         if (user != null && user.id != UserConfig.getInstance(currentAccount).getClientUserId()) {
-                            final TLRPC.User controllerUser = getMessagesController().getUser(user.id);
-                            final TLRPC.User previewUser = controllerUser != null ? controllerUser : user;
+                            final TLGen_User controllerUser = getMessagesController().getUser(user.id);
+                            final TLGen_User previewUser = controllerUser != null ? controllerUser : user;
                             final AvatarPreviewer.MenuItem[] menuItems = {AvatarPreviewer.MenuItem.OPEN_PROFILE, AvatarPreviewer.MenuItem.SEND_MESSAGE};
                             final TLGen_UserFull userFull = getMessagesController().getUserFull(previewUser.id);
                             final AvatarPreviewer.Data data;

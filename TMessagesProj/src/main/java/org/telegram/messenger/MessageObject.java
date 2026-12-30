@@ -12484,8 +12484,8 @@ public class MessageObject {
         return DialogObject.getPeerDialogId(messageOwner.fwd_from.from_id);
     }
 
-    public TLRPC.Peer getSignatureProfileAuthorPeer() {
-        final TLRPC.MessageFwdHeader fwd = messageOwner.fwd_from;
+    public TLGen_Peer getSignatureProfileAuthorPeer() {
+        final TLGen_MessageFwdHeader fwd = messageOwner.fwd_from;
         if (!isSaved || fwd == null) {
             return messageOwner.from_id;
         }

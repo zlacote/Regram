@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.utils.chats;
 
+import org.telegram.tlgen.TLGen_AvailableReaction;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
@@ -173,7 +174,7 @@ public class SwipeActionsHelper {
             reactionDrawable = animatedReaction;
             return;
         }
-        final TLRPC.TL_availableReaction available = emojicon != null
+        final TLGen_AvailableReaction available = emojicon != null
                 ? MediaDataController.getInstance(account).getReactionsMap().get(emojicon)
                 : null;
         if (available != null && available.center_icon != null) {

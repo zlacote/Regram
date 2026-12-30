@@ -796,7 +796,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             }
                             if (animateAvatar) {
                                 boolean crossfade = transitionViewHolder != null && transitionViewHolder.crossfadeToAvatarImage != null;
-                                TLRPC.Chat chat = null;
+                                TLGen_Chat chat = null;
                                 PeerStoriesView peerView = storiesViewPager.getCurrentPeerView();
                                 if (peerView != null && peerView.currentStory != null && peerView.currentStory.storyItem != null) {
                                     chat = MessagesController.getInstance(currentAccount).getChat(-peerView.currentStory.storyItem.dialogId);

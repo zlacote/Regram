@@ -4854,7 +4854,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	private void onTgVoipPreStop() {
 		/*if(BuildConfig.DEBUG){
 			String debugLog=controller.getDebugLog();
-			TLRPC.TL_phone_saveCallDebug req=new TLRPC.TL_phone_saveCallDebug();
+			TLMethod_phone_saveCallDebug req=new TLMethod_phone_saveCallDebug();
 			req.debug=new TLGen_DataJSON();
 			req.debug.data=debugLog;
 			req.peer=new TLGen_InputPhoneCall();

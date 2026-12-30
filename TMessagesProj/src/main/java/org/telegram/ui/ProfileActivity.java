@@ -2209,13 +2209,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return position == 0;
             }
             if (chatId != 0) {
-                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                TLGen_Chat chat = getMessagesController().getChat(chatId);
                 if (chat != null && chat.photo != null && chat.photo.photo_id != 0) {
                     return photo.id == chat.photo.photo_id;
                 }
                 return position == 0;
             }
-            TLRPC.User user = getMessagesController().getUser(userId != 0 ? userId : getUserConfig().getClientUserId());
+            TLGen_User user = getMessagesController().getUser(userId != 0 ? userId : getUserConfig().getClientUserId());
             if (user != null && user.photo != null && user.photo.photo_id != 0) {
                 return photo.id == user.photo.photo_id;
             }
@@ -2363,7 +2363,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (nowPlayingJob != null && nowPlayingJob.isActive()) {
             nowPlayingJob.cancel(null);
         }
-        TLRPC.User user = getMessagesController().getUser(userId);
+        TLGen_User user = getMessagesController().getUser(userId);
         if (user == null || (UserObject.isUserSelf(user) && !myProfile)) {
             return;
         }
@@ -6036,10 +6036,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 });
 
                 if (userId != 0 || chatId != 0) {
-                    ArrayList<TLRPC.InputStickerSet> inputSet = new ArrayList<>();
+                    ArrayList<TLGen_InputStickerSet> inputSet = new ArrayList<>();
 
-                    TLRPC.User user = getMessagesController().getUser(userId);
-                    TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                    TLGen_User user = getMessagesController().getUser(userId);
+                    TLGen_Chat chat = getMessagesController().getChat(chatId);
                     BadgeDTO badge = null;
 
                     if (chat != null) {
@@ -13156,7 +13156,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 nameTextView.setRightDrawable2(rightDrawable2);
 
                 if (badge != null && (rightDrawable1 == badgeDrawable || rightDrawable2 == badgeDrawable)) {
-                    TLRPC.Chat finalChat = chat;
+                    TLGen_Chat finalChat = chat;
                     Runnable badgeClickHandler = () -> {
                         BadgesController.INSTANCE.showBadgeBulletin(ProfileActivity.this, badge, finalChat, getResourceProvider(), currentAccount);
                     };
@@ -14912,11 +14912,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         long id = 0;
                         String dc = "";
                         if (userId != 0) {
-                            TLRPC.User user = getMessagesController().getUser(userId);
+                            TLGen_User user = getMessagesController().getUser(userId);
                             id = userId;
                             dc = ChatUtils.getInstance().getDC(user);
                         } else if (chatId != 0) {
-                            TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                            TLGen_Chat chat = getMessagesController().getChat(chatId);
                             if (ExteraConfig.getShowIdAndDc() == 2) {
                                 if (ChatObject.isChannel(chat)) {
                                     id = -1000000000000L - chat.id;

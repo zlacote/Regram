@@ -3225,7 +3225,7 @@ public class LocaleController {
         return formatUserStatus(currentAccount, user, isOnline, madeShorter, null);
     }
 
-    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter, boolean[] relative) {
+    public static String formatUserStatus(int currentAccount, TLGen_User user, boolean[] isOnline, boolean[] madeShorter, boolean[] relative) {
         if (user != null && user.status != null && user.status.expires == 0) {
             if (user.status instanceof TLGen_UserStatus_userStatusRecently) {
                 user.status.expires = user.status.by_me ? -1000 : -100;

@@ -7911,7 +7911,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean hasArchivedChatsActual() {
-        ArrayList<TLRPC.Dialog> list = dialogsByFolder.get(1);
+        ArrayList<TLGen_Dialog> list = dialogsByFolder.get(1);
         return list != null && !list.isEmpty();
     }
 
@@ -8958,7 +8958,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                         processUpdates(updates, false);
                                         if (forcePollResultsBeforeVoting) {
                                             for (int i = 0; i < updates.updates.size(); i++) {
-                                                TLRPC.Update update = updates.updates.get(i);
+                                                TLGen_Update update = updates.updates.get(i);
                                                 if (update instanceof TL_update.TL_updateMessagePoll messagePoll) {
                                                     if (messagePoll.poll_id == mediaPoll.poll.id && messagePoll.results != null && messagePoll.results.results.isEmpty() && messagePoll.results.total_voters > 0) {
                                                         AndroidUtilities.runOnUIThread(() -> fetchPollResultsBeforeVotingIfNeeded(messageObject, mediaPoll, SystemClock.elapsedRealtime(), messagePoll.results.total_voters));
@@ -15096,7 +15096,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 if (channelPts == 0 && (newDialogType == 2 || newDialogType == 3)) {
                     if (newDialogType == 3) {
-                        TLRPC.Chat chat = getChat(channelId);
+                        TLGen_Chat chat = getChat(channelId);
                         if (ChatObject.isNotInChat(chat) && !ChatObject.isMonoForum(chat)) {
                             getMessagesStorage().deleteChannelHistoryWithoutPts(channelId);
                         }
@@ -16385,8 +16385,8 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     // must be run from Utilities.stageQueue
-    public void processUpdates(TLRPC.Updates updates, boolean fromQueue) {
-        final TLRPC.Updates modifiedUpdates = hooks.executeUpdatesHook(
+    public void processUpdates(TLGen_Updates updates, boolean fromQueue) {
+        final TLGen_Updates modifiedUpdates = hooks.executeUpdatesHook(
                 updates.getClass().getSimpleName(),
                 currentAccount,
                 updates
@@ -16423,7 +16423,7 @@ public class MessagesController extends BaseController implements NotificationCe
         boolean needReceivedQueue = false;
         boolean updateStatus = false;
         if (updates instanceof TLGen_Updates_updateShort) {
-            TLRPC.Update update = updates.update;
+            TLGen_Update update = updates.update;
             ArrayList<TLGen_Update> arr = new ArrayList<>();
             arr.add(update);
             processUpdateArray(arr, null, null, false, updates.date);
@@ -16592,7 +16592,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (printUpdate) {
                             updatePrintingStrings();
                         }
-                        TLRPC.Updates finalUpdates = updates;
+                        TLGen_Updates finalUpdates = updates;
                         AndroidUtilities.runOnUIThread(() -> {
                             if (printUpdate) {
                                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_USER_PRINT);
@@ -17046,7 +17046,7 @@ public class MessagesController extends BaseController implements NotificationCe
             TLGen_Update baseUpdate = updates.get(c);
 
             // exteraGram
-            TLRPC.Update hookedUpdate = hooks.executeUpdateHook(baseUpdate.getClass().getSimpleName(), currentAccount, baseUpdate);
+            TLGen_Update hookedUpdate = hooks.executeUpdateHook(baseUpdate.getClass().getSimpleName(), currentAccount, baseUpdate);
             if (hookedUpdate == null) {
                 continue;
             }
@@ -18271,47 +18271,47 @@ public class MessagesController extends BaseController implements NotificationCe
                     svc.onSignalingData((TLGen_Update_updatePhoneCallSignalingData) baseUpdate);
                 }
 //            } else if (
-//                baseUpdate instanceof TLRPC.TL_updateStickerSets ||
-//                baseUpdate instanceof TLRPC.TL_updateStickerSetsOrder ||
-//                baseUpdate instanceof TLRPC.TL_updateNewStickerSet ||
-//                baseUpdate instanceof TLRPC.TL_updateDraftMessage ||
-//                baseUpdate instanceof TLRPC.TL_updateMoveStickerSetToTop ||
-//                baseUpdate instanceof TLRPC.TL_updateSavedGifs ||
-//                baseUpdate instanceof TLRPC.TL_updateReadFeaturedStickers ||
-//                baseUpdate instanceof TLRPC.TL_updatePhoneCallSignalingData ||
-//                baseUpdate instanceof TLRPC.TL_updateBotCommands ||
-//                baseUpdate instanceof TLRPC.TL_updateGroupCall ||
-//                baseUpdate instanceof TLRPC.TL_updateReadFeaturedEmojiStickers ||
-//                baseUpdate instanceof TLRPC.TL_updateGroupCallParticipants ||
-//                baseUpdate instanceof TLRPC.TL_updatePhoneCall ||
-//                baseUpdate instanceof TLRPC.TL_updateRecentReactions ||
-//                baseUpdate instanceof TLRPC.TL_updateSavedReactionTags ||
-//                baseUpdate instanceof TLRPC.TL_updatePeerLocated ||
-//                baseUpdate instanceof TLRPC.TL_updateTheme ||
-//                baseUpdate instanceof TLRPC.TL_updateDialogFilter ||
-//                baseUpdate instanceof TLRPC.TL_updateDialogFilterOrder ||
-//                baseUpdate instanceof TLRPC.TL_updateDialogFilters ||
-//                baseUpdate instanceof TLRPC.TL_updateRecentEmojiStatuses ||
-//                baseUpdate instanceof TLRPC.TL_updateWebViewResultSent ||
-//                baseUpdate instanceof TLRPC.TL_updateAttachMenuBots ||
-//                baseUpdate instanceof TLRPC.TL_updateBotMenuButton ||
-//                baseUpdate instanceof TLRPC.TL_updatePeerHistoryTTL ||
-//                baseUpdate instanceof TLRPC.TL_updatePendingJoinRequests ||
-//                baseUpdate instanceof TLRPC.TL_updateSavedRingtones ||
-//                baseUpdate instanceof TLRPC.TL_updateTranscribedAudio ||
+//                baseUpdate instanceof TLGen_Update_updateStickerSets ||
+//                baseUpdate instanceof TLGen_Update_updateStickerSetsOrder ||
+//                baseUpdate instanceof TLGen_Update_updateNewStickerSet ||
+//                baseUpdate instanceof TLGen_Update_updateDraftMessage ||
+//                baseUpdate instanceof TLGen_Update_updateMoveStickerSetToTop ||
+//                baseUpdate instanceof TLGen_Update_updateSavedGifs ||
+//                baseUpdate instanceof TLGen_Update_updateReadFeaturedStickers ||
+//                baseUpdate instanceof TLGen_Update_updatePhoneCallSignalingData ||
+//                baseUpdate instanceof TLGen_Update_updateBotCommands ||
+//                baseUpdate instanceof TLGen_Update_updateGroupCall ||
+//                baseUpdate instanceof TLGen_Update_updateReadFeaturedEmojiStickers ||
+//                baseUpdate instanceof TLGen_Update_updateGroupCallParticipants ||
+//                baseUpdate instanceof TLGen_Update_updatePhoneCall ||
+//                baseUpdate instanceof TLGen_Update_updateRecentReactions ||
+//                baseUpdate instanceof TLGen_Update_updateSavedReactionTags ||
+//                baseUpdate instanceof TLGen_Update_updatePeerLocated ||
+//                baseUpdate instanceof TLGen_Update_updateTheme ||
+//                baseUpdate instanceof TLGen_Update_updateDialogFilter ||
+//                baseUpdate instanceof TLGen_Update_updateDialogFilterOrder ||
+//                baseUpdate instanceof TLGen_Update_updateDialogFilters ||
+//                baseUpdate instanceof TLGen_Update_updateRecentEmojiStatuses ||
+//                baseUpdate instanceof TLGen_Update_updateWebViewResultSent ||
+//                baseUpdate instanceof TLGen_Update_updateAttachMenuBots ||
+//                baseUpdate instanceof TLGen_Update_updateBotMenuButton ||
+//                baseUpdate instanceof TLGen_Update_updatePeerHistoryTTL ||
+//                baseUpdate instanceof TLGen_Update_updatePendingJoinRequests ||
+//                baseUpdate instanceof TLGen_Update_updateSavedRingtones ||
+//                baseUpdate instanceof TLGen_Update_updateTranscribedAudio ||
 //                baseUpdate instanceof TLRPC.TL_updateTranscribeAudio ||
-//                baseUpdate instanceof TLRPC.TL_updateChannelViewForumAsMessages ||
-//                baseUpdate instanceof TLRPC.TL_updatePinnedSavedDialogs ||
-//                baseUpdate instanceof TLRPC.TL_updateSavedDialogPinned ||
-//                baseUpdate instanceof TLRPC.TL_updateNewAuthorization ||
-//                baseUpdate instanceof TLRPC.TL_updateNotifySettings ||
+//                baseUpdate instanceof TLGen_Update_updateChannelViewForumAsMessages ||
+//                baseUpdate instanceof TLGen_Update_updatePinnedSavedDialogs ||
+//                baseUpdate instanceof TLGen_Update_updateSavedDialogPinned ||
+//                baseUpdate instanceof TLGen_Update_updateNewAuthorization ||
+//                baseUpdate instanceof TLGen_Update_updateNotifySettings ||
 //                baseUpdate instanceof TLGen_Update_updateStoriesStealthMode ||
-//                baseUpdate instanceof TLRPC.TL_updateDialogPinned ||
-//                baseUpdate instanceof TLRPC.TL_updatePinnedDialogs ||
-//                baseUpdate instanceof TLRPC.TL_updatePrivacy ||
-//                baseUpdate instanceof TLRPC.TL_updateDialogUnreadMark ||
-//                baseUpdate instanceof TLRPC.TL_updateContactsReset ||
-//                baseUpdate instanceof TLRPC.TL_updateFavedStickers
+//                baseUpdate instanceof TLGen_Update_updateDialogPinned ||
+//                baseUpdate instanceof TLGen_Update_updatePinnedDialogs ||
+//                baseUpdate instanceof TLGen_Update_updatePrivacy ||
+//                baseUpdate instanceof TLGen_Update_updateDialogUnreadMark ||
+//                baseUpdate instanceof TLGen_Update_updateContactsReset ||
+//                baseUpdate instanceof TLGen_Update_updateFavedStickers
 //            ) {
 //                if (updatesOnMainThread == null) {
 //                    updatesOnMainThread = new ArrayList<>();
@@ -20307,7 +20307,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
                 if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
                     for (var msg : res.messages) {
-                        var viewReq = new TLRPC.TL_messages_viewSponsoredMessage();
+                        var viewReq = new TLMethod_messages_viewSponsoredMessage();
                         viewReq.random_id = msg.random_id;
                         getConnectionsManager().sendRequest(viewReq, null);
                     }

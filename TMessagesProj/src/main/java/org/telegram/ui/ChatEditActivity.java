@@ -2517,14 +2517,14 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
     }
 
     private void getRealChannelAdminCount() {
-        TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+        TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
         req.channel = getMessagesController().getInputChannel(chatId);
-        req.filter = new TLRPC.TL_channelParticipantsAdmins();
+        req.filter = new TLGen_ChannelParticipantsFilter_channelParticipantsAdmins();
         int reqId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (adminCell == null || response == null) {
                 return;
             }
-            TLRPC.TL_channels_channelParticipants res = (TLRPC.TL_channels_channelParticipants) response;
+            TLGen_channels_ChannelParticipants_channelParticipants res = (TLGen_channels_ChannelParticipants_channelParticipants) response;
             realAdminCount = res.count;
             adminCell.setTextAndValueAndIcon(LocaleController.getString(R.string.ChannelAdministrators), String.format("%d", res.count), R.drawable.msg_admins, true);
         }));

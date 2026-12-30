@@ -60,7 +60,7 @@ public class BlockingUpdateView extends FrameLayout implements NotificationCente
     private int accountNum;
     private int pressCount;
 
-    public BlockingUpdateView(final Context context, TLRPC.TL_help_appUpdate update) {
+    public BlockingUpdateView(final Context context, TLGen_help_AppUpdate_appUpdate update) {
         super(context);
         this.appUpdate = update;
 

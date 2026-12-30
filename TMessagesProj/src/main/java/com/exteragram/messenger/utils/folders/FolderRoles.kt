@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.utils.folders
 
+import org.telegram.tlgen.TLGen_Chat
 import android.content.Context
 import android.content.SharedPreferences
 import com.exteragram.messenger.utils.network.BotCloudStorage
@@ -48,7 +49,7 @@ class FolderRoles private constructor(private val account: Int) {
 
     fun hasAny(): Boolean = snapshot.modes.isNotEmpty()
 
-    fun allows(filterId: Int, chat: TLRPC.Chat): Boolean = when (getMode(filterId)) {
+    fun allows(filterId: Int, chat: TLGen_Chat): Boolean = when (getMode(filterId)) {
         MODE_OWNER -> chat.creator
         MODE_ADMIN -> ChatObject.hasAdminRights(chat)
         else -> true

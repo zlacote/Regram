@@ -722,7 +722,7 @@ public class GroupMedia {
             updateMedia(media, msg, w, h);
         }
 
-        private void updateMedia(TLRPC.MessageExtendedMedia media, MessageObject msg, int w, int h) {
+        private void updateMedia(TLGen_MessageExtendedMedia media, MessageObject msg, int w, int h) {
             boolean sizeChanged = this.w != w || this.h != h;
             this.w = w;
             this.h = h;

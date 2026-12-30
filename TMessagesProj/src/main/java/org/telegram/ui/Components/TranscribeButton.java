@@ -892,7 +892,7 @@ public class TranscribeButton {
         }
 
         int account = messageObject.currentAccount;
-        TLRPC.InputPeer peer = MessagesController.getInstance(account).getInputPeer(messageObject.messageOwner.peer_id);
+        TLGen_InputPeer peer = MessagesController.getInstance(account).getInputPeer(messageObject.messageOwner.peer_id);
         long dialogId = DialogObject.getPeerDialogId(peer);
         int messageId = messageObject.messageOwner.id;
 
@@ -903,7 +903,7 @@ public class TranscribeButton {
         recognitionController.startRecognition(key, ExteraConfig.getRecognitionLanguage(), mediaPath, "vosk", new VoiceRecognitionController.RecognitionCallback() {
             @Override
             public void onChunk(String text) {
-                var res = new TLRPC.TL_messages_transcribedAudio();
+                var res = new TLGen_messages_TranscribedAudio();
                 res.text = text;
                 res.pending = true;
                 res.transcription_id = hashCode;
@@ -912,7 +912,7 @@ public class TranscribeButton {
 
             @Override
             public void onCompleted(String finalText) {
-                var res = new TLRPC.TL_messages_transcribedAudio();
+                var res = new TLGen_messages_TranscribedAudio();
                 res.text = finalText;
                 res.pending = false;
                 res.transcription_id = hashCode;

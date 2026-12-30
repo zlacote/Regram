@@ -2252,7 +2252,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             ((TopicDialogCell) view).setChecked(selectedTopics.contains(id), true);
         }
 
-        TLRPC.Chat currentChat = getMessagesController().getChat(chatId);
+        TLGen_Chat currentChat = getMessagesController().getChat(chatId);
 
         if (!selectedTopics.isEmpty()) {
             chekActionMode();

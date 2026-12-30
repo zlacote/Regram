@@ -1691,7 +1691,7 @@ public class EmojiView extends FrameLayout implements
         this(fragment, needAnimatedEmoji, needStickers, needGif, context, needSearch, chatFull, parentView, shouldDrawBackground, resourcesProvider, frozenAtStart, glassDesign, false);
     }
 
-    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLRPC.ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign, boolean allowNonPremiumEmojis) {
+    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLGen_ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign, boolean allowNonPremiumEmojis) {
         super(context);
         this.shouldDrawBackground = shouldDrawBackground;
         this.fragment = fragment;
@@ -4245,7 +4245,7 @@ public class EmojiView extends FrameLayout implements
 }
 
     private boolean emojiPackAlertOpened = false;
-    private void openEmojiPackAlert(TLRPC.InputStickerSet set, @Nullable TLRPC.Document previewEmoji) {
+    private void openEmojiPackAlert(TLGen_InputStickerSet set, @Nullable TLRPC.Document previewEmoji) {
         if (set == null || emojiPackAlertOpened) {
             return;
         }
@@ -4265,7 +4265,7 @@ public class EmojiView extends FrameLayout implements
                 emojiPackAlertOpened = false;
                 return;
             }
-            ArrayList<TLRPC.InputStickerSet> inputStickerSets = new ArrayList<>(1);
+            ArrayList<TLGen_InputStickerSet> inputStickerSets = new ArrayList<>(1);
             inputStickerSets.add(set);
             EmojiPacksAlert alert = new EmojiPacksAlert(fragment, getContext(), resourcesProvider, inputStickerSets) {
                 @Override
@@ -4276,8 +4276,8 @@ public class EmojiView extends FrameLayout implements
 
                 @Override
                 protected void onButtonClicked(boolean install) {
-                    if (set instanceof TLRPC.TL_inputStickerSetID) {
-                        long setId = ((TLRPC.TL_inputStickerSetID) set).id;
+                    if (set instanceof TLGen_InputStickerSet_inputStickerSetID) {
+                        long setId = ((TLGen_InputStickerSet_inputStickerSetID) set).id;
                         if (install) {
                             if (!installedEmojiSets.contains(setId)) {
                                 installedEmojiSets.add(setId);
@@ -4339,7 +4339,7 @@ public class EmojiView extends FrameLayout implements
         if (set == null) {
             return;
         }
-        TLRPC.TL_inputStickerSetID inputStickerSetID = new TLRPC.TL_inputStickerSetID();
+        TLGen_InputStickerSet_inputStickerSetID inputStickerSetID = new TLGen_InputStickerSet_inputStickerSetID();
         inputStickerSetID.id = set.id;
         inputStickerSetID.access_hash = set.access_hash;
         openEmojiPackAlert(inputStickerSetID, null);
@@ -5574,9 +5574,9 @@ public class EmojiView extends FrameLayout implements
 
         SharedPreferences preferences = MessagesController.getEmojiSettings(currentAccount);
         featuredStickerSets.clear();
-        ArrayList<TLRPC.StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
+        ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
 //        for (int a = 0, N = featured.size(); a < N; a++) {
-//            TLRPC.StickerSetCovered set = featured.get(a);
+//            TLGen_StickerSetCovered set = featured.get(a);
 //            if (mediaDataController.isStickerPackInstalled(set.set.id)) {
 //                continue;
 //            }
@@ -7928,7 +7928,7 @@ public class EmojiView extends FrameLayout implements
             ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedEmojiSets();
             featuredEmojiSets.clear();
 //            for (int a = 0, N = featured.size(); a < N; a++) {
-//                TLRPC.StickerSetCovered set = featured.get(a);
+//                TLGen_StickerSetCovered set = featured.get(a);
 //                if ((!mediaDataController.isStickerPackInstalled(set.set.id) || installedEmojiSets.contains(set.set.id))) {
 //                    featuredEmojiSets.add(set);
 //                }

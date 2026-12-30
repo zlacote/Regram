@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.feed.ads;
 
+import org.telegram.tlgen.TLGen_messages_Messages;
 import android.text.TextUtils;
 
 import org.telegram.messenger.FileLog;
@@ -31,7 +32,7 @@ final class FeedAdParser {
     private FeedAdParser() {
     }
 
-    static ArrayList<FeedAd> parse(TLRPC.messages_Messages res) {
+    static ArrayList<FeedAd> parse(TLGen_messages_Messages res) {
         ArrayList<FeedAd> ads = new ArrayList<>();
         if (res == null || res.messages == null) {
             return ads;

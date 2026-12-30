@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.messageexport.appearance;
 
+import org.telegram.tlgen.TLGen_WallPaper;
 import android.graphics.drawable.Drawable;
 import android.util.SparseIntArray;
 
@@ -134,7 +135,7 @@ public final class MessageExportAppearance {
         if (index >= theme.items.size()) {
             return false;
         }
-        TLRPC.WallPaper wallpaper = theme.getWallpaper(index);
+        TLGen_WallPaper wallpaper = theme.getWallpaper(index);
         return wallpaper == null || wallpaper.pattern || wallpaper.document == null;
     }
 

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.components;
 
+import org.telegram.tlgen.TLMethod_auth_acceptLoginToken;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.annotation.SuppressLint;
@@ -244,7 +245,7 @@ public class QRCodeSheet extends BottomSheet {
                         code = code.replaceAll("/", "_");
                         code = code.replaceAll("\\+", "-");
                         byte[] token = Base64.decode(code, Base64.URL_SAFE);
-                        TLRPC.TL_auth_acceptLoginToken req = new TLRPC.TL_auth_acceptLoginToken();
+                        TLMethod_auth_acceptLoginToken req = new TLMethod_auth_acceptLoginToken();
                         req.token = token;
                         ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> dismiss());
                     } catch (Exception e) {

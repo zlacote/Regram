@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.messageexport.ui;
 
+import org.telegram.tlgen.TLGen_Dialog;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
@@ -158,7 +159,7 @@ final class MessageExportDelivery {
         return Bitmap.createBitmap(bitmap, left, top, right - left + 1, bottom - top + 1);
     }
 
-    static void shareInApp(ChatActivity fragment, File file, boolean asPhoto, boolean asSticker, Utilities.Callback<LongSparseArray<TLRPC.Dialog>> onSent) {
+    static void shareInApp(ChatActivity fragment, File file, boolean asPhoto, boolean asSticker, Utilities.Callback<LongSparseArray<TLGen_Dialog>> onSent) {
         if (fragment.getParentActivity() == null) {
             return;
         }
@@ -184,7 +185,7 @@ final class MessageExportDelivery {
             }
 
             @Override
-            protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
+            protected void onSend(LongSparseArray<TLGen_Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
                 super.onSend(dids, count, topic, showToast);
                 onSent.run(dids);
             }

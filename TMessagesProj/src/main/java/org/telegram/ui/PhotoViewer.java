@@ -14888,12 +14888,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         if (photo != null && photo.id != 0) {
             if (avatarsDialogId > 0) {
-                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
+                TLGen_User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
                 if (user != null && user.photo != null && user.photo.photo_id != 0) {
                     return photo.id == user.photo.photo_id;
                 }
             } else if (avatarsDialogId < 0) {
-                TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
+                TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
                 if (chat != null && chat.photo != null && chat.photo.photo_id != 0) {
                     return photo.id == chat.photo.photo_id;
                 }
@@ -15271,10 +15271,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             canEditAvatar = object != null && object.canEdit;
             ImageLocation mainAvatarLocation = null;
             if (avatarsDialogId > 0) {
-                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
+                TLGen_User user = MessagesController.getInstance(currentAccount).getUser(avatarsDialogId);
                 mainAvatarLocation = ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_BIG);
             } else if (avatarsDialogId < 0) {
-                TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
+                TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-avatarsDialogId);
                 mainAvatarLocation = ImageLocation.getForUserOrChat(currentAccount, chat, ImageLocation.TYPE_BIG);
             }
             if (imageLocation == null) {

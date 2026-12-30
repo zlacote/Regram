@@ -277,10 +277,10 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                 ArrayList<TLObject> globalSearch = searchAdapterHelper.getGlobalSearch();
                 for (int a = 0; a < globalSearch.size(); a++) {
                     TLObject object = globalSearch.get(a);
-                    if (object instanceof TLRPC.User) {
-                        TLRPC.User user = (TLRPC.User) object;
+                    if (object instanceof TLGen_User) {
+                        TLGen_User user = (TLGen_User) object;
                         TLObject existingObject = resultsMap.get(user.id);
-                        TLRPC.User existingUser = existingObject instanceof TLRPC.User ? (TLRPC.User) existingObject : null;
+                        TLGen_User existingUser = existingObject instanceof TLGen_User ? (TLGen_User) existingObject : null;
                         if (existingUser != null
                                 && (existingUser.min || existingUser.access_hash == 0)
                                 && !user.min
@@ -300,7 +300,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
         }, 200);
     }
 
-    public TLRPC.User getFoundContextBot() {
+    public TLGen_User getFoundContextBot() {
         return foundContextBot;
     }
 
@@ -1421,12 +1421,12 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                             !TextUtils.isEmpty(firstName) && firstName.toLowerCase().startsWith(usernameString) ||
                             !TextUtils.isEmpty(lastName) && lastName.toLowerCase().startsWith(usernameString) ||
                             hasSpace && ContactsController.formatName(firstName, lastName).toLowerCase().startsWith(usernameString)) {
-                        if (object instanceof TLRPC.User) {
-                            if (addUserResult(newResult, newResultsMap, (TLRPC.User) object)) {
+                        if (object instanceof TLGen_User) {
+                            if (addUserResult(newResult, newResultsMap, (TLGen_User) object)) {
                                 newMap.put(id, object);
                             }
-                        } else if (object instanceof TLRPC.Chat) {
-                            if (addChatResult(newResult, newResultsMap, (TLRPC.Chat) object)) {
+                        } else if (object instanceof TLGen_Chat) {
+                            if (addChatResult(newResult, newResultsMap, (TLGen_Chat) object)) {
                                 newMap.put(id, object);
                             }
                         }
@@ -1721,11 +1721,11 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
         }
     }
 
-    private boolean addUserResult(ArrayList<TLObject> results, LongSparseArray<TLObject> resultMap, TLRPC.User user) {
+    private boolean addUserResult(ArrayList<TLObject> results, LongSparseArray<TLObject> resultMap, TLGen_User user) {
         return SearchAdapterHelper.addUniqueObject(results, resultMap, user, user.id);
     }
 
-    private boolean addChatResult(ArrayList<TLObject> results, LongSparseArray<TLObject> resultMap, TLRPC.Chat chat) {
+    private boolean addChatResult(ArrayList<TLObject> results, LongSparseArray<TLObject> resultMap, TLGen_Chat chat) {
         return SearchAdapterHelper.addUniqueObject(results, resultMap, chat, -chat.id);
     }
 

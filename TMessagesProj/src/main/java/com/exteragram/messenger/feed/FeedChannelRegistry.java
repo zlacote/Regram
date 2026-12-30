@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.feed;
 
+import org.telegram.tlgen.TLGen_Dialog;
 import androidx.collection.LongSparseArray;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -114,10 +115,10 @@ public class FeedChannelRegistry implements NotificationCenter.NotificationCente
 
     private void rebuild(boolean notify) {
         MessagesController messagesController = MessagesController.getInstance(currentAccount);
-        LongSparseArray<TLRPC.Dialog> dialogs = messagesController.dialogs_dict;
+        LongSparseArray<TLGen_Dialog> dialogs = messagesController.dialogs_dict;
         HashSet<Long> current = new HashSet<>();
         for (int i = 0; i < dialogs.size(); i++) {
-            TLRPC.Dialog dialog = dialogs.valueAt(i);
+            TLGen_Dialog dialog = dialogs.valueAt(i);
             if (dialog == null || !DialogObject.isChatDialog(dialog.id)) {
                 continue;
             }

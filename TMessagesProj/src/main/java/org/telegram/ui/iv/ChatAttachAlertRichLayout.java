@@ -1361,7 +1361,7 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
     private void createEmojiView() {
         if (emojiView != null) return;
         final ChatActivity chatActivity = parentAlert.baseFragment instanceof ChatActivity ? (ChatActivity) parentAlert.baseFragment : null;
-        final TLRPC.ChatFull chatInfo = chatActivity != null ? chatActivity.getCurrentChatInfo() : null;
+        final TLGen_ChatFull chatInfo = chatActivity != null ? chatActivity.getCurrentChatInfo() : null;
         final boolean localPremiumEmojis = LocaleUtils.canUseLocalPremiumEmojis(currentAccount);
         emojiView = new EmojiView(parentAlert.baseFragment, true, false, false, getContext(), true, chatInfo, parentAlert.sizeNotifierFrameLayout, true, resourcesProvider, false, false, localPremiumEmojis);
         emojiView.allowEmojisForNonPremium(localPremiumEmojis, false);

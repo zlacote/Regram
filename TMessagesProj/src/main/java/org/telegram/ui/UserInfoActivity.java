@@ -570,7 +570,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
 
     @Override
     protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
-        final TLRPC.User user = getUserConfig().getCurrentUser();
+        final TLGen_User user = getUserConfig().getCurrentUser();
         final String value;
         final int copiedText;
         if (item.id == INFO_PHONE && user != null && !TextUtils.isEmpty(user.phone)) {

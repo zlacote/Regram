@@ -354,7 +354,7 @@ public class ReactionsLayoutInBubble {
         boolean hideReactions = ExteraConfig.getHideReactionsInChannels() && isChannel ||
                 ExteraConfig.getHideReactionsInGroups() && chatId != 0 && !isChannel ||
                 ExteraConfig.getHideReactionsInPrivateChats() && messageObject != null &&
-                        messageObject.messageOwner.peer_id instanceof TLRPC.TL_peerUser;
+                        messageObject.messageOwner.peer_id instanceof TLGen_Peer_peerUser;
         isEmpty = hideReactions && !tags || reactionButtons.isEmpty();
     }
 

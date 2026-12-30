@@ -9441,7 +9441,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 getConnectionsManager().cleanup(false);
             }
 
-            TLRPC.TL_auth_exportLoginToken req = new TLRPC.TL_auth_exportLoginToken();
+            TLMethod_auth_exportLoginToken req = new TLMethod_auth_exportLoginToken();
             req.api_hash = BuildVars.getExteraAppHash();
             req.api_id = BuildVars.getExteraAppId();
             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -9459,8 +9459,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
                 if (error == null) {
-                    if (response instanceof TLRPC.TL_auth_loginToken) {
-                        TLRPC.TL_auth_loginToken res = (TLRPC.TL_auth_loginToken) response;
+                    if (response instanceof TLGen_auth_LoginToken_loginToken) {
+                        TLGen_auth_LoginToken_loginToken res = (TLGen_auth_LoginToken_loginToken) response;
                         String link = "tg://login?token=" + Base64.encodeToString(res.token, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
                         if (firstQrToken) {
                             clear(true);
@@ -9490,16 +9490,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                         refreshRunnable = () -> exportLoginToken(false);
                         AndroidUtilities.runOnUIThread(refreshRunnable, expires * 1000L);
-                    } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
+                    } else if (response instanceof TLGen_auth_LoginToken_loginTokenSuccess) {
                         removeObserver();
-                        postDelayed(() -> onAuthSuccess((TLRPC.TL_auth_authorization) ((TLRPC.TL_auth_loginTokenSuccess) response).authorization), 150);
-                    } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
+                        postDelayed(() -> onAuthSuccess((TLGen_auth_Authorization_authorization) ((TLGen_auth_LoginToken_loginTokenSuccess) response).authorization), 150);
+                    } else if (response instanceof TLGen_auth_LoginToken_loginTokenMigrateTo) {
                         removeObserver();
                         showDoneButton(true, true);
-                        TLRPC.TL_auth_loginTokenMigrateTo res = (TLRPC.TL_auth_loginTokenMigrateTo) response;
+                        TLGen_auth_LoginToken_loginTokenMigrateTo res = (TLGen_auth_LoginToken_loginTokenMigrateTo) response;
 
                         getConnectionsManager().setDefaultDatacenterId(res.dc_id);
-                        TLRPC.TL_auth_importLoginToken request = new TLRPC.TL_auth_importLoginToken();
+                        TLMethod_auth_importLoginToken request = new TLMethod_auth_importLoginToken();
                         request.token = res.token;
                         importRequestId = getConnectionsManager().sendRequest(request, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
                             importRequestId = 0;
@@ -9507,10 +9507,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 return;
                             }
                             if (error1 == null) {
-                                if (response1 instanceof TLRPC.TL_auth_loginTokenSuccess) {
+                                if (response1 instanceof TLGen_auth_LoginToken_loginTokenSuccess) {
                                     postDelayed(() -> {
                                         showDoneButton(false, true);
-                                        onAuthSuccess((TLRPC.TL_auth_authorization) ((TLRPC.TL_auth_loginTokenSuccess) response1).authorization);
+                                        onAuthSuccess((TLGen_auth_Authorization_authorization) ((TLGen_auth_LoginToken_loginTokenSuccess) response1).authorization);
                                     }, 150);
                                 }
                             } else {

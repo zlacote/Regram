@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.feed;
 
+import org.telegram.tlgen.TLGen_Updates;
+import org.telegram.tlgen.TLMethod_messages_getMessagesReactions;
 import androidx.collection.LongSparseArray;
 
 import com.exteragram.messenger.feed.ads.FeedAdController;
@@ -346,11 +348,11 @@ public class FeedChatIntegration {
             return;
         }
         for (int i = 0; i < pendingReactionIds.size(); i++) {
-            TLRPC.TL_messages_getMessagesReactions req = new TLRPC.TL_messages_getMessagesReactions();
+            TLMethod_messages_getMessagesReactions req = new TLMethod_messages_getMessagesReactions();
             req.peer = MessagesController.getInstance(currentAccount).getInputPeer(pendingReactionIds.keyAt(i));
             req.id.addAll(pendingReactionIds.valueAt(i));
             int requestId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
-                if (!(response instanceof TLRPC.Updates updates)) {
+                if (!(response instanceof TLGen_Updates updates)) {
                     return;
                 }
                 for (int j = 0; j < updates.updates.size(); j++) {

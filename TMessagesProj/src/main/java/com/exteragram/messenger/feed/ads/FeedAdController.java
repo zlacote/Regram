@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.feed.ads;
 
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerChannel;
+import org.telegram.tlgen.TLGen_messages_Messages;
+import org.telegram.tlgen.TLMethod_messages_getHistory;
 import android.os.SystemClock;
 import android.text.TextUtils;
 
@@ -229,18 +232,18 @@ public final class FeedAdController {
         return code != null && locales.contains(code.toLowerCase(Locale.ROOT));
     }
 
-    private void fetchHistory(org.telegram.messenger.Utilities.Callback2<TLRPC.messages_Messages, TLRPC.TL_error> callback) {
+    private void fetchHistory(org.telegram.messenger.Utilities.Callback2<TLGen_messages_Messages, TLRPC.TL_error> callback) {
         AccountInstance account = AccountInstance.getInstance(currentAccount);
-        TLRPC.TL_messages_getHistory req = new TLRPC.TL_messages_getHistory();
+        TLMethod_messages_getHistory req = new TLMethod_messages_getHistory();
         req.peer = account.getMessagesController().getInputPeer(-AD_CHANNEL_ID);
         req.offset_id = 0;
         req.limit = HISTORY_LIMIT;
 
         Runnable sendReq = () -> account.getConnectionsManager().sendRequest(req, (resp, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (error != null || !(resp instanceof TLRPC.messages_Messages)) {
+            if (error != null || !(resp instanceof TLGen_messages_Messages)) {
                 callback.run(null, error);
             } else {
-                callback.run((TLRPC.messages_Messages) resp, null);
+                callback.run((TLGen_messages_Messages) resp, null);
             }
         }));
 
@@ -249,7 +252,7 @@ public final class FeedAdController {
         } else {
             ChatUtils.getInstance(currentAccount).resolveChannel(AD_CHANNEL_USERNAME, chat -> {
                 if (chat != null && chat.id == AD_CHANNEL_ID) {
-                    TLRPC.TL_inputPeerChannel peer = new TLRPC.TL_inputPeerChannel();
+                    TLGen_InputPeer_inputPeerChannel peer = new TLGen_InputPeer_inputPeerChannel();
                     peer.channel_id = chat.id;
                     peer.access_hash = chat.access_hash;
                     req.peer = peer;

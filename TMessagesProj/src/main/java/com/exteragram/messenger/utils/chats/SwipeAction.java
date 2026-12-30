@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.utils.chats;
 
+import org.telegram.tlgen.TLGen_AvailableReaction;
 import androidx.annotation.Nullable;
 
 import com.exteragram.messenger.ExteraConfig;
@@ -60,7 +61,7 @@ public enum SwipeAction {
         if (setting.startsWith("animated_")) {
             return setting;
         }
-        final TLRPC.TL_availableReaction available = controller.getReactionsMap().get(setting);
+        final TLGen_AvailableReaction available = controller.getReactionsMap().get(setting);
         return available != null ? available.reaction : null;
     }
 

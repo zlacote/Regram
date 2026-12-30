@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.utils.folders
 
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_User
 import androidx.collection.LongSparseArray
 import com.exteragram.messenger.TabCounterMode
 import com.exteragram.messenger.tabCounterMode
@@ -36,7 +38,7 @@ class FolderCounters private constructor(private val account: Int) {
         val weight: Int,
         val archived: Boolean,
         val muted: Boolean,
-        val chat: TLRPC.Chat?
+        val chat: TLGen_Chat?
     )
 
     private var mainCount = 0
@@ -52,10 +54,10 @@ class FolderCounters private constructor(private val account: Int) {
 
     fun update(
         filters: List<DialogFilter>,
-        usersDict: LongSparseArray<TLRPC.User>,
-        encUsersDict: LongSparseArray<TLRPC.User>,
+        usersDict: LongSparseArray<TLGen_User>,
+        encUsersDict: LongSparseArray<TLGen_User>,
         encryptedChatsByUsersCount: LongSparseIntArray,
-        chatsDict: LongSparseArray<TLRPC.Chat>,
+        chatsDict: LongSparseArray<TLGen_Chat>,
         mutedDialogs: LongSparseArray<Boolean>,
         archivedDialogs: LongSparseArray<Boolean>,
         dialogsWithMentions: LongSparseArray<Int>

@@ -7346,16 +7346,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         TLRPC.Message message = null;
         if (updates.update instanceof TLGen_Update_updateNewMessage) {
             message = ((TLGen_Update_updateNewMessage) updates.update).message;
-//        } else if (updates.update instanceof TLRPC.TL_updateEditMessage) {
-//            message = ((TLRPC.TL_updateEditMessage) updates.update).message;
+//        } else if (updates.update instanceof TLGen_Update_updateEditMessage) {
+//            message = ((TLGen_Update_updateEditMessage) updates.update).message;
         } else if (updates.updates != null) {
             for (int i = 0; i < updates.updates.size(); ++i) {
                 final TLGen_Update update = updates.updates.get(i);
                 if (update instanceof TLGen_Update_updateNewMessage) {
                     message = ((TLGen_Update_updateNewMessage) update).message;
                     break;
-                }// else if (update instanceof TLRPC.TL_updateEditMessage) {
-//                    message = ((TLRPC.TL_updateEditMessage) update).message;
+                }// else if (update instanceof TLGen_Update_updateEditMessage) {
+//                    message = ((TLGen_Update_updateEditMessage) update).message;
 //                    break;
 //                }
             }

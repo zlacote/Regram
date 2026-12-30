@@ -1327,7 +1327,7 @@ public class MediaDataController extends BaseController {
     }
 
     public void setPlaceholderImageByIndex(BackupImageView imageView, String setName, int index, String filter, Theme.ResourcesProvider resourcesProvider) {
-        TLRPC.InputStickerSet inputStickerSet = new TLRPC.TL_inputStickerSetShortName();
+        TLGen_InputStickerSet inputStickerSet = new TLGen_InputStickerSet_inputStickerSetShortName();
         inputStickerSet.short_name = setName;
         String tag = "sticker_" + setName + "_" + index;
         imageView.setTag(tag);
@@ -3748,7 +3748,7 @@ public class MediaDataController extends BaseController {
     private long lastReplyMessageId;
     private long lastDialogId;
     private ReactionsLayoutInBubble.VisibleReaction lastReaction;
-    private TLRPC.MessagesFilter lastSearchFilter;
+    private TLGen_MessagesFilter lastSearchFilter;
     private final ChatSearchLocalFilter searchLocalFilter = new ChatSearchLocalFilter(currentAccount);
     private int lastReqId;
     private int lastGuid;
@@ -3889,7 +3889,7 @@ public class MediaDataController extends BaseController {
         return searchServerResultMessagesMap[mergeDialog ? 1 : 0].indexOfKey(messageId) >= 0;
     }
 
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLGen_User user, TLGen_Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
+    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLGen_User user, TLGen_Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction, TLGen_MessagesFilter filter) {
         searchMessagesInChat(query, dialogId, mergeDialogId, guid, direction, replyMessageId, false, user, chat, true, reaction, filter);
     }
 
@@ -3943,7 +3943,7 @@ public class MediaDataController extends BaseController {
         return reqId != 0;
     }
 
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLGen_User user, TLGen_Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
+    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLGen_User user, TLGen_Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction, TLGen_MessagesFilter filter) {
         int max_id = 0;
         long queryWithDialog = dialogId;
         boolean firstQuery = !internal;

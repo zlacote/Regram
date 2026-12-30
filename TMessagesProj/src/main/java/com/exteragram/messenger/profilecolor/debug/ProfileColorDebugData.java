@@ -14,6 +14,17 @@
 
 package com.exteragram.messenger.profilecolor.debug;
 
+import org.telegram.tlgen.TLGen_BusinessLocation;
+import org.telegram.tlgen.TLGen_ChatFull_channelFull;
+import org.telegram.tlgen.TLGen_ChatParticipants_chatParticipants;
+import org.telegram.tlgen.TLGen_Chat_channel;
+import org.telegram.tlgen.TLGen_PeerNotifySettings_peerNotifySettings;
+import org.telegram.tlgen.TLGen_PeerSettings_peerSettings;
+import org.telegram.tlgen.TLGen_Peer_peerUser;
+import org.telegram.tlgen.TLGen_UserFull_userFull;
+import org.telegram.tlgen.TLGen_UserStatus_userStatusOffline;
+import org.telegram.tlgen.TLGen_UserStatus_userStatusOnline;
+import org.telegram.tlgen.TLGen_User_user;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -147,15 +158,15 @@ public final class ProfileColorDebugData {
         return color;
     }
 
-    private static TLRPC.TL_user user(long id, String firstName, String lastName, String username, Preset preset) {
-        final TLRPC.TL_user user = new TLRPC.TL_user();
+    private static TLGen_User_user user(long id, String firstName, String lastName, String username, Preset preset) {
+        final TLGen_User_user user = new TLGen_User_user();
         user.id = id;
         user.access_hash = 1;
         user.first_name = firstName;
         user.last_name = lastName;
         user.username = username;
         user.flags |= 1 | 2 | 4 | 8;
-        user.status = new TLRPC.TL_userStatusOnline();
+        user.status = new TLGen_UserStatus_userStatusOnline();
         user.status.expires = Integer.MAX_VALUE;
         user.profile_color = color(preset);
         if (user.profile_color != null) {
@@ -177,7 +188,7 @@ public final class ProfileColorDebugData {
         if (kind == KIND_USER || kind == KIND_BOT) {
             final boolean bot = kind == KIND_BOT;
             final long id = USER_ID + (bot ? 1 : 0);
-            final TLRPC.TL_user user = user(id, bot ? "Tinted" : "Alicia", bot ? "Bot" : "Torreaux", bot ? "tintedbot" : "souic", preset);
+            final TLGen_User_user user = user(id, bot ? "Tinted" : "Alicia", bot ? "Bot" : "Torreaux", bot ? "tintedbot" : "souic", preset);
             user.bot = bot;
             user.premium = !bot;
             user.verified = bot;
@@ -192,7 +203,7 @@ public final class ProfileColorDebugData {
             }
             controller.putUser(user, false);
 
-            final TLRPC.TL_userFull full = new TLRPC.TL_userFull();
+            final TLGen_UserFull_userFull full = new TLGen_UserFull_userFull();
             full.id = id;
             full.user = user;
             full.about = bot ? "Paints every profile it can reach. Try @souic or https://exteragram.app" : "Keep calm and send telegrams. Find me at @helloapple, write to hello@example.com or visit https://telegram.org";
@@ -200,8 +211,8 @@ public final class ProfileColorDebugData {
             full.phone_calls_available = !bot;
             full.video_calls_available = !bot;
             full.common_chats_count = bot ? 0 : 3;
-            full.notify_settings = new TLRPC.TL_peerNotifySettings();
-            full.settings = new TLRPC.TL_peerSettings();
+            full.notify_settings = new TLGen_PeerNotifySettings_peerNotifySettings();
+            full.settings = new TLGen_PeerSettings_peerSettings();
             if (!bot) {
                 full.birthday = new TL_account.TL_birthday();
                 full.birthday.day = 24;
@@ -220,7 +231,7 @@ public final class ProfileColorDebugData {
                 }
                 full.flags2 |= 1;
 
-                full.business_location = new TLRPC.TL_businessLocation();
+                full.business_location = new TLGen_BusinessLocation();
                 full.business_location.address = "221B Baker Street, London";
                 full.flags2 |= 2;
             } else {
@@ -235,7 +246,7 @@ public final class ProfileColorDebugData {
         } else {
             final boolean group = kind == KIND_GROUP;
             final long id = CHAT_ID + (group ? 1 : 0);
-            final TLRPC.TL_channel chat = new TLRPC.TL_channel();
+            final TLGen_Chat_channel chat = new TLGen_Chat_channel();
             chat.id = id;
             chat.title = group ? "Tinted Lounge" : "Tinted Daily";
             chat.username = group ? "tintedlounge" : "tinteddaily";
@@ -251,25 +262,25 @@ public final class ProfileColorDebugData {
             }
             controller.putChat(chat, false);
 
-            final TLRPC.TL_channelFull full = new TLRPC.TL_channelFull();
+            final TLGen_ChatFull_channelFull full = new TLGen_ChatFull_channelFull();
             full.id = id;
             full.about = group ? "A place to argue about colors. Rules: be kind, read https://telegram.org/faq before asking." : "Daily notes about interface colors. Contact @souic, more at https://exteragram.app";
             full.participants_count = chat.participants_count;
             full.admins_count = 2;
             full.online_count = 3;
             full.can_view_participants = group;
-            full.notify_settings = new TLRPC.TL_peerNotifySettings();
+            full.notify_settings = new TLGen_PeerNotifySettings_peerNotifySettings();
             full.chat_photo = new TLRPC.TL_photoEmpty();
             if (group) {
                 final String[] names = {"Alicia Torreaux", "Roberto Diaz", "Mike Renoir", "Digital Nomads", "Jessica Brown", "Veronica Hall"};
-                full.participants = new TLRPC.TL_chatParticipants();
+                full.participants = new TLGen_ChatParticipants_chatParticipants();
                 full.participants.chat_id = id;
                 for (int i = 0; i < names.length; ++i) {
                     final String[] parts = names[i].split(" ");
-                    final TLRPC.TL_user member = user(USER_ID + 10 + i, parts[0], parts[1], null, null);
+                    final TLGen_User_user member = user(USER_ID + 10 + i, parts[0], parts[1], null, null);
                     member.status.expires = i < 3 ? Integer.MAX_VALUE : (int) (System.currentTimeMillis() / 1000) - 3600 * (i + 1);
                     if (i >= 3) {
-                        member.status = new TLRPC.TL_userStatusOffline();
+                        member.status = new TLGen_UserStatus_userStatusOffline();
                         member.status.expires = (int) (System.currentTimeMillis() / 1000) - 3600 * (i + 1);
                     }
                     controller.putUser(member, false);
@@ -285,7 +296,7 @@ public final class ProfileColorDebugData {
                     } else {
                         participant.channelParticipant = new TLRPC.TL_channelParticipant();
                     }
-                    participant.channelParticipant.peer = new TLRPC.TL_peerUser();
+                    participant.channelParticipant.peer = new TLGen_Peer_peerUser();
                     participant.channelParticipant.peer.user_id = member.id;
                     participant.channelParticipant.date = participant.date;
                     full.participants.participants.add(participant);

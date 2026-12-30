@@ -867,7 +867,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     } else if (DialogObject.isUserDialog(did)) {
                         args.putLong("user_id", did);
                     } else {
-                        TLRPC.Chat chat = MessagesController.getInstance(messageAccount).getChat(-did);
+                        TLGen_Chat chat = MessagesController.getInstance(messageAccount).getChat(-did);
                         if (chat != null && chat.migrated_to != null) {
                             args.putLong("migrated_to", did);
                             did = -chat.migrated_to.channel_id;

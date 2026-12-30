@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.messageexport.ui;
 
+import org.telegram.tlgen.TLGen_Dialog;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
@@ -686,7 +687,7 @@ public class MessageExportSheet extends BottomSheet implements MessageExportSess
         }
     }
 
-    private void onSent(LongSparseArray<TLRPC.Dialog> dialogs, boolean sticker) {
+    private void onSent(LongSparseArray<TLGen_Dialog> dialogs, boolean sticker) {
         dismiss();
         if (dialogs == null || dialogs.size() == 0) {
             return;

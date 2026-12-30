@@ -14,6 +14,21 @@
 
 package com.exteragram.messenger.security;
 
+import org.telegram.tlgen.TLMethod_auth_acceptLoginToken;
+import org.telegram.tlgen.TLMethod_auth_exportAuthorization;
+import org.telegram.tlgen.TLMethod_auth_resetAuthorizations;
+import org.telegram.tlgen.TLMethod_channels_deleteChannel;
+import org.telegram.tlgen.TLMethod_channels_editAdmin;
+import org.telegram.tlgen.TLMethod_channels_editCreator_layer222;
+import org.telegram.tlgen.TLMethod_channels_searchPosts;
+import org.telegram.tlgen.TLMethod_channels_toggleUsername;
+import org.telegram.tlgen.TLMethod_channels_updateUsername;
+import org.telegram.tlgen.TLMethod_messages_forwardMessages;
+import org.telegram.tlgen.TLMethod_messages_sendInlineBotResult;
+import org.telegram.tlgen.TLMethod_messages_sendMultiMedia;
+import org.telegram.tlgen.TLMethod_messages_sendPaidReaction;
+import org.telegram.tlgen.TLMethod_payments_getStarsRevenueWithdrawalUrl;
+import org.telegram.tlgen.TLMethod_payments_sendPaymentForm;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.Activity;
@@ -54,13 +69,13 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TL_stars.deleteStarGift.constructor, R.string.ProfileGifts);
         CATEGORIES.put(TL_stars.craftStarGift.constructor, R.string.ProfileGifts);
         CATEGORIES.put(TL_stars.TL_payments_sendStarsForm.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_payments_sendPaymentForm.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_messages_sendPaidReaction.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_payments_sendPaymentForm.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_messages_sendPaidReaction.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TL_stars.TL_fulfillStarsSubscription.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TL_stars.TL_changeStarsSubscription.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_auth_acceptLoginToken.constructor, R.string.SecurityTitle);
-        CATEGORIES.put(TLRPC.TL_auth_exportAuthorization.constructor, R.string.SecurityTitle);
-        CATEGORIES.put(TLRPC.TL_auth_resetAuthorizations.constructor, R.string.SecurityTitle);
+        CATEGORIES.put(TLMethod_auth_acceptLoginToken.constructor, R.string.SecurityTitle);
+        CATEGORIES.put(TLMethod_auth_exportAuthorization.constructor, R.string.SecurityTitle);
+        CATEGORIES.put(TLMethod_auth_resetAuthorizations.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.resetAuthorization.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.resetWebAuthorization.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.resetWebAuthorizations.constructor, R.string.SecurityTitle);
@@ -70,15 +85,15 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TL_account.changePhone.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.updateConnectedBot.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.acceptAuthorization.constructor, R.string.SecurityTitle);
-        CATEGORIES.put(TLRPC.TL_channels_editCreator.constructor, R.string.SensitiveRequestCategoryChatManagement);
-        CATEGORIES.put(TLRPC.TL_channels_editAdmin.constructor, R.string.SensitiveRequestCategoryChatManagement);
-        CATEGORIES.put(TLRPC.TL_channels_deleteChannel.constructor, R.string.SensitiveRequestCategoryChatManagement);
-        CATEGORIES.put(TLRPC.TL_channels_updateUsername.constructor, R.string.SensitiveRequestCategoryChatManagement);
-        CATEGORIES.put(TLRPC.TL_channels_toggleUsername.constructor, R.string.SensitiveRequestCategoryChatManagement);
+        CATEGORIES.put(TLMethod_channels_editCreator_layer222.constructor, R.string.SensitiveRequestCategoryChatManagement);
+        CATEGORIES.put(TLMethod_channels_editAdmin.constructor, R.string.SensitiveRequestCategoryChatManagement);
+        CATEGORIES.put(TLMethod_channels_deleteChannel.constructor, R.string.SensitiveRequestCategoryChatManagement);
+        CATEGORIES.put(TLMethod_channels_updateUsername.constructor, R.string.SensitiveRequestCategoryChatManagement);
+        CATEGORIES.put(TLMethod_channels_toggleUsername.constructor, R.string.SensitiveRequestCategoryChatManagement);
         CATEGORIES.put(TL_account.updateUsername.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.toggleUsername.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TL_account.setAuthorizationTTL.constructor, R.string.SecurityTitle);
-        CATEGORIES.put(TLRPC.TL_payments_getStarsRevenueWithdrawalUrl.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_payments_getStarsRevenueWithdrawalUrl.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TL_wallet.sendTransfer.constructor, R.string.WalletTitle);
         CATEGORIES.put(TL_wallet.exportSecretPhrase.constructor, R.string.WalletTitle);
         CATEGORIES.put(TL_wallet.replaceWallet.constructor, R.string.WalletTitle);
@@ -88,19 +103,19 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TL_wallet.tonConnectSubmitResponse.constructor, R.string.WalletTitle);
         CATEGORIES.put(TLRPC.TL_messages_sendMessage.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TLRPC.TL_messages_sendMedia.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_messages_forwardMessages.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_messages_sendMultiMedia.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_messages_sendInlineBotResult.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TLRPC.TL_channels_searchPosts.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_messages_forwardMessages.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_messages_sendMultiMedia.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_messages_sendInlineBotResult.constructor, R.string.SensitiveRequestCategoryPayments);
+        CATEGORIES.put(TLMethod_channels_searchPosts.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TL_phone.sendGroupCallMessage.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TL_payments.TL_sendStarGiftOffer.constructor, R.string.ProfileGifts);
 
-        MERGEABLE.add(TLRPC.TL_messages_sendPaidReaction.constructor);
+        MERGEABLE.add(TLMethod_messages_sendPaidReaction.constructor);
         MERGEABLE.add(TLRPC.TL_messages_sendMessage.constructor);
         MERGEABLE.add(TLRPC.TL_messages_sendMedia.constructor);
-        MERGEABLE.add(TLRPC.TL_messages_sendMultiMedia.constructor);
-        MERGEABLE.add(TLRPC.TL_messages_forwardMessages.constructor);
-        MERGEABLE.add(TLRPC.TL_messages_sendInlineBotResult.constructor);
+        MERGEABLE.add(TLMethod_messages_sendMultiMedia.constructor);
+        MERGEABLE.add(TLMethod_messages_forwardMessages.constructor);
+        MERGEABLE.add(TLMethod_messages_sendInlineBotResult.constructor);
     }
 
     private SensitiveRequestConfirmation() {

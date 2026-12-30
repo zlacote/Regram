@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.components;
 
+import org.telegram.tlgen.TLGen_User;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.text.SpannableStringBuilder;
@@ -65,7 +66,7 @@ public class SupporterBottomSheet extends SupporterSheet {
             return;
         }
 
-        final boolean self = previewPeer == null || previewPeer instanceof TLRPC.User user && user.id == UserConfig.getInstance(currentAccount).getClientUserId();
+        final boolean self = previewPeer == null || previewPeer instanceof TLGen_User user && user.id == UserConfig.getInstance(currentAccount).getClientUserId();
         final TLObject peer = self ? UserConfig.getInstance(currentAccount).getCurrentUser() : previewPeer;
         final BadgeDTO badge = self ? null : BadgesController.INSTANCE.getBadge(peer);
         final String badgeText = badge != null ? badge.getText() : null;

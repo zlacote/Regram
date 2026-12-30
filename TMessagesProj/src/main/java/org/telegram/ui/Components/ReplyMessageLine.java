@@ -386,8 +386,8 @@ public class ReplyMessageLine {
             } else if (messageObject.isFromChannel() && currentChat != null) {
                 if (currentChat.signature_profiles) {
                     TLObject author = messageObject.getFromPeerObject();
-                    if (author instanceof TLRPC.User) {
-                        TLGen_User user = (TLRPC.User) author;
+                    if (author instanceof TLGen_User) {
+                        TLGen_User user = (TLGen_User) author;
                         if (!(messageObject.isOutOwner() || type == TYPE_CODE) && user.color instanceof TLRPC.TL_peerColorCollectible) {
                             return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) user.color, resourcesProvider);
                         }
@@ -395,8 +395,8 @@ public class ReplyMessageLine {
                         if (type == TYPE_LINK) {
                             emojiDocumentId = UserObject.getEmojiId(user);
                         }
-                    } else if (author instanceof TLRPC.Chat) {
-                        TLGen_Chat chat = (TLRPC.Chat) author;
+                    } else if (author instanceof TLGen_Chat) {
+                        TLGen_Chat chat = (TLGen_Chat) author;
                         if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat.color instanceof TLRPC.TL_peerColorCollectible) {
                             return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
                         }
@@ -469,15 +469,15 @@ public class ReplyMessageLine {
                 }
             } else if (messageObject.replyMessageObject.isFromChannel()) {
                 TLObject author = messageObject.replyMessageObject.getFromPeerObject();
-                if (author instanceof TLRPC.User) {
-                    TLRPC.User user = (TLRPC.User) author;
+                if (author instanceof TLGen_User) {
+                    TLGen_User user = (TLGen_User) author;
                     if (!(messageObject.isOutOwner() || type == TYPE_CODE) && user.color instanceof TLRPC.TL_peerColorCollectible) {
                         return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) user.color, resourcesProvider);
                     }
                     colorId = UserObject.getColorId(user);
                     emojiDocumentId = UserObject.getEmojiId(user);
-                } else if (author instanceof TLRPC.Chat) {
-                    TLRPC.Chat chat = (TLRPC.Chat) author;
+                } else if (author instanceof TLGen_Chat) {
+                    TLGen_Chat chat = (TLGen_Chat) author;
                     if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat.color instanceof TLRPC.TL_peerColorCollectible) {
                         return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
                     }

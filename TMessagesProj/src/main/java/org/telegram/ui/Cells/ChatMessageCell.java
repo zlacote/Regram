@@ -395,14 +395,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         if (isAvatarVisible || hasCompactNameAvatar() || hasCompactAvatarColumn()) {
             if (widePostsEmbeddedProfileAvatar) {
-                TLRPC.User profileUser = getWidePostsProfileUser();
+                TLGen_User profileUser = getWidePostsProfileUser();
                 if (profileUser != null) {
                     currentPhoto = profileUser.photo != null ? profileUser.photo.photo_small : null;
                     avatarDrawable.setInfo(currentAccount, profileUser);
                     avatarImage.setForUserOrChat(profileUser, avatarDrawable, null, LiteMode.isEnabled(LiteMode.FLAGS_CHAT), VectorAvatarThumbDrawable.TYPE_SMALL, false);
                     return;
                 }
-                TLRPC.Chat profileChat = getWidePostsProfileChat();
+                TLGen_Chat profileChat = getWidePostsProfileChat();
                 if (profileChat != null) {
                     currentPhoto = profileChat.photo != null ? profileChat.photo.photo_small : null;
                     avatarDrawable.setInfo(currentAccount, profileChat);
@@ -661,7 +661,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
         }
 
-        default void didPressUserBadge(ChatMessageCell cell, TLRPC.User user, BadgeDTO badge) {
+        default void didPressUserBadge(ChatMessageCell cell, TLGen_User user, BadgeDTO badge) {
 
         }
 
@@ -1560,7 +1560,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     boolean widePostsEmbeddedProfileAvatar;
     private boolean widePostsEmbeddedProfileResolved;
     private boolean widePostsExternalAvatarSuppressed;
-    TLRPC.Chat feedDisplayChannel;
+    TLGen_Chat feedDisplayChannel;
     private MessageObject messageObjectToSet;
     private MessageObject.GroupedMessages groupedMessagesToSet;
     private boolean topNearToSet;
@@ -2396,7 +2396,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         } else if (currentChat != null) {
             int id;
-            TLRPC.Chat chat = currentChat;
+            TLGen_Chat chat = currentChat;
             if (currentMessageObject.messageOwner.fwd_from != null) {
                 if ((currentMessageObject.messageOwner.fwd_from.flags & 16) != 0) {
                     id = currentMessageObject.messageOwner.fwd_from.saved_from_msg_id;
@@ -2450,7 +2450,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return false;
     }
 
-    TLRPC.User getWidePostsProfileUser() {
+    TLGen_User getWidePostsProfileUser() {
         long dialogId = getWidePostsProfileDialogId();
         if (dialogId > 0) {
             return MessagesController.getInstance(currentAccount).getUser(dialogId);
@@ -2458,7 +2458,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return dialogId == 0 && widePostsEmbeddedProfileAvatar ? currentUser : null;
     }
 
-    TLRPC.Chat getWidePostsProfileChat() {
+    TLGen_Chat getWidePostsProfileChat() {
         long dialogId = getWidePostsProfileDialogId();
         if (dialogId < 0) {
             return MessagesController.getInstance(currentAccount).getChat(-dialogId);
@@ -2507,8 +2507,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!widePostsEmbeddedProfileAvatar) {
             return false;
         }
-        TLRPC.User user = getWidePostsProfileUser();
-        TLRPC.Chat chat = getWidePostsProfileChat();
+        TLGen_User user = getWidePostsProfileUser();
+        TLGen_Chat chat = getWidePostsProfileChat();
         if (user == null && chat == null) {
             return hasWidePostsProfilePeer();
         }
@@ -2576,7 +2576,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean checkNameStatusMotionEvent(MotionEvent event) {
-        TLRPC.User statusUser = getOnlineStatusUser();
+        TLGen_User statusUser = getOnlineStatusUser();
         if (!isWidePostsProfileHeaderCell() || !drawNameLayout || !drawNameStatus || nameLayout == null || nameStatusSelector == null || statusUser == null || currentNameStatus == null || currentNameStatusDrawable == null) {
             nameStatusPressed = false;
             return false;
@@ -2606,7 +2606,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean checkNameBadgeMotionEvent(MotionEvent event) {
-        TLRPC.User badgeUser = getOnlineStatusUser();
+        TLGen_User badgeUser = getOnlineStatusUser();
         if (!isWidePostsProfileHeaderCell() || !drawNameLayout || nameLayout == null || nameBadgeSelector == null || badgeUser == null || !currentNameBotVerificationIsBadge) {
             nameBadgePressed = false;
             return false;
@@ -5698,7 +5698,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         namePressed = false;
                         playSoundEffect(SoundEffectConstants.CLICK);
                         boolean profilePressed = widePostsEmbeddedProfileAvatar && didPressWidePostsProfileAvatar();
-                        TLRPC.Chat pressedChat = feedDisplayChannel != null ? feedDisplayChannel : currentChat;
+                        TLGen_Chat pressedChat = feedDisplayChannel != null ? feedDisplayChannel : currentChat;
                         if (!profilePressed && delegate != null && pressedChat != null) {
                             delegate.didPressChannelAvatar(this, pressedChat, 0, lastTouchX, lastTouchY, false);
                         }
@@ -6752,8 +6752,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         TLRPC.FileLocation newPhoto = null;
 
         if (isAvatarVisible || hasCompactNameAvatar() || hasCompactAvatarColumn()) {
-            TLRPC.User avatarUser = widePostsEmbeddedProfileAvatar ? getWidePostsProfileUser() : currentUser;
-            TLRPC.Chat avatarChat = widePostsEmbeddedProfileAvatar ? getWidePostsProfileChat() : currentChat;
+            TLGen_User avatarUser = widePostsEmbeddedProfileAvatar ? getWidePostsProfileUser() : currentUser;
+            TLGen_Chat avatarChat = widePostsEmbeddedProfileAvatar ? getWidePostsProfileChat() : currentChat;
             if (!widePostsEmbeddedProfileAvatar && feedDisplayChannel != null) {
                 avatarUser = null;
                 avatarChat = feedDisplayChannel;
@@ -12217,8 +12217,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             boolean handled = false;
 
             if (avatarPressed) {
-                TLRPC.User widePostsProfileUser = avatarPressedInside ? getWidePostsProfileUser() : null;
-                TLRPC.Chat widePostsProfileChat = avatarPressedInside ? getWidePostsProfileChat() : null;
+                TLGen_User widePostsProfileUser = avatarPressedInside ? getWidePostsProfileUser() : null;
+                TLGen_Chat widePostsProfileChat = avatarPressedInside ? getWidePostsProfileChat() : null;
                 if (widePostsProfileUser != null) {
                     handled = delegate.didLongPressUserAvatar(this, widePostsProfileUser, lastTouchX, lastTouchY);
                 } else if (widePostsProfileChat != null) {
@@ -19284,11 +19284,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     String getAuthorName() {
         if (widePostsEmbeddedProfileAvatar) {
             String profileName = null;
-            TLRPC.User profileUser = getWidePostsProfileUser();
+            TLGen_User profileUser = getWidePostsProfileUser();
             if (profileUser != null) {
                 profileName = UserObject.getUserName(profileUser);
             } else {
-                TLRPC.Chat profileChat = getWidePostsProfileChat();
+                TLGen_Chat profileChat = getWidePostsProfileChat();
                 if (profileChat != null) {
                     profileName = profileChat.title;
                 }
@@ -19330,7 +19330,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private TLObject getNamePeerObject() {
         if (widePostsEmbeddedProfileAvatar) {
-            TLRPC.User user = getWidePostsProfileUser();
+            TLGen_User user = getWidePostsProfileUser();
             return user != null ? user : getWidePostsProfileChat();
         }
         if (feedDisplayChannel != null) {
@@ -19361,12 +19361,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         TLObject peer = getNamePeerObject();
         TLRPC.PeerColor color;
         int colorId;
-        if (peer instanceof TLRPC.User) {
-            TLRPC.User user = (TLRPC.User) peer;
+        if (peer instanceof TLGen_User) {
+            TLGen_User user = (TLGen_User) peer;
             color = user.color;
             colorId = UserObject.getColorId(user);
-        } else if (peer instanceof TLRPC.Chat) {
-            TLRPC.Chat chat = (TLRPC.Chat) peer;
+        } else if (peer instanceof TLGen_Chat) {
+            TLGen_Chat chat = (TLGen_Chat) peer;
             color = chat.color;
             colorId = ChatObject.getColorId(chat);
         } else {
@@ -19387,7 +19387,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private Object getAuthorStatus() {
-        TLRPC.User authorUser = getOnlineStatusUser();
+        TLGen_User authorUser = getOnlineStatusUser();
         if (authorUser != null) {
             Long emojiStatusId = UserObject.getEmojiStatusDocumentId(authorUser);
             var badge = BadgesController.INSTANCE.getBadge(authorUser);
@@ -19407,7 +19407,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             return UserObject.getEmojiStatusDocumentId(feedDisplayChannel.emoji_status);
         } else if (widePostsEmbeddedProfileAvatar && getWidePostsProfileChat() != null) {
-            TLRPC.Chat chat = getWidePostsProfileChat();
+            TLGen_Chat chat = getWidePostsProfileChat();
             if (chat.emoji_status instanceof TLRPC.TL_emojiStatusCollectible) {
                 nameStatusSlug = ((TLRPC.TL_emojiStatusCollectible) chat.emoji_status).slug;
             }
@@ -19415,7 +19415,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         } else if (currentChat != null && currentMessageObject != null && (currentMessageObject.getDialogId() != UserObject.REPLY_BOT) && currentChat.signature_profiles) {
             long did = DialogObject.getPeerDialogId(currentMessageObject.getSignatureProfileAuthorPeer());
             if (did < 0) {
-                TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
+                TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
                 if (chat != null) {
                     if (chat.emoji_status instanceof TLRPC.TL_emojiStatusCollectible) {
                         nameStatusSlug = ((TLRPC.TL_emojiStatusCollectible) chat.emoji_status).slug;
@@ -19432,7 +19432,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private long getAuthorBotVerificationId() {
-        TLRPC.User authorUser = getOnlineStatusUser();
+        TLGen_User authorUser = getOnlineStatusUser();
         if (authorUser != null) {
             return DialogObject.getBotVerificationIcon(authorUser);
         } else if (widePostsEmbeddedProfileAvatar && getWidePostsProfileChat() != null) {
@@ -19442,7 +19442,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         } else if (currentChat != null && currentMessageObject != null && (currentMessageObject.getDialogId() != UserObject.REPLY_BOT) && currentChat.signature_profiles) {
             long did = DialogObject.getPeerDialogId(currentMessageObject.getSignatureProfileAuthorPeer());
             if (did < 0) {
-                TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
+                TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
                 if (chat != null) return DialogObject.getBotVerificationIcon(chat);
             }
         }
@@ -19472,8 +19472,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (TextUtils.isEmpty(originName)) {
             return null;
         }
-        TLRPC.MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
-        boolean isLinkedChannelPost = fwdFrom.from_id instanceof TLRPC.TL_peerChannel && fwdFrom.from_id.channel_id == linkedChatId && fwdFrom.channel_post != 0;
+        TLGen_MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
+        boolean isLinkedChannelPost = fwdFrom.from_id instanceof TLGen_Peer_peerChannel && fwdFrom.from_id.channel_id == linkedChatId && fwdFrom.channel_post != 0;
         if (replyMessageObject.isSaved || TextUtils.isEmpty(senderName) || TextUtils.equals(senderName, originName) || isLinkedChannelPost) {
             return originName;
         }
@@ -19488,34 +19488,34 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private CharSequence getReplyForwardedCurrentName(MessageObject replyMessageObject) {
-        TLRPC.MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
+        TLGen_MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
         long selfId = UserConfig.getInstance(currentAccount).getClientUserId();
 
         if (replyMessageObject.isSaved) {
             return getReplyForwardedOriginName(replyMessageObject);
         }
-        if (fwdFrom.from_id instanceof TLRPC.TL_peerChannel && (replyMessageObject.getDialogId() == selfId || replyMessageObject.getDialogId() == UserObject.REPLY_BOT)) {
+        if (fwdFrom.from_id instanceof TLGen_Peer_peerChannel && (replyMessageObject.getDialogId() == selfId || replyMessageObject.getDialogId() == UserObject.REPLY_BOT)) {
             return getReplyForwardedPeerName(fwdFrom.from_id);
         } else if (replyMessageObject.getDialogId() == UserObject.VERIFY) {
             return getReplyForwardedPeerName(fwdFrom.from_id);
         } else if (fwdFrom.saved_from_peer != null) {
             if (fwdFrom.saved_from_peer.user_id != 0) {
-                if (!isSavedChat && fwdFrom.from_id instanceof TLRPC.TL_peerUser) {
+                if (!isSavedChat && fwdFrom.from_id instanceof TLGen_Peer_peerUser) {
                     return getReplyForwardedPeerName(fwdFrom.from_id);
                 }
                 return getReplyForwardedPeerName(fwdFrom.saved_from_peer);
             } else if (fwdFrom.saved_from_peer.channel_id != 0) {
-                if (replyMessageObject.isSavedFromMegagroup() && fwdFrom.from_id instanceof TLRPC.TL_peerUser) {
+                if (replyMessageObject.isSavedFromMegagroup() && fwdFrom.from_id instanceof TLGen_Peer_peerUser) {
                     return getReplyForwardedPeerName(fwdFrom.from_id);
                 }
                 return getReplyForwardedPeerName(fwdFrom.saved_from_peer);
             } else if (fwdFrom.saved_from_peer.chat_id != 0) {
-                if (fwdFrom.from_id instanceof TLRPC.TL_peerUser || fwdFrom.from_id instanceof TLRPC.TL_peerChat || fwdFrom.from_id instanceof TLRPC.TL_peerChannel) {
+                if (fwdFrom.from_id instanceof TLGen_Peer_peerUser || fwdFrom.from_id instanceof TLGen_Peer_peerChat || fwdFrom.from_id instanceof TLGen_Peer_peerChannel) {
                     return getReplyForwardedPeerName(fwdFrom.from_id);
                 }
                 return getReplyForwardedPeerName(fwdFrom.saved_from_peer);
             }
-        } else if (fwdFrom.from_id instanceof TLRPC.TL_peerUser && (fwdFrom.imported || replyMessageObject.getDialogId() == selfId)) {
+        } else if (fwdFrom.from_id instanceof TLGen_Peer_peerUser && (fwdFrom.imported || replyMessageObject.getDialogId() == selfId)) {
             return getReplyForwardedPeerName(fwdFrom.from_id);
         } else if (!TextUtils.isEmpty(fwdFrom.saved_from_name) && (fwdFrom.imported || replyMessageObject.getDialogId() == selfId)) {
             return AndroidUtilities.removeDiacritics(fwdFrom.saved_from_name);
@@ -19532,8 +19532,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private CharSequence getReplyForwardedOriginName(MessageObject replyMessageObject) {
-        TLRPC.MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
-        if (fwdFrom.from_id instanceof TLRPC.TL_peerChannel) {
+        TLGen_MessageFwdHeader fwdFrom = replyMessageObject.messageOwner.fwd_from;
+        if (fwdFrom.from_id instanceof TLGen_Peer_peerChannel) {
             CharSequence name = getReplyForwardedPeerName(fwdFrom.from_id);
             if (!TextUtils.isEmpty(name) && !TextUtils.isEmpty(fwdFrom.post_author)) {
                 return new SpannableStringBuilder(name).append(" (").append(fwdFrom.post_author).append(")");
@@ -19550,19 +19550,19 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return forwardedName == null ? null : AndroidUtilities.removeDiacritics(forwardedName);
     }
 
-    private CharSequence getReplyForwardedPeerName(TLRPC.Peer peer) {
-        if (peer instanceof TLRPC.TL_peerUser) {
-            TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peer.user_id);
+    private CharSequence getReplyForwardedPeerName(TLGen_Peer peer) {
+        if (peer instanceof TLGen_Peer_peerUser) {
+            TLGen_User user = MessagesController.getInstance(currentAccount).getUser(peer.user_id);
             if (user != null) {
                 return AndroidUtilities.removeDiacritics(UserObject.getUserName(user));
             }
-        } else if (peer instanceof TLRPC.TL_peerChannel) {
-            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(peer.channel_id);
+        } else if (peer instanceof TLGen_Peer_peerChannel) {
+            TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(peer.channel_id);
             if (chat != null) {
                 return AndroidUtilities.removeDiacritics(chat.title);
             }
-        } else if (peer instanceof TLRPC.TL_peerChat) {
-            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(peer.chat_id);
+        } else if (peer instanceof TLGen_Peer_peerChat) {
+            TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(peer.chat_id);
             if (chat != null) {
                 return AndroidUtilities.removeDiacritics(chat.title);
             }
@@ -19621,7 +19621,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return;
         }
 
-        final TLRPC.User user = getOnlineStatusUser();
+        final TLGen_User user = getOnlineStatusUser();
         final long userId = user != null ? user.id : 0L;
 
         if (!ExteraConfig.getShowOnlineStatus() && avatarOnlineProgress == 0f) {
@@ -19716,9 +19716,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    private TLRPC.User getOnlineStatusUser() {
+    private TLGen_User getOnlineStatusUser() {
         if (widePostsEmbeddedProfileAvatar) {
-            TLRPC.User profileUser = getWidePostsProfileUser();
+            TLGen_User profileUser = getWidePostsProfileUser();
             return profileUser != null || hasWidePostsProfilePeer() ? profileUser : currentUser;
         }
         if (feedDisplayChannel != null) {
@@ -19736,7 +19736,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return null;
     }
 
-    protected boolean isUserOnline(TLRPC.User user) {
+    protected boolean isUserOnline(TLGen_User user) {
         if (user == null || user.self || user.bot || MessagesController.isSupportUser(user)) {
             return false;
         }

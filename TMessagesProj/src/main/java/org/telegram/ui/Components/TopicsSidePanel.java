@@ -1387,7 +1387,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                 } else {
                     final TLObject peer = d.dialogId > 0 ? controller.getUser(d.dialogId) : controller.getChat(-d.dialogId);
                     avatarDrawable.setInfo(currentAccount, peer);
-                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLRPC.Chat && ChatObject.isForum((TLRPC.Chat) peer)));
+                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLGen_Chat && ChatObject.isForum((TLGen_Chat) peer)));
                     iconView.setForUserOrChat(peer, avatarDrawable);
                 }
             } else if (topic == null) {
@@ -1420,7 +1420,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                     final TLObject peer = peerId > 0 ? controller.getUser(peerId) : controller.getChat(-peerId);
                     final AvatarDrawable avatarDrawable = new AvatarDrawable();
                     avatarDrawable.setInfo(currentAccount, peer);
-                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLRPC.Chat && ChatObject.isForum((TLRPC.Chat) peer)));
+                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLGen_Chat && ChatObject.isForum((TLGen_Chat) peer)));
                     iconView.setForUserOrChat(peer, avatarDrawable);
                     if (peer instanceof TLGen_User) title = UserObject.getUserName((TLGen_User) peer);
                     else if (peer instanceof TLGen_Chat) title = ((TLGen_Chat) peer).title;

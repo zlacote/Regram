@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.utils.ui
 
+import org.telegram.tlgen.TLGen_User
 import com.exteragram.messenger.DividerStyle
 import com.exteragram.messenger.getApiBotInfo
 import com.exteragram.messenger.dividerStyle
@@ -25,7 +26,7 @@ import org.telegram.tgnet.TLRPC
 object WebAppSectionStyle {
 
     @JvmStatic
-    fun apply(themeParams: JSONObject, botUser: TLRPC.User?) {
+    fun apply(themeParams: JSONObject, botUser: TLGen_User?) {
         if (botUser == null || botUser.id != getApiBotInfo().first) return
         themeParams.put("extera_divider_style", when (dividerStyle) {
             DividerStyle.HIDDEN -> "hidden"

@@ -17466,7 +17466,7 @@ public class MessagesStorage extends BaseController {
         putMessages(messages, dialogId, load_type, max_id, createDialog, mode, threadMessageId, null);
     }
 
-    public void putMessages(TLRPC.messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId, Runnable done) {
+    public void putMessages(TLGen_messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId, Runnable done) {
         storageQueue.postRunnable(() -> {
             SQLitePreparedStatement state_messages = null;
             SQLitePreparedStatement state_messages_topics = null;

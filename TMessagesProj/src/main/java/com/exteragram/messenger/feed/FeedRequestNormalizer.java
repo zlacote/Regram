@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.feed;
 
+import org.telegram.tlgen.TLGen_InputChannel;
+import org.telegram.tlgen.TLGen_InputInvoice_inputInvoiceMessage;
+import org.telegram.tlgen.TLGen_InputPeer;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
@@ -144,7 +147,7 @@ public final class FeedRequestNormalizer {
     }
 
     private static void normalizeInvoice(int currentAccount, FeedController feedController, Object invoice) {
-        if (invoice instanceof TLRPC.TL_inputInvoiceMessage) {
+        if (invoice instanceof TLGen_InputInvoice_inputInvoiceMessage) {
             normalizeMessageIds(currentAccount, feedController, invoice);
         }
     }
@@ -197,7 +200,7 @@ public final class FeedRequestNormalizer {
             return;
         }
         try {
-            TLRPC.InputPeer inputPeer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
+            TLGen_InputPeer inputPeer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
             if (inputPeer != null) {
                 peerField.set(object, inputPeer);
             }
@@ -211,7 +214,7 @@ public final class FeedRequestNormalizer {
             return;
         }
         try {
-            TLRPC.InputChannel inputChannel = MessagesController.getInstance(currentAccount).getInputChannel(-dialogId);
+            TLGen_InputChannel inputChannel = MessagesController.getInstance(currentAccount).getInputChannel(-dialogId);
             if (inputChannel != null) {
                 channelField.set(object, inputChannel);
             }
@@ -226,8 +229,8 @@ public final class FeedRequestNormalizer {
         }
         try {
             Object peer = peerField.get(object);
-            if (peer instanceof TLRPC.InputPeer) {
-                return DialogObject.getPeerDialogId((TLRPC.InputPeer) peer);
+            if (peer instanceof TLGen_InputPeer) {
+                return DialogObject.getPeerDialogId((TLGen_InputPeer) peer);
             }
         } catch (Exception e) {
             reportFailure("peer field " + peerField.getName(), e);
@@ -237,13 +240,13 @@ public final class FeedRequestNormalizer {
 
     private static long getChannelDialogId(Field channelField, Object object) {
         Object channel = getFieldValue(channelField, object);
-        if (channel instanceof TLRPC.InputChannel) {
-            return getInputChannelDialogId((TLRPC.InputChannel) channel);
+        if (channel instanceof TLGen_InputChannel) {
+            return getInputChannelDialogId((TLGen_InputChannel) channel);
         }
         return 0;
     }
 
-    private static long getInputChannelDialogId(TLRPC.InputChannel channel) {
+    private static long getInputChannelDialogId(TLGen_InputChannel channel) {
         if (channel == null || channel.channel_id == 0) {
             return 0;
         }

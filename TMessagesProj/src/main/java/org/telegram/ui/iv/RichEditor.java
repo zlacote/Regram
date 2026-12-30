@@ -2456,7 +2456,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
 
     private void createEmojiView() {
         if (emojiView != null) return;
-        final TLRPC.ChatFull chatInfo = chatActivity != null ? chatActivity.getCurrentChatInfo() : null;
+        final TLGen_ChatFull chatInfo = chatActivity != null ? chatActivity.getCurrentChatInfo() : null;
         final boolean localPremiumEmojis = LocaleUtils.canUseLocalPremiumEmojis(currentAccount);
         emojiView = new EmojiView(this, true, false, false, getContext(), true, chatInfo, container, true, getResourceProvider(), false, false, localPremiumEmojis);
         emojiView.allowEmojisForNonPremium(localPremiumEmojis, false);

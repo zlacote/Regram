@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_InputFileLocation;
+import org.telegram.tlgen.TLGen_messages_Chats;
 import org.telegram.tgnet.InputSerializedData;
 import org.telegram.tgnet.OutputSerializedData;
 import org.telegram.tgnet.TLObject;
@@ -164,7 +166,7 @@ public final class TakeoutRequests {
 
         @Override
         public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return TLRPC.messages_Chats.TLdeserialize(stream, constructor, exception);
+            return TLGen_messages_Chats.TLdeserialize(stream, constructor, exception);
         }
 
         @Override
@@ -224,7 +226,7 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_inputTakeoutFileLocation extends TLRPC.InputFileLocation {
+    public static class TL_inputTakeoutFileLocation extends TLGen_InputFileLocation {
         public static final int constructor = 0x29be5899;
 
         @Override

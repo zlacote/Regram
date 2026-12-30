@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.profilecolor;
 
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_User;
 import static com.exteragram.messenger.profilecolor.ProfileColorPalette.ROLES_COUNT;
 import static com.exteragram.messenger.profilecolor.ProfileColorPalette.ROLE_ACCENT;
 import static com.exteragram.messenger.profilecolor.ProfileColorPalette.ROLE_ACCENT_PRESSED;
@@ -354,7 +356,7 @@ public final class ProfileColorTheme implements Theme.ResourcesProvider {
         return resourcesProvider instanceof ProfileColorTheme ? ((ProfileColorTheme) resourcesProvider).base : resourcesProvider;
     }
 
-    public static MessagesController.PeerColor resolve(int account, TLRPC.User user, TLRPC.Chat chat) {
+    public static MessagesController.PeerColor resolve(int account, TLGen_User user, TLGen_Chat chat) {
         if (user == null && chat == null) {
             return null;
         }

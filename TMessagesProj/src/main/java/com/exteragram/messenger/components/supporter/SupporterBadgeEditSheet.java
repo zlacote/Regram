@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.components.supporter;
 
+import org.telegram.tlgen.TLGen_User;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -79,7 +80,7 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
         this.onSaved = onSaved;
 
         final var context = fragment.getParentActivity();
-        final TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
+        final TLGen_User user = UserConfig.getInstance(currentAccount).getCurrentUser();
         final BadgeDTO defaultBadge = BadgesController.INSTANCE.getDefaultBadge(user);
         final BadgeDTO badge = BadgesController.INSTANCE.getBadge(user);
         defaultId = defaultBadge != null ? defaultBadge.getDocumentId() : 0;

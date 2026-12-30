@@ -288,7 +288,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
 
     private boolean filter(Object obj) {
         if (searchesGlobalChannels()) {
-            return obj instanceof TLRPC.Chat && ChatObject.isChannelAndNotMegaGroup((TLRPC.Chat) obj);
+            return obj instanceof TLGen_Chat && ChatObject.isChannelAndNotMegaGroup((TLGen_Chat) obj);
         }
         if (dialogsType != DialogsActivity.DIALOGS_TYPE_START_ATTACH_BOT) {
             return true;
@@ -995,11 +995,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 try {
                     long id = Long.parseLong(q);
 
-                    TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(id);
+                    TLGen_User user = MessagesController.getInstance(currentAccount).getUser(id);
                     if (user != null) {
                         boolean alreadyExists = false;
                         for (Object obj : resultArray) {
-                            if (obj instanceof TLRPC.User && ((TLRPC.User) obj).id == user.id) {
+                            if (obj instanceof TLGen_User && ((TLGen_User) obj).id == user.id) {
                                 alreadyExists = true;
                                 break;
                             }
@@ -1010,11 +1010,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         }
                     }
 
-                    TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(id);
+                    TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(id);
                     if (chat != null) {
                         boolean alreadyExists = false;
                         for (Object obj : resultArray) {
-                            if (obj instanceof TLRPC.Chat && ((TLRPC.Chat) obj).id == chat.id) {
+                            if (obj instanceof TLGen_Chat && ((TLGen_Chat) obj).id == chat.id) {
                                 alreadyExists = true;
                                 break;
                             }

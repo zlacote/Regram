@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.export.output.html;
 
+import org.telegram.tlgen.TLGen_Authorization;
 import com.exteragram.messenger.export.ExportFormat;
 import com.exteragram.messenger.export.ExportSettings;
 import com.exteragram.messenger.export.api.ExportData;
@@ -461,7 +462,7 @@ public class HtmlWriter extends AbstractWriter {
         block.append(file.pushDiv("page_body list_page"));
         block.append(file.pushAbout(ExportEnvironment.ABOUT_SESSIONS, false));
         block.append(file.pushDiv("entry_list"));
-        for (TLRPC.TL_authorization session : data.list) {
+        for (TLGen_Authorization session : data.list) {
             String appName = session.app_name == null || session.app_name.isEmpty() ? "Unknown" : session.app_name;
             String region = session.region != null ? session.region : "";
             String country = session.country != null ? session.country : "";

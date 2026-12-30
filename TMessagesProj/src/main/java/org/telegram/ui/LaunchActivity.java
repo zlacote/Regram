@@ -6472,7 +6472,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         final int accountNum = currentAccount;
         UpdaterUtils.getAppUpdate((response, error) -> {
             if (response != null) {
-                final TLRPC.TL_help_appUpdate res = response;
+                final TLGen_help_AppUpdate_appUpdate res = response;
                 AndroidUtilities.runOnUIThread(() -> {
                     if (SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.version.equals(res.version) && !force && !res.can_not_skip) {
                         return;

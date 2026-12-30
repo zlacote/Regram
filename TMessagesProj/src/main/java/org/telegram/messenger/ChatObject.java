@@ -357,7 +357,7 @@ public class ChatObject {
 //            if (call == null || loadedRtmpStreamParticipant) {
 //                return;
 //            }
-//            TLRPC.TL_phone_getGroupCallStreamChannels getGroupCallStreamChannels = new TLRPC.TL_phone_getGroupCallStreamChannels();
+//            TLMethod_phone_getGroupCallStreamChannels getGroupCallStreamChannels = new TLMethod_phone_getGroupCallStreamChannels();
 //            getGroupCallStreamChannels.call = getInputGroupCall();
 //            currentAccount.getConnectionsManager().sendRequest(getGroupCallStreamChannels, (response, error, timestamp) -> {
 //                if (response instanceof TLRPC.TL_phone_groupCallStreamChannels) {

@@ -14,6 +14,9 @@
 
 package com.exteragram.messenger.translator;
 
+import org.telegram.tlgen.TLGen_InputPeer;
+import org.telegram.tlgen.TLGen_messages_TranslatedText;
+import org.telegram.tlgen.TLMethod_messages_translateText;
 import android.text.TextUtils;
 import android.text.style.URLSpan;
 
@@ -513,7 +516,7 @@ public class TranslatorUtils {
         return message.getDialogId() + ":" + message.getId();
     }
 
-    public static void translateWithAlert(MessageObject selectedObject, MessageObject.GroupedMessages selectedObjectGroup, TLRPC.InputPeer peer, int msgId, BaseFragment fragment) {
+    public static void translateWithAlert(MessageObject selectedObject, MessageObject.GroupedMessages selectedObjectGroup, TLGen_InputPeer peer, int msgId, BaseFragment fragment) {
         if (selectedObject == null || fragment == null || fragment.getContext() == null) {
             return;
         }
@@ -542,9 +545,9 @@ public class TranslatorUtils {
         });
     }
 
-    public static void translateWithDefault(CharSequence text, TLRPC.InputPeer peer, int msgId, String toLang, ArrayList<TLRPC.MessageEntity> entities, TranslateCallback callback) {
+    public static void translateWithDefault(CharSequence text, TLGen_InputPeer peer, int msgId, String toLang, ArrayList<TLRPC.MessageEntity> entities, TranslateCallback callback) {
         String resolvedToLang = getResolvedTargetLanguageCode(toLang);
-        TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
+        TLMethod_messages_translateText req = new TLMethod_messages_translateText();
         TLRPC.TL_textWithEntities textWithEntities = new TLRPC.TL_textWithEntities();
         textWithEntities.text = text == null ? "" : text.toString();
         if (entities != null) {
@@ -570,7 +573,7 @@ public class TranslatorUtils {
         int reqId = ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (res, err) -> {
             if (err != null && "TRANSLATIONS_DISABLED_ALT".equalsIgnoreCase(err.text)) {
                 GoogleTranslator.getInstance().translate(textWithEntities.text, "auto", resolvedToLang, entities, callback);
-            } else if (res instanceof TLRPC.TL_messages_translateResult tr &&
+            } else if (res instanceof TLGen_messages_TranslatedText tr &&
                     !tr.result.isEmpty() &&
                     tr.result.get(0) != null &&
                     tr.result.get(0).text != null

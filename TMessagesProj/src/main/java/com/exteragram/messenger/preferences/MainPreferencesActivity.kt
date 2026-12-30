@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.preferences
 
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_ChatFull
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -151,7 +153,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
         if (id != NotificationCenter.chatInfoDidLoad) return
-        val chatFull = args.getOrNull(0) as? TLRPC.ChatFull ?: return
+        val chatFull = args.getOrNull(0) as? TLGen_ChatFull ?: return
         val source = findChat(COMMUNITY_SOURCE_USERNAME) ?: return
         if (chatFull.id == source.id || chatFull.id == source.linked_community_id) {
             findCommunity()?.let { if (chatFull.id == source.id) loadCommunityInfo(it) }
@@ -173,11 +175,11 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         }
     }
 
-    private fun findChat(username: String): TLRPC.Chat? = messagesController.getUserOrChat(username) as? TLRPC.Chat
+    private fun findChat(username: String): TLGen_Chat? = messagesController.getUserOrChat(username) as? TLGen_Chat
 
-    private fun findChannel(): TLRPC.Chat? = findChat(CHANNEL_USERNAME)
+    private fun findChannel(): TLGen_Chat? = findChat(CHANNEL_USERNAME)
 
-    private fun findCommunity(): TLRPC.Chat? =
+    private fun findCommunity(): TLGen_Chat? =
         findChat(COMMUNITY_SOURCE_USERNAME)?.linked_community_id?.takeIf { it != 0L }?.let(messagesController::getChat)
 
     private fun requestCommunity() {
@@ -200,7 +202,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         }
     }
 
-    private fun requestCommunity(source: TLRPC.Chat) {
+    private fun requestCommunity(source: TLGen_Chat) {
         if (source.linked_community_id == 0L) return
         val community = messagesController.getChat(source.linked_community_id)
         if (community == null) {
@@ -210,7 +212,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         }
     }
 
-    private fun loadCommunityInfo(community: TLRPC.Chat) {
+    private fun loadCommunityInfo(community: TLGen_Chat) {
         if (messagesController.getChatFull(community.id) == null) {
             messagesController.loadFullChat(community.id, classGuid, false)
         }

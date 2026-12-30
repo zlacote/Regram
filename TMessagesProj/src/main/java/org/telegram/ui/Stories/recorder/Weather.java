@@ -326,7 +326,7 @@ public class Weather {
             double lon = 37.6173;
             if (PillStackConfig.getCustomWeatherLocation() != null) {
                 try {
-                    TLRPC.GeoPoint geoPoint = ExteraConfig.getGSON().fromJson(PillStackConfig.getCustomWeatherLocation(), TLRPC.TL_geoPoint.class);
+                    TLGen_GeoPoint geoPoint = ExteraConfig.getGSON().fromJson(PillStackConfig.getCustomWeatherLocation(), TLGen_GeoPoint_geoPoint.class);
                     lat = geoPoint.lat;
                     lon = geoPoint._long;
                 } catch (Exception ignore) {}

@@ -7407,7 +7407,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         progress.showDelayed(150);
 
         new Thread(() -> {
-            TLRPC.WebPage parsed = null;
+            TLGen_WebPage parsed = null;
             Throwable failure = null;
             try {
                 parsed = MarkdownParser.fromMarkdown(message);
@@ -7415,7 +7415,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 FileLog.e(t);
                 failure = t;
             }
-            final TLRPC.WebPage finalParsed = parsed;
+            final TLGen_WebPage finalParsed = parsed;
             final boolean ok = failure == null && parsed != null;
             AndroidUtilities.runOnUIThread(() -> {
                 try { progress.dismiss(); } catch (Throwable ignore) {}

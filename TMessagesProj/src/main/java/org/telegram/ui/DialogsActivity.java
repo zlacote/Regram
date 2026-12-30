@@ -3061,7 +3061,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (avatarContainer == null) {
             return;
         }
-        final TLRPC.User currentUser = getUserConfig().getCurrentUser();
+        final TLGen_User currentUser = getUserConfig().getCurrentUser();
         if (currentUser == null) {
             return;
         }
@@ -8880,7 +8880,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void startMultiselect(RecyclerListView listView, int position, DialogsAdapter adapter) {
-        TLRPC.Dialog startDialog = getDialogForMultiselect(position, adapter);
+        TLGen_Dialog startDialog = getDialogForMultiselect(position, adapter);
         if (startDialog == null) {
             return;
         }
@@ -8889,7 +8889,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         listView.startMultiselect(position, false, new RecyclerListView.onMultiSelectionChanged() {
             @Override
             public void onSelectionChanged(int position, boolean selected, float x, float y) {
-                TLRPC.Dialog dialog = getDialogForMultiselect(position, adapter);
+                TLGen_Dialog dialog = getDialogForMultiselect(position, adapter);
                 if (dialog == null) {
                     return;
                 }
@@ -8905,7 +8905,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             @Override
             public boolean canSelect(int position) {
-                TLRPC.Dialog dialog = getDialogForMultiselect(position, adapter);
+                TLGen_Dialog dialog = getDialogForMultiselect(position, adapter);
                 if (dialog == null) {
                     return false;
                 }
@@ -8943,12 +8943,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
     }
 
-    private TLRPC.Dialog getDialogForMultiselect(int position, DialogsAdapter adapter) {
+    private TLGen_Dialog getDialogForMultiselect(int position, DialogsAdapter adapter) {
         Object item = adapter.getItem(position);
-        if (!(item instanceof TLRPC.Dialog) || item instanceof TLRPC.TL_dialogFolder) {
+        if (!(item instanceof TLGen_Dialog) || item instanceof TLGen_Dialog_dialogFolder) {
             return null;
         }
-        return (TLRPC.Dialog) item;
+        return (TLGen_Dialog) item;
     }
 
     private void onArchiveLongPress(View view) {

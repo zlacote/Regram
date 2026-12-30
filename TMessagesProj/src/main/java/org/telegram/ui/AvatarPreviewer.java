@@ -209,7 +209,7 @@ public class AvatarPreviewer {
         }
 
         public static Data of(TLGen_User user, TLGen_UserFull userFull, MenuItem... menuItems) {
-            final TLRPC.User peerUser = user != null ? user : userFull.user;
+            final TLGen_User peerUser = user != null ? user : userFull.user;
 
             ImageLocation imageLocation = ImageLocation.getForUserOrChat(peerUser, ImageLocation.TYPE_BIG);
             if (imageLocation == null && userFull != null && userFull.profile_photo != null) {

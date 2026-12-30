@@ -317,18 +317,18 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
             selectCallback.onPeerSelected(recyclerView, (SenderView) view, peerObj.peer);
         });
         recyclerView.setOnItemLongClickListener((view, position) -> {
-            TLRPC.TL_sendAsPeer peerObj = peers.get(position);
+            TLGen_SendAsPeer peerObj = peers.get(position);
             var peerId = MessageObject.getPeerId(peerObj.peer);
 
             if (peerId > 0) {
-                TLRPC.User user = messagesController.getUser(peerId);
+                TLGen_User user = messagesController.getUser(peerId);
                 if (user != null) {
                     AndroidUtilities.runOnUIThread(() -> {
                         MessagesController.getInstance(currentAccount).openChatOrProfileWith(user, null, parentFragment, 0, false);
                     }, 500);
                 }
             } else {
-                TLRPC.Chat chat = messagesController.getChat(-peerId);
+                TLGen_Chat chat = messagesController.getChat(-peerId);
                 if (chat != null) {
                     AndroidUtilities.runOnUIThread(() -> {
                         MessagesController.getInstance(currentAccount).openChatOrProfileWith(null, chat, parentFragment, 1, false);

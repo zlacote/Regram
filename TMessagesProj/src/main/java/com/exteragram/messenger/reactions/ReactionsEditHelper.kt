@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.reactions
 
+import org.telegram.tlgen.TLGen_AvailableReaction
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -29,7 +30,7 @@ import java.util.TreeMap
 class ReactionsEditHelper(
     private val account: Int,
     private val chatId: Long,
-    private val availableReactions: List<TLRPC.TL_availableReaction>
+    private val availableReactions: List<TLGen_AvailableReaction>
 ) {
 
     data class Backup(val reactionIds: List<Long>, val paid: Boolean)

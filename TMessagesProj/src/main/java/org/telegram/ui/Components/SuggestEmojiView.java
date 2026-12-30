@@ -247,11 +247,11 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
 
                 @Override
                 public void showEmojiSet(TLRPC.Document document) {
-                    TLRPC.InputStickerSet inputStickerSet = MessageObject.getInputStickerSet(document);
+                    TLGen_InputStickerSet inputStickerSet = MessageObject.getInputStickerSet(document);
                     if (inputStickerSet == null) {
                         return;
                     }
-                    ArrayList<TLRPC.InputStickerSet> inputStickerSets = new ArrayList<>(1);
+                    ArrayList<TLGen_InputStickerSet> inputStickerSets = new ArrayList<>(1);
                     inputStickerSets.add(inputStickerSet);
                     final BaseFragment fragment = enterView == null ? null : enterView.getParentFragment();
                     EmojiPacksAlert alert = new EmojiPacksAlert(fragment, getContext(), resourcesProvider, inputStickerSets);

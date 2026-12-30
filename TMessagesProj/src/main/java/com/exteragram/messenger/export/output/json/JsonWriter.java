@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.export.output.json;
 
+import org.telegram.tlgen.TLGen_Authorization;
 import com.exteragram.messenger.export.ExportFormat;
 import com.exteragram.messenger.export.ExportSettings;
 import com.exteragram.messenger.export.api.ExportData;
@@ -260,7 +261,7 @@ public class JsonWriter extends AbstractWriter {
         block.append(pushNesting(JsonContext.OBJECT));
         block.append(prepareObjectItemStart("about")).append(JsonContext.serializeString(ExportEnvironment.ABOUT_SESSIONS));
         block.append(prepareObjectItemStart("list")).append(pushNesting(JsonContext.ARRAY));
-        for (TLRPC.TL_authorization session : data.list) {
+        for (TLGen_Authorization session : data.list) {
             block.append(prepareArrayItemStart()).append(context.serializeObject(
                     new JsonContext.Item("last_active", JsonContext.serializeDate(session.date_active)),
                     new JsonContext.Item("last_active_unixtime", JsonContext.serializeDateRaw(session.date_active)),
