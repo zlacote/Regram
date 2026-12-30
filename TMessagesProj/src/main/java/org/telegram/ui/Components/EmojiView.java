@@ -7544,8 +7544,8 @@ public class EmojiView extends FrameLayout implements
                     imageView.position = position;
                     imageView.pack = null;
 
-                    String code;
-                    String coloredCode;
+                    String code = null;
+                    String coloredCode = null;
                     boolean recent;
                     TLRPC.Document customEmoji = null;
                     Long customEmojiId = null;
@@ -7559,9 +7559,10 @@ public class EmojiView extends FrameLayout implements
                         position -= 2;
                     }
 
-                    int count = getRecentEmoji().size();
-                    if (position < count) {
-                        coloredCode = code = getRecentEmoji().get(position);
+                    ArrayList<String> recentEmoji = getRecentEmoji();
+                    int count = recentEmoji.size();
+                    if (position >= 0 && position < count) {
+                        coloredCode = code = recentEmoji.get(position);
                         if (code != null && code.startsWith("animated_")) {
                             try {
                                 customEmojiId = Long.parseLong(code.substring(9));
@@ -7571,8 +7572,6 @@ public class EmojiView extends FrameLayout implements
                         }
                         recent = true;
                     } else {
-                        code = null;
-                        coloredCode = null;
                         for (int a = 0; a < EmojiData.dataColored.length; a++) {
                             int size = EmojiData.dataColored[a].length + 1;
                             if (position - count - 1 >= 0 && position < count + size) {
@@ -7585,18 +7584,31 @@ public class EmojiView extends FrameLayout implements
                             }
                             count += size;
                         }
-                        if (code == null) {
+                        if (code == null && !packStartPosition.isEmpty()) {
                             final boolean isPremium = UserConfig.getInstance(currentAccount).isPremium() || allowEmojisForNonPremium;
                             final int maxlen = emojiLayoutManager.getSpanCount() * 3;
-                            for (int b = 0; b < packStartPosition.size(); ++b) {
-                                EmojiPack pack = emojipacksProcessed.get(b);
-                                int start = packStartPosition.get(b) + 1;
-                                int stickersCount = ((pack.installed && !pack.featured) && (pack.free || isPremium) || pack.expanded ? pack.documents.size() : Math.min(maxlen, pack.documents.size()));
-                                if (imageView.position >= start && imageView.position - start < stickersCount) {
+                            int lo = 0;
+                            int hi = Math.min(packStartPosition.size(), emojipacksProcessed.size()) - 1;
+                            int foundPack = -1;
+                            while (lo <= hi) {
+                                int mid = (lo + hi) >>> 1;
+                                if (packStartPosition.get(mid) + 1 <= imageView.position) {
+                                    foundPack = mid;
+                                    lo = mid + 1;
+                                } else {
+                                    hi = mid - 1;
+                                }
+                            }
+                            if (foundPack >= 0) {
+                                EmojiPack pack = emojipacksProcessed.get(foundPack);
+                                int start = packStartPosition.get(foundPack) + 1;
+                                int docCount = pack.documents != null ? pack.documents.size() : 0;
+                                int stickersCount = ((pack.installed && !pack.featured) && (pack.free || isPremium) || pack.expanded ? docCount : Math.min(maxlen, docCount));
+                                int docIndex = imageView.position - start;
+                                if (docIndex >= 0 && docIndex < stickersCount && docIndex < docCount) {
                                     imageView.pack = pack;
-                                    customEmoji = pack.documents.get(imageView.position - start);
+                                    customEmoji = pack.documents.get(docIndex);
                                     customEmojiId = customEmoji == null ? null : customEmoji.id;
-                                    break;
                                 }
                             }
                         }
@@ -7724,9 +7736,12 @@ public class EmojiView extends FrameLayout implements
         }
 
         private void removeGroupEmojiPackFromInstalled(TLRPC.StickerSet pack, ArrayList<TLRPC.TL_messages_stickerSet> installedEmojipacks) {
+            if (pack == null || installedEmojipacks == null) {
+                return;
+            }
             for (int i = 0; i < installedEmojipacks.size(); i++) {
                 TLRPC.TL_messages_stickerSet set = installedEmojipacks.get(i);
-                if (set != null && set.set.id == pack.id) {
+                if (set != null && set.set != null && set.set.id == pack.id) {
                     installedEmojipacks.remove(i);
                     break;
                 }
@@ -7749,7 +7764,7 @@ public class EmojiView extends FrameLayout implements
 
             if (info != null && info.emojiset != null) {
                 TLRPC.TL_messages_stickerSet stickerSet = mediaDataController.getGroupStickerSetById(info.emojiset);
-                if (stickerSet != null) {
+                if (stickerSet != null && stickerSet.documents != null) {
                     EmojiPack pack = new EmojiPack();
                     pack.index = index++;
                     pack.set = info.emojiset;
@@ -7767,7 +7782,7 @@ public class EmojiView extends FrameLayout implements
             if (!isPremium) {
                 for (int i = 0; i < installedEmojipacks.size(); ++i) {
                     TLRPC.TL_messages_stickerSet set = installedEmojipacks.get(i);
-                    if (set != null && !MessageObject.isPremiumEmojiPack(set)) {
+                    if (set != null && set.set != null && set.documents != null && !MessageObject.isPremiumEmojiPack(set)) {
                         EmojiPack pack = new EmojiPack();
                         pack.index = index++;
                         pack.set = set.set;
@@ -7783,11 +7798,14 @@ public class EmojiView extends FrameLayout implements
             }
             for (int i = 0; i < installedEmojipacks.size(); ++i) {
                 TLRPC.TL_messages_stickerSet set = installedEmojipacks.get(i);
+                if (set == null || set.set == null) {
+                    continue;
+                }
                 if (isPremium) {
                     EmojiPack pack = new EmojiPack();
                     pack.index = index++;
                     pack.set = set.set;
-                    pack.documents = set.documents;
+                    pack.documents = set.documents != null ? set.documents : new ArrayList<>();
                     pack.free = false;
                     pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
                     pack.featured = false;
@@ -7796,31 +7814,35 @@ public class EmojiView extends FrameLayout implements
                 } else {
                     ArrayList<TLRPC.Document> freeEmojis = new ArrayList<>();
                     ArrayList<TLRPC.Document> premiumEmojis = new ArrayList<>();
-                    if (set != null && set.documents != null) {
+                    if (set.documents != null) {
                         for (int j = 0; j < set.documents.size(); ++j) {
-                            if (MessageObject.isFreeEmoji(set.documents.get(j))) {
-                                freeEmojis.add(set.documents.get(j));
+                            TLRPC.Document doc = set.documents.get(j);
+                            if (doc == null) {
+                                continue;
+                            }
+                            if (MessageObject.isFreeEmoji(doc)) {
+                                freeEmojis.add(doc);
                             } else {
-                                premiumEmojis.add(set.documents.get(j));
+                                premiumEmojis.add(doc);
                             }
                         }
                     }
-                    if (freeEmojis.size() > 0) {
+                    if (!freeEmojis.isEmpty()) {
                         EmojiPack pack = new EmojiPack();
                         pack.index = index++;
                         pack.set = set.set;
-                        pack.documents = new ArrayList<>(freeEmojis);
+                        pack.documents = freeEmojis;
                         pack.free = true;
                         pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
                         pack.featured = false;
                         pack.expanded = true;
                         emojipacksProcessed.add(pack);
                     }
-                    if (premiumEmojis.size() > 0) {
+                    if (!premiumEmojis.isEmpty()) {
                         EmojiPack pack = new EmojiPack();
                         pack.index = index++;
                         pack.set = set.set;
-                        pack.documents = new ArrayList<>(premiumEmojis);
+                        pack.documents = premiumEmojis;
                         pack.free = false;
                         pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
                         pack.featured = false;
@@ -7831,9 +7853,9 @@ public class EmojiView extends FrameLayout implements
             }
             for (int i = 0; i < featuredEmojiSets.size(); ++i) {
                 TLGen_StickerSetCovered set = featuredEmojiSets.get(i);
-//                if (!isPremium && !MessageObject.isPremiumEmojiPack(set) && mediaDataController.isStickerPackInstalled(set.set.id)) {
-//                    continue;
-//                }
+                if (set == null || set.set == null) {
+                    continue;
+                }
                 EmojiPack pack = new EmojiPack();
                 pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
                 pack.set = set.set;
