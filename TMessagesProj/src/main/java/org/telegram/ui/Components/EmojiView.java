@@ -6940,7 +6940,7 @@ public class EmojiView extends FrameLayout implements
                 if (width == 0) {
                     width = AndroidUtilities.displaySize.x;
                 }
-                stickersPerRow = width / AndroidUtilities.dp(72);
+                stickersPerRow = Math.max(1, width / AndroidUtilities.dp(72));
             }
             int row = positionToRow.get(position, Integer.MIN_VALUE);
             if (row == Integer.MIN_VALUE) {
@@ -7161,10 +7161,16 @@ public class EmojiView extends FrameLayout implements
                                 cell.setText(set.set.title, 0);
                                 if (set.set.creator && !disableStickerEditor) {
                                     cell.setEdit(v -> {
-                                        delegate.onShowStickerSet(set.set, null, true);
+                                        if (delegate != null) {
+                                            delegate.onShowStickerSet(set.set, null, true);
+                                        }
                                     });
                                 }
-                                cell.setHeaderOnClick(v -> delegate.onShowStickerSet(set.set, null, false));
+                                cell.setHeaderOnClick(v -> {
+                                    if (delegate != null) {
+                                        delegate.onShowStickerSet(set.set, null, false);
+                                    }
+                                });
                             }
                         } else if (object == recentStickers) {
                             cell.setText(getString(R.string.RecentStickers), R.drawable.msg_close, getString(R.string.ClearRecentStickersAlertTitle));
@@ -7221,7 +7227,7 @@ public class EmojiView extends FrameLayout implements
                     MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
                     SharedPreferences preferences = MessagesController.getEmojiSettings(currentAccount);
                     ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
-                    if (!featuredStickerSets.isEmpty() && preferences.getLong("featured_hidden", 0) != featured.get(0).set.id) {
+                    if (!featuredStickerSets.isEmpty() && featured != null && !featured.isEmpty() && featured.get(0).set != null && preferences.getLong("featured_hidden", 0) != featured.get(0).set.id) {
                         cache.put(totalItems++, "trend1");
                         cache.put(totalItems++, "trend2");
                         startRow += 2;
@@ -7386,7 +7392,10 @@ public class EmojiView extends FrameLayout implements
         private int recentlyUsedHeaderRow = -1;
 
         private ArrayList<TLRPC.TL_messages_stickerSet> frozenEmojiPacks;
-        private ArrayList<Integer> rowHashCodes = new ArrayList<>();
+        private int[] rowHashCodes = new int[256];
+        private int rowHashCodesSize;
+        private int[] prevRowHashCodes = new int[256];
+        private int prevRowHashCodesSize;
         private SparseIntArray positionToSection = new SparseIntArray();
         private SparseIntArray sectionToPosition = new SparseIntArray();
         private SparseIntArray positionToUnlock = new SparseIntArray();
@@ -7394,6 +7403,35 @@ public class EmojiView extends FrameLayout implements
         private ArrayList<Integer> packStartPosition = new ArrayList<>();
         private int itemCount;
         public int plainEmojisCount;
+
+        private void addRowHashCode(int hash) {
+            if (rowHashCodesSize == rowHashCodes.length) {
+                rowHashCodes = Arrays.copyOf(rowHashCodes, rowHashCodes.length << 1);
+            }
+            rowHashCodes[rowHashCodesSize++] = hash;
+        }
+
+        private final DiffUtil.Callback diffCallback = new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return prevRowHashCodesSize;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return rowHashCodesSize;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return prevRowHashCodes[oldItemPosition] == rowHashCodes[newItemPosition];
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                return true;
+            }
+        };
 
         @Override
         public int getItemCount() {
@@ -7425,7 +7463,7 @@ public class EmojiView extends FrameLayout implements
                             return;
                         }
                         long lastSetId = featuredEmojiSets.get(0).set.id;
-                        MessagesController.getEmojiSettings(currentAccount).edit().putLong("emoji_featured_hidden", lastSetId).commit();
+                        MessagesController.getEmojiSettings(currentAccount).edit().putLong("emoji_featured_hidden", lastSetId).apply();
                         if (emojiAdapter != null) {
                             emojiAdapter.notifyItemRangeRemoved(1, 3);
                         }
@@ -7896,20 +7934,20 @@ public class EmojiView extends FrameLayout implements
             positionToUnlock.clear();
             positionToExpand.clear();
             packStartPosition.clear();
-            rowHashCodes.clear();
+            rowHashCodesSize = 0;
             itemCount = 0;
             boolean isPremium = UserConfig.getInstance(currentAccount).isPremium() || allowEmojisForNonPremium;
             if (needEmojiSearch) {
                 itemCount++;
-                rowHashCodes.add(-1);
+                addRowHashCode(-1);
             }
             if (isPremium && allowAnimatedEmoji && featuredEmojiSets.size() > 0 && featuredEmojiSets.get(0).set != null && MessagesController.getEmojiSettings(currentAccount).getLong("emoji_featured_hidden", 0) != featuredEmojiSets.get(0).set.id && needEmojiSearch) {
                 trendingHeaderRow = itemCount++;
                 trendingRow = itemCount++;
                 recentlyUsedHeaderRow = itemCount++;
-                rowHashCodes.add(324953);
-                rowHashCodes.add(123342);
-                rowHashCodes.add(929132);
+                addRowHashCode(324953);
+                addRowHashCode(123342);
+                addRowHashCode(929132);
             } else {
                 trendingHeaderRow = -1;
                 trendingRow = -1;
@@ -7921,16 +7959,16 @@ public class EmojiView extends FrameLayout implements
             }
             itemCount += recent.size();
             for (int i = 0; i < recent.size(); ++i) {
-                rowHashCodes.add(Objects.hash(-43263, recent.get(i)));
+                addRowHashCode(Objects.hash(-43263, recent.get(i)));
             }
             int k = 0;
             for (int a = 0; a < EmojiData.dataColored.length; ++a, ++k) {
                 positionToSection.put(itemCount, k);
                 sectionToPosition.put(k, itemCount);
                 itemCount += EmojiData.dataColored[a].length + 1;
-                rowHashCodes.add(Objects.hash(43245, a));
+                addRowHashCode(Objects.hash(43245, a));
                 for (int i = 0; i < EmojiData.dataColored[a].length; ++i) {
-                    rowHashCodes.add(EmojiData.dataColored[a][i].hashCode());
+                    addRowHashCode(EmojiData.dataColored[a][i].hashCode());
                 }
             }
 
@@ -7952,14 +7990,14 @@ public class EmojiView extends FrameLayout implements
                     if (!pack.expanded && pack.documents.size() > maxlen) {
                         count--;
                     }
-                    rowHashCodes.add(Objects.hash(pack.featured ? 56345 : -495231, (pack.set == null ? b : pack.set.id), pack.forGroup));
+                    addRowHashCode(Objects.hash(pack.featured ? 56345 : -495231, (pack.set == null ? b : pack.set.id), pack.forGroup));
                     for (int i = 1; i < count; ++i) {
-                        rowHashCodes.add(Objects.hash(pack.featured ? 3442 : -9964, pack.documents.get(i - 1).id));
+                        addRowHashCode(Objects.hash(pack.featured ? 3442 : -9964, pack.documents.get(i - 1).id));
                     }
                     itemCount += count;
                     if (!pack.expanded && pack.documents.size() > maxlen) {
                         positionToExpand.put(itemCount, b);
-                        rowHashCodes.add(Objects.hash(pack.featured ? -65174 : 92242, pack.set.id));
+                        addRowHashCode(Objects.hash(pack.featured ? -65174 : 92242, pack.set.id));
                         itemCount++;
                     }
                 }
@@ -7975,7 +8013,11 @@ public class EmojiView extends FrameLayout implements
             if (frozen) {
                 return;
             }
-            ArrayList<Integer> prevRowHashCodes = new ArrayList<>(rowHashCodes);
+            if (prevRowHashCodes.length < rowHashCodes.length) {
+                prevRowHashCodes = new int[rowHashCodes.length];
+            }
+            System.arraycopy(rowHashCodes, 0, prevRowHashCodes, 0, rowHashCodesSize);
+            prevRowHashCodesSize = rowHashCodesSize;
 
             final MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
             ArrayList<TLGen_StickerSetCovered> featured = mediaDataController.getFeaturedEmojiSets();
@@ -7994,27 +8036,7 @@ public class EmojiView extends FrameLayout implements
             }
 //            super.notifyDataSetChanged();
 
-            DiffUtil.calculateDiff(new DiffUtil.Callback() {
-                @Override
-                public int getOldListSize() {
-                    return prevRowHashCodes.size();
-                }
-
-                @Override
-                public int getNewListSize() {
-                    return rowHashCodes.size();
-                }
-
-                @Override
-                public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                    return prevRowHashCodes.get(oldItemPosition).equals(rowHashCodes.get(newItemPosition));
-                }
-
-                @Override
-                public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                    return true;
-                }
-            }, false).dispatchUpdatesTo(this);
+            DiffUtil.calculateDiff(diffCallback, false).dispatchUpdatesTo(this);
         }
     }
 
