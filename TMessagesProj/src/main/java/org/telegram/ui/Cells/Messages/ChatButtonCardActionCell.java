@@ -1,5 +1,6 @@
 package org.telegram.ui.Cells.Messages;
 
+import com.exteragram.messenger.ExteraConfig;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
@@ -38,7 +39,7 @@ public abstract class ChatButtonCardActionCell extends ChatCardActionCell {
 
     ChatButtonCardActionCell(Context context, boolean canDrawInParent, @Nullable Theme.ResourcesProvider resourcesProvider) {
         super(context, canDrawInParent, resourcesProvider);
-        imageReceiver.setRoundRadius(AndroidUtilities.roundMessageSize / 2);
+        imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(AndroidUtilities.roundMessageSize, true));
         avatarStoryParams.drawSegments = false;
         rippleView = new View(context);
         rippleView.setBackground(Theme.createSelectorDrawable(Theme.multAlpha(Color.BLACK, .1f), Theme.RIPPLE_MASK_ROUNDRECT_6DP, dp(16)));

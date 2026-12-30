@@ -354,7 +354,7 @@ public class ResaleGiftsFragment extends BaseFragment implements NotificationCen
         simpleActionBar.setBackground(null);
 
         header = new GiftMarketHeader(this, glass, resourceProvider, headerDelegate);
-        simpleActionBar.addView(header.balanceIsland, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, GiftMarketHeader.BALANCE_ISLAND_H, Gravity.TOP | Gravity.RIGHT));
+        simpleActionBar.addView(header.balanceIsland, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, GiftMarketHeader.BALANCE_ISLAND_H, Gravity.TOP | Gravity.RIGHT, 0, 0, GlassUiHelper.SIDE_PADDING_DP - GiftMarketHeader.BALANCE_GLASS_PAD, 0));
 
         final LinearLayout checkboxLayout = new LinearLayout(context);
         checkboxLayout.setPadding(dp(4), 0, dp(15), 0);

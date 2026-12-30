@@ -362,7 +362,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				}
 			}
 			if (otherItem != null) {
-				otherItem.setVisibility(calls.isEmpty() && !getUserConfig().showCallsTab ? View.GONE : View.VISIBLE);
+				updateOtherItem();
 			}
 		} else if (id == NotificationCenter.messagesDeleted) {
 			if (!firstLoaded) {
@@ -763,6 +763,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				} else if (id == hide_calls_tab) {
 					setCallsTabVisible(false);
 					final BulletinFactory factory = hasMainTabs ? BulletinFactory.global() : BulletinFactory.of(CallLogActivity.this);
+					updateOtherItem();
 					factory.createSimpleBulletin(R.raw.contact_check, AndroidUtilities.replaceTags(getString(R.string.GroupCallTabWasHiddenTitle)), getString(R.string.UndoNoCaps), Bulletin.DURATION_PROLONG, true, () -> setCallsTabVisible(true))
 						.setDuration(Bulletin.DURATION_PROLONG)
 						.show();
@@ -777,6 +778,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown());
 		otherItem.addSubItem(delete_all, R.drawable.msg_delete, getString(R.string.DeleteAllCalls))
 			.setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
+		updateOtherItem();
 
 		listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
 		listView.setCaptureSectionsDecoratorAllowed(true);
@@ -1116,7 +1118,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				calls.clear();
 				loading = false;
 				endReached = true;
-                if (!getUserConfig().showCallsTab) otherItem.setVisibility(View.GONE);
+                updateOtherItem();
 				listView.adapter.update(true);
 			} else {
 				getMessagesController().deleteMessages(new ArrayList<>(selectedIds), null, null, 0, 0, checks[0], 0);
@@ -1356,7 +1358,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				resumeDelayedFragmentAnimation();
 			}
 			firstLoaded = true;
-			otherItem.setVisibility(calls.isEmpty() && !getUserConfig().showCallsTab ? View.GONE : View.VISIBLE);
+			updateOtherItem();
 			if (emptyView != null) {
 				emptyView.showTextView();
 			}
@@ -1883,6 +1885,14 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				AndroidUtilities.runOnUIThread(done);
 			}
 		}));
+	}
+
+	private void updateOtherItem() {
+		if (otherItem == null) {
+			return;
+		}
+		otherItem.setSubItemShown(delete_all, !calls.isEmpty());
+		otherItem.setVisibility(calls.isEmpty() && !getUserConfig().showCallsTab ? View.GONE : View.VISIBLE);
 	}
 
 	private void setCallsTabVisible(boolean visible) {

@@ -10,8 +10,12 @@ package org.telegram.ui;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -37,7 +41,7 @@ import org.telegram.ui.ActionBar.SimpleActionBarDoneButton;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
-import org.telegram.ui.Cells.EditTextCell;
+import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.OutlineTextContainerView;
 import org.telegram.ui.Components.SectionsScrollView;
@@ -47,8 +51,10 @@ import java.util.HashSet;
 
 public class ChangeNameActivity extends BaseFragment {
 
-    private EditTextCell firstNameField;
-    private EditTextCell lastNameField;
+    private EditTextBoldCursor firstNameField;
+    private OutlineTextContainerView firstNameFieldContainer;
+    private EditTextBoldCursor lastNameField;
+    private OutlineTextContainerView lastNameFieldContainer;
     private SimpleActionBarDoneButton doneButton;
     private SectionsScrollView scrollView;
 
@@ -121,45 +127,84 @@ public class ChangeNameActivity extends BaseFragment {
         scrollView = new SectionsScrollView(context, contentLayout, resourcesProvider, false);
         scrollView.setFillViewport(true);
         scrollView.setVerticalScrollBarEnabled(false);
-        ThemeBind.backgroundColor(scrollView, Theme.key_windowBackgroundGray, resourcesProvider);
+        ThemeBind.backgroundColor(scrollView, Theme.key_windowBackgroundWhite, resourcesProvider);
         scrollView.addView(contentLayout, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         frameLayout.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
-        firstNameField = new EditTextCell(context, LocaleController.getString(R.string.FirstName), false, false, -1, resourcesProvider) {
+        // exteraGram's outlined fields
+        firstNameFieldContainer = new OutlineTextContainerView(context);
+        firstNameFieldContainer.setText(LocaleController.getString(R.string.FirstName));
+        firstNameField = createNameField(context, firstNameFieldContainer);
+        firstNameField.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        firstNameField.addTextChangedListener(new TextWatcher() {
             @Override
-            protected void onTextChanged(CharSequence newText) {
-                super.onTextChanged(newText);
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
                 checkDone(true);
             }
-        };
-        ThemeBind.backgroundColor(firstNameField, Theme.key_windowBackgroundWhite, resourcesProvider);
-        firstNameField.setDivider(true);
-        firstNameField.editText.setInputType(NAME_INPUT_TYPE);
-        firstNameField.editText.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-        firstNameField.editText.setOnEditorActionListener((textView, i, keyEvent) -> {
+        });
+        firstNameField.setOnEditorActionListener((textView, i, keyEvent) -> {
             if (i == EditorInfo.IME_ACTION_NEXT) {
-                lastNameField.editText.requestFocus();
-                lastNameField.editText.setSelection(lastNameField.editText.length());
+                lastNameField.requestFocus();
+                lastNameField.setSelection(lastNameField.length());
                 return true;
             }
             return false;
         });
-        contentLayout.addView(firstNameField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        contentLayout.addView(firstNameFieldContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 24, 24, 0));
 
-        lastNameField = new EditTextCell(context, LocaleController.getString(R.string.LastName), false, false, -1, resourcesProvider);
-        ThemeBind.backgroundColor(lastNameField, Theme.key_windowBackgroundWhite, resourcesProvider);
-        lastNameField.editText.setInputType(NAME_INPUT_TYPE);
-        lastNameField.whenHitEnter(this::processDone);
-        contentLayout.addView(lastNameField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        lastNameFieldContainer = new OutlineTextContainerView(context);
+        lastNameFieldContainer.setText(LocaleController.getString(R.string.LastName));
+        lastNameField = createNameField(context, lastNameFieldContainer);
+        lastNameField.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        lastNameField.setOnEditorActionListener((textView, i, keyEvent) -> {
+            if (i == EditorInfo.IME_ACTION_DONE) {
+                processDone();
+                return true;
+            }
+            return false;
+        });
+        contentLayout.addView(lastNameFieldContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 24, 24, 0));
 
         if (user != null) {
             firstNameField.setText(user.first_name);
-            firstNameField.editText.setSelection(firstNameField.editText.length());
+            firstNameField.setSelection(firstNameField.length());
             lastNameField.setText(user.last_name);
         }
         checkDone(false);
 
         return fragmentView;
+    }
+
+    private EditTextBoldCursor createNameField(Context context, OutlineTextContainerView container) {
+        final EditTextBoldCursor field = new EditTextBoldCursor(context) {
+            @Override
+            protected Theme.ResourcesProvider getResourcesProvider() {
+                return resourcesProvider;
+            }
+        };
+        field.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+        ThemeBind.textColor(field, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        field.setBackground(null);
+        field.setMaxLines(1);
+        field.setLines(1);
+        field.setSingleLine(true);
+        field.setInputType(NAME_INPUT_TYPE);
+        ThemeBind.cursorColor(field, Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider);
+        field.setCursorWidth(1.5f);
+        field.setCursorSize(AndroidUtilities.dp(20));
+        field.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
+        field.setOnFocusChangeListener((v, hasFocus) -> container.animateSelection(hasFocus ? 1 : 0));
+        final int padding = AndroidUtilities.dp(16);
+        field.setPadding(padding, padding, padding, padding);
+        container.addView(field, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        container.attachEditText(field);
+        return field;
     }
 
     private void checkDone(boolean animated) {
@@ -170,7 +215,7 @@ public class ChangeNameActivity extends BaseFragment {
     private void processDone() {
         if (TextUtils.isEmpty(firstNameField.getText())) {
             BotWebViewVibrationEffect.APP_ERROR.vibrate();
-            AndroidUtilities.shakeViewSpring(firstNameField, shiftDp = -shiftDp);
+            AndroidUtilities.shakeViewSpring(firstNameFieldContainer, shiftDp = -shiftDp);
             return;
         }
         saveName();
@@ -183,8 +228,8 @@ public class ChangeNameActivity extends BaseFragment {
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         boolean animations = preferences.getBoolean("view_animations", true);
         if (!animations) {
-            firstNameField.editText.requestFocus();
-            AndroidUtilities.showKeyboard(firstNameField.editText);
+            firstNameField.requestFocus();
+            AndroidUtilities.showKeyboard(firstNameField);
         }
     }
 
@@ -224,8 +269,8 @@ public class ChangeNameActivity extends BaseFragment {
         if (isOpen) {
             AndroidUtilities.runOnUIThread(() -> {
                 if (firstNameField != null) {
-                    firstNameField.editText.requestFocus();
-                    AndroidUtilities.showKeyboard(firstNameField.editText);
+                    firstNameField.requestFocus();
+                    AndroidUtilities.showKeyboard(firstNameField);
                 }
             }, 100);
         }
@@ -240,7 +285,6 @@ public class ChangeNameActivity extends BaseFragment {
     @Override
     public void addThemeColorKeys(HashSet<Integer> keys) {
         super.addThemeColorKeys(keys);
-        keys.add(Theme.key_windowBackgroundGray);
         keys.add(Theme.key_windowBackgroundWhite);
         keys.add(Theme.key_windowBackgroundWhiteBlackText);
         keys.add(Theme.key_windowBackgroundWhiteHintText);

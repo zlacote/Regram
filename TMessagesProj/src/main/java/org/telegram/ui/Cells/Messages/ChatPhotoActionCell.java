@@ -1,5 +1,6 @@
 package org.telegram.ui.Cells.Messages;
 
+import com.exteragram.messenger.ExteraConfig;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
@@ -71,7 +72,7 @@ public class ChatPhotoActionCell extends ChatActionCell implements DownloadContr
             return;
         }
         // the size follows the screen, which may change between binds
-        imageReceiver.setRoundRadius(AndroidUtilities.roundMessageSize / 2);
+        imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(AndroidUtilities.roundMessageSize, true));
         imageReceiver.setAutoRepeatCount(1);
         avatarDrawable.setInfo(messageObject.getDialogId(), null, null);
         if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserUpdatedPhoto) {

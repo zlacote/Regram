@@ -333,10 +333,7 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
                 return;
             }
             if (nameTextView.length() == 0) {
-                Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-                if (v != null) {
-                    v.vibrate(200);
-                }
+                nameTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                 AndroidUtilities.shakeView(nameTextView);
                 return;
             }
@@ -358,10 +355,7 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
                     return;
                 } else {
                     if (!lastNameAvailable) {
-                        Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-                        if (v != null) {
-                            v.vibrate(200);
-                        }
+                        checkTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                         AndroidUtilities.shakeView(checkTextView);
                         return;
                     } else {

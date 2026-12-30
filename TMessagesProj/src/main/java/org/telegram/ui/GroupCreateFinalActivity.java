@@ -8,7 +8,6 @@
 
 package org.telegram.ui;
 
-import android.os.Vibrator;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -601,7 +600,8 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
             }
         });
         doneButton.setActive(editText.length() > 0, false);
-        editTextContainer.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 5 : 96, 0, LocaleController.isRTL ? 96 : 5, 0));
+        editText.getEditText().setSingleLine(true);
+        editTextContainer.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 24 : 96, 12, LocaleController.isRTL ? 96 : 24, 12));
 
         listView = new RecyclerListView(context);
         listView.setSections();
@@ -676,10 +676,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
             return;
         }
         if (editText.length() == 0) {
-            Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
-            if (v != null) {
-                v.vibrate(200);
-            }
+            editText.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             AndroidUtilities.shakeView(editText);
             return;
         }

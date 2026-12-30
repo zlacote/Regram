@@ -96,7 +96,7 @@ public class GiftMarketHeader {
     public static final int CHIP_BACKDROPS = 3;
     public static final int CHIP_SYMBOLS = 4;
 
-    private static final int BALANCE_GLASS_PAD = 6;
+    public static final int BALANCE_GLASS_PAD = 6;
     public static final int BALANCE_ISLAND_H = 46 + 2 * BALANCE_GLASS_PAD;
     private static final int BALANCE_ISLAND_PAD = 15;
     private static final int TOP_COLLECTIONS = 3;
