@@ -4555,6 +4555,7 @@ public class EmojiView extends FrameLayout implements
     }
 
     private final GradientDrawable fadeDrawable = new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, null);
+    private final int[] fadeColors = new int[3];
     private int lastFadeColor;
 
     @Override
@@ -4562,29 +4563,24 @@ public class EmojiView extends FrameLayout implements
         if (child == pager) {
             canvas.save();
             if (bottomTabContainer.getVisibility() != View.GONE) {
-                if (needEmojiSearch) {
-                    // canvas.clipRect(0, 0, getMeasuredWidth(), bottomTabContainer.getY() - 1);
-                }
                 if (!shouldDrawBackground && shouldLightenBackground) {
                     canvas.drawColor(ColorUtils.setAlphaComponent(Color.WHITE, 25));
                 }
             }
 
             boolean res = super.drawChild(canvas, child, drawingTime);
-            float navbarAlpha = AndroidUtilities.getNavigationBarThirdButtonsFactor(bottomInset); // * 0.75f;
+            float navbarAlpha = AndroidUtilities.getNavigationBarThirdButtonsFactor(bottomInset);
             if (navbarAlpha > 0) {
                 final int color = Theme.multAlpha(getThemedColor(Theme.key_chat_emojiPanelBackground), navbarAlpha);
                 if (lastFadeColor != color) {
-                    fadeDrawable.setColors(new int[] {color, Theme.multAlpha(color, 0.66f), ColorUtils.setAlphaComponent(color, 0)});
+                    fadeColors[0] = color;
+                    fadeColors[1] = Theme.multAlpha(color, 0.66f);
+                    fadeColors[2] = ColorUtils.setAlphaComponent(color, 0);
+                    fadeDrawable.setColors(fadeColors);
                     lastFadeColor = color;
                 }
                 fadeDrawable.setBounds(0, getMeasuredHeight() - bottomInset, getMeasuredWidth(), getMeasuredHeight());
                 fadeDrawable.draw(canvas);
-
-
-                //navbarFillPaint.setColor();
-                //navbarFillPaint.setAlpha((int) (255 * navbarAlpha));
-                //canvas.drawRect(0, getMeasuredHeight() - bottomInset, getMeasuredWidth(), getMeasuredHeight(), navbarFillPaint);
             }
 
             canvas.restore();
@@ -4679,6 +4675,9 @@ public class EmojiView extends FrameLayout implements
     public void showSearchField(boolean show) {
         for (int a = 0; a < 3; a++) {
             final GridLayoutManager layoutManager = getLayoutManagerForType(a);
+            if (layoutManager == null) {
+                continue;
+            }
             int position = layoutManager.findFirstVisibleItemPosition();
             if (show) {
                 if (position == 1 || position == 2) {
@@ -4705,6 +4704,16 @@ public class EmojiView extends FrameLayout implements
         }
     }
 
+    private SearchField getSearchFieldForPage(int page) {
+        if (page == TAB_EMOJI) {
+            return emojiSearchField;
+        } else if (page == TAB_GIFS) {
+            return gifSearchField;
+        } else {
+            return stickersSearchField;
+        }
+    }
+
     private void openSearch(SearchField searchField) {
         if (searchAnimation != null) {
             searchAnimation.cancel();
@@ -4715,27 +4724,24 @@ public class EmojiView extends FrameLayout implements
         firstGifAttach = false;
         firstEmojiAttach = false;
         for (int a = 0; a < 3; a++) {
-            RecyclerListView gridView;
-            View tabStrip;
-            SearchField currentField;
-            GridLayoutManager layoutManager;
+            final SearchField currentField = getSearchFieldForPage(a);
+            final RecyclerListView gridView;
+            final View tabStrip;
+            final GridLayoutManager layoutManager;
             if (a == 0) {
-                currentField = emojiSearchField;
                 gridView = emojiGridView;
                 tabStrip = emojiTabs;
                 layoutManager = emojiLayoutManager;
             } else if (a == 1) {
-                currentField = gifSearchField;
                 gridView = gifGridView;
                 tabStrip = gifTabs;
                 layoutManager = gifLayoutManager;
             } else {
-                currentField = stickersSearchField;
                 gridView = stickersGridView;
                 tabStrip = stickersTab;
                 layoutManager = stickersLayoutManager;
             }
-            if (currentField == null) {
+            if (currentField == null || gridView == null || layoutManager == null) {
                 continue;
             }
 
@@ -4789,8 +4795,8 @@ public class EmojiView extends FrameLayout implements
                 } else if (gridView == gifGridView) {
                     gridView.setPadding(0, searchFieldHeight, 0, bottomInset);
                 }
-                if (gridView == gifGridView) {
-                    if (gifSearchAdapter.showTrendingWhenSearchEmpty = gifAdapter.results.size() > 0) {
+                if (gridView == gifGridView && gifSearchAdapter != null && gifAdapter != null) {
+                    if (gifSearchAdapter.showTrendingWhenSearchEmpty = !gifAdapter.results.isEmpty()) {
                         gifSearchAdapter.search("");
                         if (gifGridView.getAdapter() != gifSearchAdapter) {
                             gifGridView.setAdapter(gifSearchAdapter);
@@ -4803,8 +4809,18 @@ public class EmojiView extends FrameLayout implements
         showBottomTab(false, true);
     }
 
+    private void applyDefaultGridPadding(RecyclerListView gridView, boolean gifUseSearchFieldHeight) {
+        if (gridView == stickersGridView) {
+            gridView.setPadding(0, AndroidUtilities.dp(36), 0, AndroidUtilities.dp(44) + bottomInset);
+        } else if (gridView == gifGridView) {
+            gridView.setPadding(0, gifUseSearchFieldHeight ? searchFieldHeight : AndroidUtilities.dp(36 + 4), 0, AndroidUtilities.dp(44) + bottomInset);
+        } else if (gridView == emojiGridView) {
+            gridView.setPadding(AndroidUtilities.dp(5), AndroidUtilities.dp(36), AndroidUtilities.dp(5), AndroidUtilities.dp(44) + bottomInset);
+        }
+    }
+
     private void showEmojiShadow(boolean show, boolean animated) {
-        if (show && emojiTabsShadow.getTag() == null || !show && emojiTabsShadow.getTag() != null) {
+        if (emojiTabsShadow == null || show && emojiTabsShadow.getTag() == null || !show && emojiTabsShadow.getTag() != null) {
             return;
         }
         if (emojiTabShadowAnimator != null) {
@@ -4834,10 +4850,13 @@ public class EmojiView extends FrameLayout implements
     }
 
     private void scrollStickersToPosition(int p, int offset) {
+        if (stickersLayoutManager == null || stickersGridView == null || stickersScrollHelper == null) {
+            return;
+        }
         View view = stickersLayoutManager.findViewByPosition(p);
         int firstPosition = stickersLayoutManager.findFirstVisibleItemPosition();
         if (view == null && Math.abs(p - firstPosition) > 40) {
-            stickersScrollHelper.setScrollDirection(stickersLayoutManager.findFirstVisibleItemPosition() < p ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
+            stickersScrollHelper.setScrollDirection(firstPosition < p ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
             stickersScrollHelper.scrollToPosition(p, offset, false, true);
         } else {
             ignoreStickersScroll = true;
@@ -4846,7 +4865,7 @@ public class EmojiView extends FrameLayout implements
     }
 
     public void scrollEmojisToAnimated() {
-        if (emojiSmoothScrolling) {
+        if (emojiSmoothScrolling || emojiAdapter == null || emojiGridView == null) {
             return;
         }
         try {
@@ -4861,10 +4880,13 @@ public class EmojiView extends FrameLayout implements
     }
 
     private void scrollEmojisToPosition(int p, int offset) {
+        if (emojiLayoutManager == null || emojiGridView == null || emojiScrollHelper == null) {
+            return;
+        }
         View view = emojiLayoutManager.findViewByPosition(p);
         int firstPosition = emojiLayoutManager.findFirstVisibleItemPosition();
         if ((view == null && Math.abs(p - firstPosition) > emojiLayoutManager.getSpanCount() * 9f) || !SharedConfig.animationsEnabled()) {
-            emojiScrollHelper.setScrollDirection(emojiLayoutManager.findFirstVisibleItemPosition() < p ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
+            emojiScrollHelper.setScrollDirection(firstPosition < p ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
             emojiScrollHelper.scrollToPosition(p, offset, false, true);
         } else {
             ignoreStickersScroll = true;
@@ -4892,7 +4914,7 @@ public class EmojiView extends FrameLayout implements
         }
 
         int currentItem = pager.getCurrentItem();
-        if (currentItem == 2 && scrollToSet != -1) {
+        if (currentItem == 2 && scrollToSet != -1 && stickersGridAdapter != null) {
             TLRPC.TL_messages_stickerSet set = MediaDataController.getInstance(currentAccount).getStickerSetById(scrollToSet);
             if (set != null) {
                 int pos = stickersGridAdapter.getPositionForPack(set);
@@ -4907,29 +4929,25 @@ public class EmojiView extends FrameLayout implements
         }
 
         for (int a = 0; a < 3; a++) {
-            SearchField currentField;
-            RecyclerListView gridView;
-            GridLayoutManager layoutManager;
-            View tabStrip;
-
+            final SearchField currentField = getSearchFieldForPage(a);
+            final RecyclerListView gridView;
+            final GridLayoutManager layoutManager;
+            final View tabStrip;
             if (a == 0) {
-                currentField = emojiSearchField;
                 gridView = emojiGridView;
                 layoutManager = emojiLayoutManager;
                 tabStrip = emojiTabs;
             } else if (a == 1) {
-                currentField = gifSearchField;
                 gridView = gifGridView;
                 layoutManager = gifLayoutManager;
                 tabStrip = gifTabs;
             } else {
-                currentField = stickersSearchField;
                 gridView = stickersGridView;
                 layoutManager = stickersLayoutManager;
                 tabStrip = stickersTab;
             }
 
-            if (currentField == null) {
+            if (currentField == null || gridView == null || layoutManager == null) {
                 continue;
             }
 
@@ -4960,13 +4978,7 @@ public class EmojiView extends FrameLayout implements
                         if (animation.equals(searchAnimation)) {
                             int firstVisPos = layoutManager.findFirstVisibleItemPosition();
                             gridView.setTranslationY(0);
-                            if (gridView == stickersGridView) {
-                                gridView.setPadding(0, AndroidUtilities.dp(36), 0, AndroidUtilities.dp(44) + bottomInset);
-                            } else if (gridView == gifGridView) {
-                                gridView.setPadding(0, searchFieldHeight, 0, AndroidUtilities.dp(44) + bottomInset);
-                            } else if (gridView == emojiGridView) {
-                                gridView.setPadding(AndroidUtilities.dp(5), AndroidUtilities.dp(36), AndroidUtilities.dp(5), AndroidUtilities.dp(44) + bottomInset);
-                            }
+                            applyDefaultGridPadding(gridView, true);
                             if (firstVisPos != RecyclerView.NO_POSITION) {
                                 layoutManager.scrollToPositionWithOffset(firstVisPos, 0);
                             }
