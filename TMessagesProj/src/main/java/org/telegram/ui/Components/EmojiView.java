@@ -5001,42 +5001,45 @@ public class EmojiView extends FrameLayout implements
                 if (tabStrip != null && a != 2) {
                     tabStrip.setTranslationY(0);
                 }
-                if (gridView == stickersGridView) {
-                    gridView.setPadding(0, AndroidUtilities.dp(36), 0, AndroidUtilities.dp(44) + bottomInset);
-                } else if (gridView == gifGridView) {
-                    gridView.setPadding(0, AndroidUtilities.dp(36 + 4), 0, AndroidUtilities.dp(44) + bottomInset);
-                } else if (gridView == emojiGridView) {
-                    gridView.setPadding(AndroidUtilities.dp(5), AndroidUtilities.dp(36), AndroidUtilities.dp(5), AndroidUtilities.dp(44) + bottomInset);
-                }
+                applyDefaultGridPadding(gridView, false);
                 layoutManager.scrollToPositionWithOffset(0, 0);
             }
         }
-        if (!animated) {
+        if (!animated && delegate != null) {
             delegate.onSearchOpenClose(0);
         }
     }
 
-    private void checkStickersSearchFieldScroll(boolean isLayout) {
+    private void updateSearchFieldShadow(SearchField searchField, RecyclerListView gridView, boolean isLayout) {
+        RecyclerView.ViewHolder holder = gridView.findViewHolderForAdapterPosition(0);
+        if (holder == null) {
+            searchField.showShadow(true, !isLayout);
+        } else {
+            searchField.showShadow(holder.itemView.getTop() < gridView.getPaddingTop(), !isLayout);
+        }
+    }
+
+    private boolean updateSearchFieldScroll(SearchField searchField, RecyclerListView gridView, BoolAnimator packSelectedAnimator, boolean isLayout) {
+        if (searchField == null || gridView == null) {
+            return false;
+        }
         if (delegate != null && delegate.isSearchOpened()) {
-            RecyclerView.ViewHolder holder = stickersGridView.findViewHolderForAdapterPosition(0);
-            if (holder == null) {
-                stickersSearchField.showShadow(true, !isLayout);
-            } else {
-                stickersSearchField.showShadow(holder.itemView.getTop() < stickersGridView.getPaddingTop(), !isLayout);
-            }
-            stickersSearchField.setTranslationY(animatorSearchStickerPackSelected.getFloatValue() * dp(SEARCH_SELECTED_PACK_HEADER_ANIMATION_SIZE));
-            return;
-        }
-        if (stickersSearchField == null || stickersGridView == null) {
-            return;
+            updateSearchFieldShadow(searchField, gridView, isLayout);
+            searchField.setTranslationY(packSelectedAnimator.getFloatValue() * dp(SEARCH_SELECTED_PACK_HEADER_ANIMATION_SIZE));
+            return true;
         }
 
-        final RecyclerView.ViewHolder holder = stickersGridView.findViewHolderForAdapterPosition(0);
+        final RecyclerView.ViewHolder holder = gridView.findViewHolderForAdapterPosition(0);
         final float translationY = (holder != null ? holder.itemView.getTop() : -searchFieldHeight)
-                + animatorSearchStickerPackSelected.getFloatValue() * dp(SEARCH_SELECTED_PACK_HEADER_ANIMATION_SIZE);
+                + packSelectedAnimator.getFloatValue() * dp(SEARCH_SELECTED_PACK_HEADER_ANIMATION_SIZE);
 
-        stickersSearchField.setTranslationY(translationY);
-        stickersSearchField.showShadow(false, !isLayout);
+        searchField.setTranslationY(translationY);
+        searchField.showShadow(false, !isLayout);
+        return false;
+    }
+
+    private void checkStickersSearchFieldScroll(boolean isLayout) {
+        updateSearchFieldScroll(stickersSearchField, stickersGridView, animatorSearchStickerPackSelected, isLayout);
     }
 
     private void checkStickersSearchFieldVisibility() {
@@ -5207,7 +5210,10 @@ public class EmojiView extends FrameLayout implements
         if (type == 0) {
             updateStickerTabsPosition();
         } else {
-            getTabsForType(type).setTranslationY(Math.max(-AndroidUtilities.dp(48), tabsMinusDy[type]));
+            View tabs = getTabsForType(type);
+            if (tabs != null) {
+                tabs.setTranslationY(Math.max(-AndroidUtilities.dp(48), tabsMinusDy[type]));
+            }
         }
     }
 
@@ -5215,11 +5221,19 @@ public class EmojiView extends FrameLayout implements
         if (delegate != null && delegate.isSearchOpened() || type == Type.STICKERS) {
             return;
         }
-        getTabsForType(type).setTranslationY(tabsMinusDy[type] = 0);
+        View tabs = getTabsForType(type);
+        tabsMinusDy[type] = 0;
+        if (tabs != null) {
+            tabs.setTranslationY(0);
+        }
     }
 
     private void animateTabsY(@Type int type) {
         if ((delegate != null && delegate.isSearchOpened()) || type == Type.STICKERS) {
+            return;
+        }
+        final View tabStrip = getTabsForType(type);
+        if (tabStrip == null) {
             return;
         }
         final float tabsHeight = AndroidUtilities.dpf2(type == Type.EMOJIS ? 36 : 48);
@@ -5228,7 +5242,6 @@ public class EmojiView extends FrameLayout implements
             animateSearchField(type);
             return;
         }
-        final View tabStrip = getTabsForType(type);
         final int endValue = fraction > 0.5f ? (int) -Math.ceil(tabsHeight) : 0;
         if (fraction > 0.5f) {
             animateSearchField(type, false, endValue);
@@ -5254,6 +5267,9 @@ public class EmojiView extends FrameLayout implements
 
     private void animateSearchField(@Type int type) {
         final RecyclerListView listView = getListViewForType(type);
+        if (listView == null) {
+            return;
+        }
         final int tabsHeight = AndroidUtilities.dp(type == Type.EMOJIS ? 38 : 48);
         final RecyclerView.ViewHolder holder = listView.findViewHolderForAdapterPosition(0);
         if (holder != null) {
@@ -5268,7 +5284,9 @@ public class EmojiView extends FrameLayout implements
         if (type == Type.GIFS) {
             return;
         }
-        if (getListViewForType(type).findViewHolderForAdapterPosition(0) == null) {
+        final RecyclerListView listView = getListViewForType(type);
+        final GridLayoutManager layoutManager = getLayoutManagerForType(type);
+        if (listView == null || layoutManager == null || listView.findViewHolderForAdapterPosition(0) == null) {
             return;
         }
         final LinearSmoothScroller smoothScroller = new LinearSmoothScroller(getContext()) {
@@ -5288,7 +5306,7 @@ public class EmojiView extends FrameLayout implements
             }
         };
         smoothScroller.setTargetPosition(visible ? 0 : 1);
-        getLayoutManagerForType(type).startSmoothScroll(smoothScroller);
+        layoutManager.startSmoothScroll(smoothScroller);
     }
 
     public View getTabsForType(@Type int type) {
