@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.player;
 
+import org.telegram.tgnet.TLMethod;
 import org.telegram.tlgen.TLGen_InputMessage;
 import org.telegram.tlgen.TLGen_InputMessage_inputMessageID;
 import org.telegram.tlgen.TLGen_Chat;
@@ -417,7 +418,7 @@ public class PlayerActions {
 
     private void refetchMessage(MessageObject messageObject, MessageCallback callback) {
         final int messageId = messageObject.getId();
-        final TLObject request;
+        final TLMethod<?> request;
         if (messageObject.getDialogId() >= 0) {
             final TLMethod_messages_getMessages req = new TLMethod_messages_getMessages();
             req.id.add(inputMessage(messageId));

@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tgnet.TLMethod;
 import org.telegram.tlgen.TLGen_InputMessage;
 import org.telegram.tlgen.TLGen_InputMessage_inputMessageID;
 import org.telegram.tlgen.TLGen_MessageRange;
@@ -312,7 +313,7 @@ public class ExportApi {
         }
     }
 
-    private int send(TLObject request, int datacenterId, int connectionType, int flags, ResponseCallback done, FailCallback fail) {
+    private int send(TLMethod<?> request, int datacenterId, int connectionType, int flags, ResponseCallback done, FailCallback fail) {
         int[] token = new int[1];
         token[0] = ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> {
             if (response != null) {
@@ -348,22 +349,22 @@ public class ExportApi {
         return token[0];
     }
 
-    private int plainRequest(TLObject request, ResponseCallback done) {
+    private int plainRequest(TLMethod<?> request, ResponseCallback done) {
         return send(request, ConnectionsManager.DEFAULT_DATACENTER_ID, ConnectionsManager.ConnectionTypeGeneric, 0, done, null);
     }
 
-    private int mainRequest(TLObject request, ResponseCallback done) {
+    private int mainRequest(TLMethod<?> request, ResponseCallback done) {
         return mainRequest(request, done, null);
     }
 
-    private int mainRequest(TLObject request, ResponseCallback done, FailCallback fail) {
+    private int mainRequest(TLMethod<?> request, ResponseCallback done, FailCallback fail) {
         TakeoutRequests.TL_invokeWithTakeout wrapper = new TakeoutRequests.TL_invokeWithTakeout();
         wrapper.takeout_id = takeoutId != null ? takeoutId : 0;
         wrapper.query = request;
         return send(wrapper, ConnectionsManager.DEFAULT_DATACENTER_ID, ConnectionsManager.ConnectionTypeGeneric, 0, done, fail);
     }
 
-    private int splitRequest(int index, TLObject request, ResponseCallback done, FailCallback fail) {
+    private int splitRequest(int index, TLMethod<?> request, ResponseCallback done, FailCallback fail) {
         TakeoutRequests.TL_invokeWithMessagesRange wrapper = new TakeoutRequests.TL_invokeWithMessagesRange();
         wrapper.range = splits.get(index);
         wrapper.query = request;

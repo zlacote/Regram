@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tgnet.TLEnumObject;
+import org.telegram.tgnet.TLMethod;
 import org.telegram.tlgen.TLGen_Bool;
 import org.telegram.tlgen.TLGen_MessageRange;
 import org.telegram.tlgen.TLGen_InputFileLocation;
@@ -57,7 +59,12 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_account_initTakeoutSession extends TLObject {
+    public static class TL_account_initTakeoutSession extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "account.initTakeoutSession";
+        }
+
         public static final int constructor = 0x8ef3eab0;
 
         public int flags;
@@ -70,7 +77,7 @@ public final class TakeoutRequests {
         public long file_max_size;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
             return TL_account_takeout.TLdeserialize(stream, constructor, exception);
         }
 
@@ -90,15 +97,20 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_account_finishTakeoutSession extends TLObject {
+    public static class TL_account_finishTakeoutSession extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "account.finishTakeoutSession";
+        }
+
         public static final int constructor = 0x1d2652ee;
 
         public int flags;
         public boolean success;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return TLGen_Bool.TLdeserialize(stream, constructor, exception);
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+            return TLEnumObject.TLdeserialize(stream, constructor, exception, TLGen_Bool::TLdeserialize);
         }
 
         @Override
@@ -109,15 +121,20 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_invokeWithTakeout extends TLObject {
+    public static class TL_invokeWithTakeout extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "invokeWithTakeout";
+        }
+
         public static final int constructor = 0xaca9fd2e;
 
         public long takeout_id;
-        public TLObject query;
+        public TLMethod<?> query;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return query.deserializeResponse(stream, constructor, exception);
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+            return query.deserializeResponseT(stream, constructor, exception);
         }
 
         @Override
@@ -128,15 +145,20 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_invokeWithMessagesRange extends TLObject {
+    public static class TL_invokeWithMessagesRange extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "invokeWithMessagesRange";
+        }
+
         public static final int constructor = 0x365275f2;
 
         public TLGen_MessageRange range;
-        public TLObject query;
+        public TLMethod<?> query;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
-            return query.deserializeResponse(stream, constructor, exception);
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+            return query.deserializeResponseT(stream, constructor, exception);
         }
 
         @Override
@@ -147,11 +169,16 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_messages_getSplitRanges extends TLObject {
+    public static class TL_messages_getSplitRanges extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "messages.getSplitRanges";
+        }
+
         public static final int constructor = 0x1cff7e08;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
             return Vector.TLDeserialize(stream, constructor, exception, TLGen_MessageRange::TLdeserialize);
         }
 
@@ -161,13 +188,18 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_channels_getLeftChannels extends TLObject {
+    public static class TL_channels_getLeftChannels extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "channels.getLeftChannels";
+        }
+
         public static final int constructor = 0x8341ecc0;
 
         public int offset;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
             return TLGen_messages_Chats.TLdeserialize(stream, constructor, exception);
         }
 
@@ -178,11 +210,16 @@ public final class TakeoutRequests {
         }
     }
 
-    public static class TL_contacts_getSaved extends TLObject {
+    public static class TL_contacts_getSaved extends TLMethod<TLObject> {
+        @Override
+        public String getName() {
+            return "contacts.getSaved";
+        }
+
         public static final int constructor = 0x82f1e39f;
 
         @Override
-        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
+        public TLObject deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
             return Vector.TLDeserialize(stream, constructor, exception, TL_savedPhoneContact::TLdeserialize);
         }
 

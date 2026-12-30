@@ -1704,6 +1704,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     private VideoMessageZoomDial zoomDial;
     private float zoomRatioShown = 1f;
+    private float zoomProgress;
     private ValueAnimator zoomDialAnimator;
 
     /** The dial's lens / drag: to that ratio on a short spring in log scale. */
@@ -2856,7 +2857,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             }
             float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
             zoomSlider.setCameraXZoomRatio(pinchStartZoomRatio * scale * scale);
-            if (!dualOn) zoomDial.holdDial(1f + zoomProgress * (Math.max(1.01f, maximumZoomRatio) - 1f));
+            if (!dualOn) zoomDial.holdDial(1f + zoomProgress * (Math.max(1.01f, capabilities != null ? capabilities.getMaximumZoomRatio() : 1f) - 1f));
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
