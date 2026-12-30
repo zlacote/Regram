@@ -22,6 +22,8 @@ import org.telegram.tlgen.*;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.Storage.CacheModel;
 
+import com.regram.messenger.DownloadGuard;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -277,6 +279,7 @@ public class FileLoadOperation {
     private String ext;
     private RandomAccessFile fileOutputStream;
     private FileChannel fileOutputChannel;
+    private DownloadGuard downloadGuard; // null: every write is synced
     private RandomAccessFile fiv;
     private RandomAccessFile filePartsStream;
     private File storePath;
@@ -867,6 +870,13 @@ public class FileLoadOperation {
                     ConnectionsManager.getInstance(currentAccount).failNotRunningRequest(requestInfos.get(i).requestToken);
                 }
             }
+            if (downloadGuard != null) {
+                synchronized (FileLoadOperation.this) {
+                    if (!writingToFilePartsStream) {
+                        downloadGuard.sync(fileOutputStream, filePartsStream, preloadStream, fiv);
+                    }
+                }
+            }
         });
     }
 
@@ -1093,6 +1103,17 @@ public class FileLoadOperation {
             }
             boolean newKeyGenerated = false;
 
+            // a preload keeps its own temp file name, so the check covers whatever this operation is going to open
+            DownloadGuard.discardIfBroken(cacheFileTemp,
+                    fileNameParts != null ? new File(tempPath, fileNameParts) : null,
+                    fileNameIv != null ? new File(tempPath, fileNameIv) : null,
+                    fileNamePreload != null ? new File(tempPath, fileNamePreload) : null);
+            downloadGuard = DownloadGuard.create(cacheFileTemp, totalBytesCount);
+            final String writeMode = downloadGuard != null ? "rw" : "rws";
+            if (downloadGuard != null) {
+                downloadGuard.markUnsynced();
+            }
+
             if (encryptFile) {
                 File keyFile = new File(FileLoader.getInternalCacheDir(), fileNameFinal + ".key");
                 try {
@@ -1134,7 +1155,7 @@ public class FileLoadOperation {
                 cacheFilePreload = new File(tempPath, fileNamePreload);
                 boolean closeStream = false;
                 try {
-                    preloadStream = new RandomAccessFile(cacheFilePreload, "rw");
+                    preloadStream = new RandomAccessFile(cacheFilePreload, writeMode);
                     long len = preloadStream.length();
                     long readOffset = 0;
                     preloadStreamFileOffset = 1;
@@ -1211,7 +1232,7 @@ public class FileLoadOperation {
                     cacheFileParts.delete();
                 }
                 try {
-                    filePartsStream = new RandomAccessFile(cacheFileParts, "rw");
+                    filePartsStream = new RandomAccessFile(cacheFileParts, writeMode);
                     long len = filePartsStream.length();
                     if (len % 8 == 4) {
                         len -= 4;
@@ -1277,7 +1298,7 @@ public class FileLoadOperation {
             if (fileNameIv != null) {
                 cacheIvTemp = new File(tempPath, fileNameIv);
                 try {
-                    fiv = new RandomAccessFile(cacheIvTemp, "rw");
+                    fiv = new RandomAccessFile(cacheIvTemp, writeMode);
                     if (downloadedBytes != 0 && !newKeyGenerated) {
                         long len = cacheIvTemp.length();
                         if (len > 0 && len % 64 == 0) {
@@ -1304,7 +1325,7 @@ public class FileLoadOperation {
             }
             updateProgress();
             try {
-                fileOutputStream = new RandomAccessFile(cacheFileTemp, "rw");
+                fileOutputStream = new RandomAccessFile(cacheFileTemp, writeMode);
                 fileOutputChannel = fileOutputStream.getChannel();
                 if (downloadedBytes != 0) {
                     fileOutputStream.seek(downloadedBytes);
@@ -1522,6 +1543,14 @@ public class FileLoadOperation {
     private void cleanup() {
         Utilities.stageQueue.cancelRunnable(pacedDownloadRequest);
         referenceAttempt++;
+        if (downloadGuard != null) {
+            synchronized (FileLoadOperation.this) {
+                // a parts write still running keeps the marker
+                if (!writingToFilePartsStream) {
+                    downloadGuard.sync(fileOutputStream, filePartsStream, preloadStream, fiv);
+                }
+            }
+        }
         try {
             if (fileOutputStream != null) {
                 try {
@@ -2106,6 +2135,9 @@ public class FileLoadOperation {
                         Utilities.aesCtrDecryption(bytes.buffer, encryptKey, encryptIv, 0, bytes.limit());
                     }
 
+                    if (downloadGuard != null) {
+                        downloadGuard.markUnsynced(); // a late response after a pause
+                    }
                     FileChannel channel = fileOutputChannel != null ? fileOutputChannel : fileOutputStream.getChannel();
                     if (notLoadedBytesRanges != null) {
                         if (BuildVars.DEBUG_VERSION) {
