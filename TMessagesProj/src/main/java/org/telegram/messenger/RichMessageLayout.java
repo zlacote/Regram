@@ -7029,8 +7029,11 @@ public class RichMessageLayout {
                 imageReceiver.setRoundRadius(dp(COMPACT_MEDIA_RADIUS));
                 return;
             }
-            final int nearRad = Math.min(dp(3), root.getBubbleMediaRadius());
-            imageReceiver.setRoundRadius(root.getTopCornerRadius(first, true), root.getTopCornerRadius(first, false), nearRad, nearRad);
+            final int rad = root.getBubbleMediaRadius();
+            final int nearRad = Math.min(dp(3), rad);
+            // unlike collages and slideshows, the right corner of a single media ignores the name offset
+            final int topRight = first && (!root.isOut() || !root.isPinnedTop()) ? rad : nearRad;
+            imageReceiver.setRoundRadius(root.getTopCornerRadius(first, true), topRight, nearRad, nearRad);
         }
 
         protected boolean isSpoiler() { return false; }
