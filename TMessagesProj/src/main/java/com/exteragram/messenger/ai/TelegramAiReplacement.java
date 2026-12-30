@@ -14,6 +14,13 @@
 
 package com.exteragram.messenger.ai;
 
+import org.telegram.tlgen.TLGen_AiComposeTone_aiComposeToneDefault;
+import org.telegram.tlgen.TLGen_AiComposeTone_aiComposeTone;
+import org.telegram.tlgen.TLGen_InputAiComposeTone_inputAiComposeToneDefault;
+import org.telegram.tlgen.TLGen_InputAiComposeTone_inputAiComposeToneSingleUse;
+import org.telegram.tlgen.TLGen_AiComposeTone;
+import org.telegram.tlgen.TLGen_InputAiComposeTone_inputAiComposeToneID;
+import org.telegram.tlgen.TLGen_InputAiComposeTone;
 import org.telegram.tlgen.TLGen_messages_ComposedMessageWithAI;
 import org.telegram.tlgen.TLMethod_messages_composeMessageWithAI;
 import android.text.TextUtils;
@@ -56,7 +63,7 @@ public final class TelegramAiReplacement {
 
     public static Runnable compose(
             TLMethod_messages_composeMessageWithAI req,
-            @Nullable TL_aicompose.AiComposeTone selectedTone,
+            @Nullable TLGen_AiComposeTone selectedTone,
             @Nullable String fromLang,
             Utilities.Callback<TLGen_messages_ComposedMessageWithAI> onResult,
             Utilities.Callback2<Integer, String> onError
@@ -118,7 +125,7 @@ public final class TelegramAiReplacement {
         return () -> client.stopRequest(requestId);
     }
 
-    private static String buildComposeTask(TLMethod_messages_composeMessageWithAI req, @Nullable TL_aicompose.AiComposeTone selectedTone, @Nullable String fromLang) {
+    private static String buildComposeTask(TLMethod_messages_composeMessageWithAI req, @Nullable TLGen_AiComposeTone selectedTone, @Nullable String fromLang) {
         StringBuilder instruction = new StringBuilder();
         String style = styleOf(req.tone, selectedTone);
         if (req.translate_to_lang != null) {
@@ -148,15 +155,15 @@ public final class TelegramAiReplacement {
     }
 
     @Nullable
-    private static String styleOf(@Nullable TL_aicompose.InputAiComposeTone tone, @Nullable TL_aicompose.AiComposeTone selectedTone) {
-        if (tone instanceof TL_aicompose.inputAiComposeToneSingleUse singleUse) {
+    private static String styleOf(@Nullable TLGen_InputAiComposeTone tone, @Nullable TLGen_AiComposeTone selectedTone) {
+        if (tone instanceof TLGen_InputAiComposeTone_inputAiComposeToneSingleUse singleUse) {
             return TextUtils.isEmpty(singleUse.custom_prompt) ? null : "following this style: " + singleUse.custom_prompt;
         }
-        if (tone instanceof TL_aicompose.inputAiComposeToneDefault defaultTone) {
-            String title = selectedTone instanceof TL_aicompose.TL_aiComposeToneDefault selected && TextUtils.equals(selected.tone, defaultTone.tone) ? selected.title : null;
+        if (tone instanceof TLGen_InputAiComposeTone_inputAiComposeToneDefault defaultTone) {
+            String title = selectedTone instanceof TLGen_AiComposeTone_aiComposeToneDefault selected && TextUtils.equals(selected.tone, defaultTone.tone) ? selected.title : null;
             return describeDefaultTone(defaultTone.tone, title);
         }
-        if (tone instanceof TL_aicompose.inputAiComposeToneID && selectedTone instanceof TL_aicompose.TL_aiComposeTone custom) {
+        if (tone instanceof TLGen_InputAiComposeTone_inputAiComposeToneID && selectedTone instanceof TLGen_AiComposeTone_aiComposeTone custom) {
             if (!TextUtils.isEmpty(custom.prompt)) {
                 return "following this style: " + custom.prompt;
             }

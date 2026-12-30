@@ -1734,7 +1734,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
                     AndroidUtilities.runOnUIThread(animationRunnable, 500);
                     isUploadingState = false;
                     if (type == TYPE_ARCHIVE) {
-                        TLGen_stories_PeerStories peerStories = storiesController.getStories(dialogId);
+                        TLGen_PeerStories peerStories = storiesController.getStories(dialogId);
                         int count = peerStories != null ? peerStories.stories.size() : 1;
                         textView.setTextSize(11);
                         textView.setText(LocaleController.formatPluralString("Stories", Math.max(1, count)));

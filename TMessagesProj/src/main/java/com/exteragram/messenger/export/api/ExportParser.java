@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_TopPeerCategory;
 import org.telegram.tlgen.TLGen_account_Authorizations;
 import org.telegram.tlgen.TLGen_account_WebAuthorizations;
 import org.telegram.tlgen.TLGen_contacts_TopPeers;
@@ -1118,11 +1119,11 @@ public final class ExportParser {
         HashMap<Long, ExportData.Peer> peers = parsePeersLists(topPeers.users, topPeers.chats);
         for (TLGen_TopPeerCategoryPeers category : topPeers.categories) {
             ArrayList<ExportData.TopPeer> list;
-            if (category.category instanceof TLRPC.TL_topPeerCategoryCorrespondents) {
+            if (category.category == TLGen_TopPeerCategory.topPeerCategoryCorrespondents) {
                 list = to.correspondents;
-            } else if (category.category instanceof TLRPC.TL_topPeerCategoryBotsInline) {
+            } else if (category.category == TLGen_TopPeerCategory.topPeerCategoryBotsInline) {
                 list = to.inlineBots;
-            } else if (category.category instanceof TLRPC.TL_topPeerCategoryPhoneCalls) {
+            } else if (category.category == TLGen_TopPeerCategory.topPeerCategoryPhoneCalls) {
                 list = to.phoneCalls;
             } else {
                 continue;

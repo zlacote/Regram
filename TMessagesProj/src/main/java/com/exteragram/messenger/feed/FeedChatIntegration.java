@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.feed;
 
+import org.telegram.tlgen.TLGen_Update_updateMessageReactions;
 import org.telegram.tlgen.TLGen_Updates;
 import org.telegram.tlgen.TLMethod_messages_getMessagesReactions;
 import androidx.collection.LongSparseArray;
@@ -355,7 +356,7 @@ public class FeedChatIntegration {
                     return;
                 }
                 for (int j = 0; j < updates.updates.size(); j++) {
-                    if (updates.updates.get(j) instanceof TL_update.TL_updateMessageReactions update) {
+                    if (updates.updates.get(j) instanceof TLGen_Update_updateMessageReactions update) {
                         update.updateUnreadState = false;
                     }
                 }

@@ -872,12 +872,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             viewPages[1].setVisibility(View.GONE);
         }
 
-        @Override
-        public void invalidateBlur() {
-            super.invalidateBlur();
-            glassEngine.invalidate();
-        }
-
         public boolean checkTabsAnimationInProgress() {
             if (tabsAnimationInProgress) {
                 boolean cancel = false;

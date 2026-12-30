@@ -1074,10 +1074,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 views[currentViewNum].onNextPressed(null);
             }
         } else if (requestCode == BasePermissionsActivity.REQUEST_CODE_CALLS) {
-            checkShowPermissions = false;
-            if (currentViewNum == VIEW_PHONE_INPUT) {
-                ((PhoneView) views[currentViewNum]).fillNumber();
-            }
             onShowPermissionsResult();
         } else if (requestCode == BasePermissionsActivity.REQUEST_CODE_OPEN_CAMERA) {
             if (granted) {
@@ -1187,14 +1183,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     getParentActivity().requestPermissions(permissionsItems.toArray(new String[0]), 6);
                 } catch (Exception ignore) {
 
-                }
-            } else if (dialog == permissionsShowDialog && !permissionsShowItems.isEmpty() && getParentActivity() != null) {
-                AndroidUtilities.runOnUIThread(() -> needRequestPermissions = false, 200);
-                pendingShowPermissionRequests++;
-                try {
-                    getParentActivity().requestPermissions(permissionsShowItems.toArray(new String[0]), 7);
-                } catch (Exception ignore) {
-                    onShowPermissionsResult();
                 }
             }
         }

@@ -268,9 +268,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             if (mediaPage.listView != null && mediaPage.listView.getAdapter() == adapter && mediaPage.listView.isComputingLayout()) {
                 listView = mediaPage.listView;
             }
-            if (mediaPage.animationSupportingListView != null && mediaPage.animationSupportingListView.getAdapter() == adapter && mediaPage.animationSupportingListView.isComputingLayout()) {
-                listView = mediaPage.animationSupportingListView;
-            }
         }
         if (listView == null) {
             return false;
@@ -1964,12 +1961,8 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 }
                 super.notifyDataSetChanged();
                 MediaPage mediaPage = getMediaPage(0);
-                if (mediaPage != null && mediaPage.animationSupportingListView.getVisibility() == View.VISIBLE) {
-                    notifyDataSetChangedSafely(animationSupportingPhotoVideoAdapter);
-                }
             }
         };
-        animationSupportingPhotoVideoAdapter = new SharedPhotoVideoAdapter(context);
         documentsAdapter = new SharedDocumentsAdapter(context, 1);
         voiceAdapter = new SharedDocumentsAdapter(context, 2);
         audioAdapter = new SharedDocumentsAdapter(context, 4);

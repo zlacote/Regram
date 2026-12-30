@@ -14,6 +14,15 @@
 
 package com.exteragram.messenger.security;
 
+import org.telegram.tlgen.TLMethod_wallet_tonConnectSubmitResponse;
+import org.telegram.tlgen.TLMethod_wallet_tonConnectSubmitConnectResult;
+import org.telegram.tlgen.TLMethod_wallet_sendTransfer;
+import org.telegram.tlgen.TLMethod_wallet_replaceWallet;
+import org.telegram.tlgen.TLMethod_wallet_exportSecretPhrase;
+import org.telegram.tlgen.TLMethod_wallet_enableBackup;
+import org.telegram.tlgen.TLMethod_wallet_disableBackup;
+import org.telegram.tlgen.TLMethod_payments_sendStarGiftOffer;
+import org.telegram.tlgen.TLMethod_account_deleteAccount_layer142;
 import org.telegram.tlgen.TLMethod_account_acceptAuthorization;
 import org.telegram.tlgen.TLMethod_account_changePhone;
 import org.telegram.tlgen.TLMethod_account_resetAuthorization;
@@ -101,7 +110,7 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TLMethod_account_resetAuthorization.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_resetWebAuthorization.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_resetWebAuthorizations.constructor, R.string.SecurityTitle);
-        CATEGORIES.put(TL_account.deleteAccount.constructor, R.string.SecurityTitle);
+        CATEGORIES.put(TLMethod_account_deleteAccount_layer142.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_updatePasswordSettings.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_resetPassword.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_changePhone.constructor, R.string.SecurityTitle);
@@ -116,13 +125,13 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TLMethod_account_toggleUsername.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_account_setAuthorizationTTL.constructor, R.string.SecurityTitle);
         CATEGORIES.put(TLMethod_payments_getStarsRevenueWithdrawalUrl.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TL_wallet.sendTransfer.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.exportSecretPhrase.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.replaceWallet.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.enableBackup.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.disableBackup.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.tonConnectSubmitConnectResult.constructor, R.string.WalletTitle);
-        CATEGORIES.put(TL_wallet.tonConnectSubmitResponse.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_sendTransfer.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_exportSecretPhrase.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_replaceWallet.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_enableBackup.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_disableBackup.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_tonConnectSubmitConnectResult.constructor, R.string.WalletTitle);
+        CATEGORIES.put(TLMethod_wallet_tonConnectSubmitResponse.constructor, R.string.WalletTitle);
         CATEGORIES.put(TLRPC.TL_messages_sendMessage.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TLRPC.TL_messages_sendMedia.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TLMethod_messages_forwardMessages.constructor, R.string.SensitiveRequestCategoryPayments);
@@ -130,7 +139,7 @@ public final class SensitiveRequestConfirmation {
         CATEGORIES.put(TLMethod_messages_sendInlineBotResult.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TLMethod_channels_searchPosts.constructor, R.string.SensitiveRequestCategoryPayments);
         CATEGORIES.put(TLMethod_phone_sendGroupCallMessage.constructor, R.string.SensitiveRequestCategoryPayments);
-        CATEGORIES.put(TL_payments.TL_sendStarGiftOffer.constructor, R.string.ProfileGifts);
+        CATEGORIES.put(TLMethod_payments_sendStarGiftOffer.constructor, R.string.ProfileGifts);
 
         MERGEABLE.add(TLMethod_messages_sendPaidReaction.constructor);
         MERGEABLE.add(TLRPC.TL_messages_sendMessage.constructor);

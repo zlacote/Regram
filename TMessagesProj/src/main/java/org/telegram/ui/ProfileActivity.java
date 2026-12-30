@@ -846,6 +846,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private View transitionOnlineText;
     private View transitionTitleText;
+    private float prevAvatarTranslation;
     private float transitionOnlineTextOffsetX;
     private int actionBarAnimationColorFrom = 0;
     private int navigationBarAnimationColorFrom = 0;
@@ -1967,11 +1968,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private class NestedFrameLayout extends SizeNotifierFrameLayout implements NestedScrollingParent3 {
-
-        @Override
-        protected boolean invalidateOptimized() {
-            return true;
-        }
 
         private NestedScrollingParentHelper nestedScrollingParentHelper;
 
@@ -5688,13 +5684,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     canvas.restore();
                     invalidate();
                 }
-                if (transitionTitleText != null && transitionTitleText.getPaint().getTextSize() > 0) {
+                if (transitionTitleText instanceof SimpleTextView && ((SimpleTextView) transitionTitleText).getPaint().getTextSize() > 0) {
                     // the title of the header, with its mute icon, at the size and place of the name
-                    final float scale = nameTextView.getScaleX() * nameTextView.getPaint().getTextSize() / transitionTitleText.getPaint().getTextSize();
+                    final float scale = nameTextView.getScaleX() * nameTextView.getPaint().getTextSize() / ((SimpleTextView) transitionTitleText).getPaint().getTextSize();
                     canvas.save();
                     canvas.translate(
                         nameTextView.getX() + nameTextView.getPaddingLeft() * nameTextView.getScaleX() - transitionTitleText.getPaddingLeft() * scale,
-                        nameTextView.getY() + nameTextView.getTextOffsetY() * nameTextView.getScaleY() - transitionTitleText.getTextOffsetY() * scale
+                        nameTextView.getY() + nameTextView.getTextOffsetY() * nameTextView.getScaleY() - ((SimpleTextView) transitionTitleText).getTextOffsetY() * scale
                     );
                     canvas.scale(scale, scale);
                     canvas.saveLayerAlpha(0, 0, transitionTitleText.getMeasuredWidth(), transitionTitleText.getMeasuredHeight(), (int) (255 * (1f - avatarAnimationProgress)), Canvas.ALL_SAVE_FLAG);
@@ -6308,7 +6304,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                 if (dy != 0 && fragmentView instanceof SizeNotifierFrameLayout view) {
-                    view.updateBlurContent();
                     final Boolean hide = hideOnScrollTracker.onScrolled(dy, !recyclerView.canScrollVertically(1));
                     if (hide != null) {
                         mainTabsHiddenByScroll = BottomNavigationBar.floating() && hide;
@@ -18157,7 +18152,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     currentCount = 0;
                 }
                 int totalCount = currentCount + alwaysShow.size();
-                if ((totalCount > getMessagesController().dialogFiltersChatsLimitDefault && !getUserConfig().isPremium()) || totalCount > getMessagesController().dialogFiltersChatsLimitPremium) {
+                if ((totalCount > getMessagesController().config.dialogFiltersChatsLimitDefault.get() && !getUserConfig().isPremium()) || totalCount > getMessagesController().config.dialogFiltersChatsLimitPremium.get()) {
                     showDialog(new LimitReachedBottomSheet(ProfileActivity.this, fragmentView.getContext(), LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null));
                     return;
                 }

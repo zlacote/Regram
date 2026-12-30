@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import org.telegram.tlgen.TLGen_Update_updateMessagePoll;
+import org.telegram.tlgen.TLGen_Update_updateLoginToken;
 import org.telegram.messenger.simbinding.SimBindController;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
@@ -8959,7 +8961,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                         if (forcePollResultsBeforeVoting) {
                                             for (int i = 0; i < updates.updates.size(); i++) {
                                                 TLGen_Update update = updates.updates.get(i);
-                                                if (update instanceof TL_update.TL_updateMessagePoll messagePoll) {
+                                                if (update instanceof TLGen_Update_updateMessagePoll messagePoll) {
                                                     if (messagePoll.poll_id == mediaPoll.poll.id && messagePoll.results != null && messagePoll.results.results.isEmpty() && messagePoll.results.total_voters > 0) {
                                                         AndroidUtilities.runOnUIThread(() -> fetchPollResultsBeforeVotingIfNeeded(messageObject, mediaPoll, SystemClock.elapsedRealtime(), messagePoll.results.total_voters));
                                                         break;
@@ -19301,7 +19303,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TLGen_Update_updatePendingJoinRequests) {
                         TLGen_Update_updatePendingJoinRequests update = (TLGen_Update_updatePendingJoinRequests) baseUpdate;
                         getMemberRequestsController().onPendingRequestsUpdated(update);
-            } else if (baseUpdate instanceof TL_update.TL_updateLoginToken) {
+            } else if (baseUpdate instanceof TLGen_Update_updateLoginToken) {
                 getNotificationCenter().postNotificationName(NotificationCenter.onUpdateLoginToken);
             } else if (baseUpdate instanceof TLGen_Update_updateSavedRingtones) {
                         getMediaDataController().ringtoneDataStore.loadUserRingtones(true);
