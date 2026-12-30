@@ -322,32 +322,27 @@ public class RichMessageLayout {
         }
         if (messageObject.messageOwner != null && messageObject.messageOwner.fwd_from != null
                 && messageObject.messageOwner.fwd_from.from_id != null) {
-            final long dialogId = DialogObject.getPeerDialogId(messageObject.messageOwner.fwd_from.from_id);
-            if (dialogId < 0) {
-                final TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
-                return chat != null && hasCustomPeerColor(chat.color);
-            } else {
-                final TLGen_User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
-                return user != null && hasCustomPeerColor(user.color);
-            }
+            return hasCustomPeerColorForDialogId(DialogObject.getPeerDialogId(messageObject.messageOwner.fwd_from.from_id));
         }
         if (DialogObject.isEncryptedDialog(messageObject.getDialogId()) || messageObject.isFromUser()) {
             return currentUser != null && hasCustomPeerColor(currentUser.color);
         }
         if (messageObject.isFromChannel() && currentChat != null) {
             if (currentChat.signature_profiles) {
-                final long dialogId = messageObject.getFromChatId();
-                if (dialogId >= 0) {
-                    final TLGen_User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
-                    return user != null && hasCustomPeerColor(user.color);
-                } else {
-                    final TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
-                    return chat != null && hasCustomPeerColor(chat.color);
-                }
+                return hasCustomPeerColorForDialogId(messageObject.getFromChatId());
             }
             return hasCustomPeerColor(currentChat.color);
         }
         return false;
+    }
+
+    private boolean hasCustomPeerColorForDialogId(long dialogId) {
+        if (dialogId < 0) {
+            final TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
+            return chat != null && hasCustomPeerColor(chat.color);
+        }
+        final TLGen_User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
+        return user != null && hasCustomPeerColor(user.color);
     }
 
     private static boolean hasCustomPeerColor(TLRPC.PeerColor color) {
@@ -716,6 +711,10 @@ public class RichMessageLayout {
             d.arrow.setAnimationProgressAnimated(0f);
         }
         detailsAnimating = true;
+        applyToggledLayout();
+    }
+
+    private void applyToggledLayout() {
         reposition();
         if (view != null) {
             view.invalidate();
@@ -843,48 +842,65 @@ public class RichMessageLayout {
     public ImageReceiver findMediaImageReceiver(TL_iv.PageBlock target, int[] outOffset) {
         for (int i = 0; i < blocks.size(); ++i) {
             final RichBlock block = blocks.get(i);
-            TL_iv.PageBlock blockData = null;
-            ImageReceiver ir = null;
-            int extraX = 0, extraY = 0;
-            if (block instanceof RichPhotoBlock) {
-                blockData = ((RichPhotoBlock) block).block;
-                ir = ((RichPhotoBlock) block).imageReceiver;
-            } else if (block instanceof RichVideoBlock) {
-                blockData = ((RichVideoBlock) block).block;
-                ir = ((RichVideoBlock) block).imageReceiver;
+            ImageReceiver found = null;
+            if (block instanceof RichPhotoBlock && ((RichPhotoBlock) block).block == target) {
+                found = ((RichPhotoBlock) block).imageReceiver;
+            } else if (block instanceof RichVideoBlock && ((RichVideoBlock) block).block == target) {
+                found = ((RichVideoBlock) block).imageReceiver;
             } else if (block instanceof RichCollageBlock) {
-                final RichCollageBlock cb = (RichCollageBlock) block;
-                for (MediaCell c : cb.cells) {
+                for (MediaCell c : ((RichCollageBlock) block).cells) {
                     if (c.pageBlock == target) {
-                        if (outOffset != null && outOffset.length >= 2) {
-                            outOffset[0] = block.padding.left;
-                            outOffset[1] = block.layoutY + block.padding.top;
-                        }
-                        return c.imageReceiver;
+                        found = c.imageReceiver;
+                        break;
                     }
                 }
-                continue;
             } else if (block instanceof RichSlideshowBlock) {
                 final RichSlideshowBlock sb = (RichSlideshowBlock) block;
                 final int cp = sb.getCurrentPage();
                 if (cp >= 0 && cp < sb.cells.size() && sb.cells.get(cp).pageBlock == target) {
-                    if (outOffset != null && outOffset.length >= 2) {
-                        outOffset[0] = block.padding.left;
-                        outOffset[1] = block.layoutY + block.padding.top;
-                    }
-                    return sb.cells.get(cp).imageReceiver;
+                    found = sb.cells.get(cp).imageReceiver;
                 }
-                continue;
             }
-            if (blockData == target && ir != null) {
+            if (found != null) {
                 if (outOffset != null && outOffset.length >= 2) {
-                    outOffset[0] = block.padding.left + extraX;
-                    outOffset[1] = block.layoutY + block.padding.top + extraY;
+                    outOffset[0] = block.padding.left;
+                    outOffset[1] = block.layoutY + block.padding.top;
                 }
-                return ir;
+                return found;
             }
         }
         return null;
+    }
+
+    private Rect createListPadding(Rect padding, int markerWidth) {
+        final Rect listPadding = new Rect(padding);
+        if (isRtl()) {
+            listPadding.right += markerWidth;
+        } else {
+            listPadding.left += markerWidth;
+        }
+        return listPadding;
+    }
+
+    private void emitListItemBlocks(ArrayList<TL_iv.PageBlock> itemBlocks, int level, Rect listPadding, int textFlags, int maxNumWidth, String num, boolean ordered, boolean checkbox, boolean checked, TLObject sourceItem) {
+        if (itemBlocks.isEmpty()) return;
+        boolean gotFirstBlock = false;
+        final int itemStart = blocks.size();
+        for (int j = 0; j < itemBlocks.size(); ++j) {
+            final RichBlock block = emitBlock(itemBlocks.get(j), level, new Rect(listPadding), textFlags, previousBlockIsParagraph(itemBlocks, j));
+            if (block != null && !gotFirstBlock) {
+                block.setListMarkerWidth(maxNumWidth);
+                if (num != null) {
+                    block.setNum(num);
+                }
+                if (checkbox) {
+                    block.setCheckbox(checked, sourceItem);
+                }
+                markListItem(block, level, ordered, checkbox, checked);
+                gotFirstBlock = true;
+            }
+        }
+        markListMembership(itemStart, blocks.size(), level, ordered);
     }
 
     private static void markListItem(RichBlock block, int level, boolean ordered, boolean checkbox, boolean checked) {
@@ -963,20 +979,11 @@ public class RichMessageLayout {
             int maxNumWidth = dp(BULLET_LIST_MARKER_WIDTH_DP);
             for (int i = 0; i < list.items.size(); ++i) {
                 final TLGen_PageListItem item = list.items.get(i);
-                int numWidth;
-                if (item.checkbox) {
-                    numWidth = dp(26);
-                } else {
-                    numWidth = dp(BULLET_LIST_MARKER_WIDTH_DP);
-                }
+                final int numWidth = item.checkbox ? dp(26) : dp(BULLET_LIST_MARKER_WIDTH_DP);
                 maxNumWidth = Math.max(maxNumWidth, numWidth);
             }
-            final Rect listPadding = new Rect(padding);
-            if (isRtl()) {
-                listPadding.right += maxNumWidth;
-            } else {
-                listPadding.left += maxNumWidth;
-            }
+            final Rect listPadding = createListPadding(padding, maxNumWidth);
+            final String bullet = "•◦▪".charAt((level - 1) % 3) + "";
 
             for (int i = 0; i < list.items.size(); ++i) {
                 final TLGen_PageListItem item = list.items.get(i);
@@ -988,30 +995,17 @@ public class RichMessageLayout {
                     if (itemText.checkbox) {
                         block.setCheckbox(itemText.checked, itemText);
                     } else {
-                        block.setNum("•◦▪".charAt((level - 1) % 3) + "");
+                        block.setNum(bullet);
                     }
                     markListItem(block, level, false, itemText.checkbox, itemText.checked);
                     blocks.add(block);
                 } else if (item instanceof TLGen_PageListItem_pageListItemBlocks) {
                     final TLGen_PageListItem_pageListItemBlocks itemBlocks = (TLGen_PageListItem_pageListItemBlocks) item;
-                    if (itemBlocks.blocks.isEmpty()) continue;
-
-                    boolean gotFirstBlock = false;
-                    final int itemStart = blocks.size();
-                    for (int j = 0; j < itemBlocks.blocks.size(); ++j) {
-                        final RichBlock block = emitBlock(itemBlocks.blocks.get(j), level, new Rect(listPadding), textFlags, previousBlockIsParagraph(itemBlocks.blocks, j));
-                        if (block != null && !gotFirstBlock) {
-                            block.setListMarkerWidth(maxNumWidth);
-                            if (itemBlocks.checkbox) {
-                                block.setCheckbox(itemBlocks.checked, itemBlocks);
-                            } else {
-                                block.setNum("•◦▪".charAt((level - 1) % 3) + "");
-                            }
-                            markListItem(block, level, false, itemBlocks.checkbox, itemBlocks.checked);
-                            gotFirstBlock = true;
-                        }
-                    }
-                    markListMembership(itemStart, blocks.size(), level, false);
+                    emitListItemBlocks(
+                        itemBlocks.blocks, level, listPadding, textFlags, maxNumWidth,
+                        itemBlocks.checkbox ? null : bullet,
+                        false, itemBlocks.checkbox, itemBlocks.checked, itemBlocks
+                    );
                 }
             }
             return null;
@@ -1030,12 +1024,7 @@ public class RichMessageLayout {
                 maxNumWidth = Math.max(maxNumWidth, (int) Math.ceil(markerMeasurePaint.measureText(marker))
                     + dp(ORDERED_LIST_MARKER_START_DP + 8) + checkboxWidth);
             }
-            final Rect listPadding = new Rect(padding);
-            if (isRtl()) {
-                listPadding.right += maxNumWidth;
-            } else {
-                listPadding.left += maxNumWidth;
-            }
+            final Rect listPadding = createListPadding(padding, maxNumWidth);
 
             for (int i = 0; i < list.items.size(); ++i) {
                 final TLGen_PageListOrderedItem item = list.items.get(i);
@@ -1052,26 +1041,11 @@ public class RichMessageLayout {
                     blocks.add(block);
                 } else if (item instanceof TLGen_PageListOrderedItem_pageListOrderedItemBlocks) {
                     final TLGen_PageListOrderedItem_pageListOrderedItemBlocks itemBlocks = (TLGen_PageListOrderedItem_pageListOrderedItemBlocks) item;
-                    if (itemBlocks.blocks.isEmpty()) continue;
-
-                    boolean gotFirstBlock = false;
-                    final int itemStart = blocks.size();
-                    for (int j = 0; j < itemBlocks.blocks.size(); ++j) {
-                        final RichBlock block = emitBlock(itemBlocks.blocks.get(j), level, new Rect(listPadding), textFlags, previousBlockIsParagraph(itemBlocks.blocks, j));
-                        if (block != null && !gotFirstBlock) {
-                            block.setListMarkerWidth(maxNumWidth);
-                            if (itemBlocks.checkbox) {
-                                block.setCheckbox(itemBlocks.checked, itemBlocks);
-                            }
-                            block.setNum(orderedListMarker(list, itemBlocks, i));
-                            if (itemBlocks.checkbox) {
-                                block.setCheckbox(itemBlocks.checked, itemBlocks);
-                            }
-                            markListItem(block, level, true, itemBlocks.checkbox, itemBlocks.checked);
-                            gotFirstBlock = true;
-                        }
-                    }
-                    markListMembership(itemStart, blocks.size(), level, true);
+                    emitListItemBlocks(
+                        itemBlocks.blocks, level, listPadding, textFlags, maxNumWidth,
+                        orderedListMarker(list, itemBlocks, i),
+                        true, itemBlocks.checkbox, itemBlocks.checked, itemBlocks
+                    );
                 }
             }
             return null;
@@ -1357,16 +1331,8 @@ public class RichMessageLayout {
     }
 
     public int getLastLineWidth() {
-        if (blocks.isEmpty() || isPart || isRtl()) return getMinWidth();
-        if (!quotes.isEmpty()) {
-            for (QuoteBackground q : quotes) {
-                if (q.endBlockIndex >= blocks.size() - 1)
-                    return getMinWidth();
-            }
-        }
-        final RichBlock last = blocks.get(blocks.size() - 1);
-        if (last.forcesTimeToNewLine()) return getMinWidth();
-        return last.getLastLineWidth();
+        if (forceNewLineForTime()) return getMinWidth();
+        return blocks.get(blocks.size() - 1).getLastLineWidth();
     }
 
     public boolean forceNewLineForTime() {
@@ -1382,13 +1348,8 @@ public class RichMessageLayout {
 
     public void setTypingAnimator(MultiLayoutTypingAnimator animator) {
         this.typingAnimator = animator;
-        final StringBuilder sb = new StringBuilder();
-        int preCount = 0;
         for (int i = 0; i < blocks.size(); ++i) {
             blocks.get(i).typingAnimator = animator;
-            if (blocks.get(i) instanceof RichPreformattedBlock) preCount++;
-            if (i > 0) sb.append(',');
-            sb.append(blocks.get(i).getClass().getSimpleName());
         }
     }
 
@@ -1396,11 +1357,6 @@ public class RichMessageLayout {
         final ArrayList<MultiLayoutTypingAnimator.Block> out = new ArrayList<>(blocks.size());
         for (int i = 0; i < blocks.size(); ++i) {
             blocks.get(i).collectAnimatorBlocks(out);
-        }
-        final StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < out.size(); ++i) {
-            if (i > 0) sb.append(',');
-            sb.append(out.get(i).getClass().getSimpleName());
         }
         return out;
     }
@@ -1436,12 +1392,27 @@ public class RichMessageLayout {
         }
     }
 
+    private boolean isTransitionAnimating(ChatMessageTransitionParams tp) {
+        return tp != null && (detailsAnimating || blockquoteAnimating);
+    }
+
+    private float getTransitionProgress(ChatMessageTransitionParams tp) {
+        return Math.max(0f, Math.min(1f, tp.animateChangeProgress));
+    }
+
+    private float getBlockAnimatedHeight(RichBlock block, ChatMessageTransitionParams tp) {
+        if (isTransitionAnimating(tp)) {
+            return AndroidUtilities.lerp(block.prevH, block.currH, getTransitionProgress(tp));
+        }
+        return block.getHeight();
+    }
+
     private void drawPullquoteBackground(Canvas canvas, RichPullquoteBlock block, ChatMessageTransitionParams tp) {
         final int textWidth = block.getTextWidth();
         if (textWidth <= 0) return;
 
-        final boolean animated = tp != null && (detailsAnimating || blockquoteAnimating);
-        final float progress = animated ? Math.max(0f, Math.min(1f, tp.animateChangeProgress)) : 1f;
+        final boolean animated = isTransitionAnimating(tp);
+        final float progress = animated ? getTransitionProgress(tp) : 1f;
         final float alpha = animated
             ? AndroidUtilities.lerp(block.prevVisible ? 1f : 0f, block.currVisible ? 1f : 0f, progress)
             : (block.currVisible ? 1f : 0f);
@@ -1486,8 +1457,8 @@ public class RichMessageLayout {
     }
 
     private int getBlockTop(int index, ChatMessageTransitionParams tp) {
-        if (index >= 0 && index < blocks.size() && tp != null && (detailsAnimating || blockquoteAnimating)) {
-            final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
+        if (index >= 0 && index < blocks.size() && isTransitionAnimating(tp)) {
+            final float prog = getTransitionProgress(tp);
             final RichBlock block = blocks.get(index);
             return Math.round(AndroidUtilities.lerp(block.prevY, block.currY, prog));
         }
@@ -1499,20 +1470,15 @@ public class RichMessageLayout {
             if (visible && lastVisible) y += getGap();
             if (i == index) return y;
             if (visible) {
-                if (tp != null && (detailsAnimating || blockquoteAnimating)) {
-                    final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
-                    y += AndroidUtilities.lerp(block.prevH, block.currH, prog);
-                } else {
-                    y += block.getHeight();
-                }
+                y += getBlockAnimatedHeight(block, tp);
                 lastVisible = true;
             }
         }
         return height;
     }
     private int getBlockBottom(int index, ChatMessageTransitionParams tp) {
-        if (index >= 0 && index < blocks.size() && tp != null && (detailsAnimating || blockquoteAnimating)) {
-            final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
+        if (index >= 0 && index < blocks.size() && isTransitionAnimating(tp)) {
+            final float prog = getTransitionProgress(tp);
             final RichBlock block = blocks.get(index);
             final int bottomInset = Math.max(0, block.padding.bottom - dp(4));
             final float prevBottom = block.prevY + block.prevH - (block.prevVisible ? bottomInset : 0);
@@ -1526,12 +1492,7 @@ public class RichMessageLayout {
             final boolean visible = block.isVisible();
             if (visible && lastVisible) y += getGap();
             if (visible) {
-                if (tp != null && (detailsAnimating || blockquoteAnimating)) {
-                    final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
-                    y += AndroidUtilities.lerp(block.prevH, block.currH, prog);
-                } else {
-                    y += block.getHeight();
-                }
+                y += getBlockAnimatedHeight(block, tp);
                 if (i == index && block.padding.bottom > dp(4)) {
                     y -= block.padding.bottom - dp(4);
                 }
@@ -1588,7 +1549,7 @@ public class RichMessageLayout {
         drawBackground(canvas, tp);
         updateTranslationLoading();
 
-        final float prog = (tp != null && (detailsAnimating || blockquoteAnimating)) ? Math.max(0f, Math.min(1f, tp.animateChangeProgress)) : 1f;
+        final float prog = isTransitionAnimating(tp) ? getTransitionProgress(tp) : 1f;
         detailsAnimationProgress = prog;
         if (prog >= 1f) {
             detailsAnimating = false;
@@ -2191,6 +2152,24 @@ public class RichMessageLayout {
         }
         return out;
     }
+    private void formatStyledText(TL_iv.RichText text, SpannableStringBuilder out, int flags) {
+        formatTextAndSetSpan(text, out, flags, new StyleSpan(this, flags));
+    }
+
+    private void formatPhoneText(TL_iv.RichText innerText, String rawPhone, SpannableStringBuilder out, int flags) {
+        String tel = PhoneFormat.stripExceptNumbers(rawPhone);
+        if (rawPhone.startsWith("+")) {
+            tel = "+" + tel;
+        }
+        formatTextAndSetSpan(innerText, out, flags, new URLSpanReplacement("tel:" + tel, getTextStyleRun(TextStyleSpan.FLAG_STYLE_TEXT_URL)));
+    }
+
+    private void formatEntityText(TL_iv.RichText text, SpannableStringBuilder out, int flags, TLRPC.MessageEntity entity) {
+        final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
+        run.urlEntity = entity;
+        formatTextAndSetSpan(text.text, out, flags, new URLSpanNoUnderline(getString(text), run));
+    }
+
     private CharSequence formatTextNode(TL_iv.RichText text, SpannableStringBuilder out, int flags) {
         if (text instanceof TL_iv.textEmpty) {
 
@@ -2208,20 +2187,15 @@ public class RichMessageLayout {
                 formatTextAndSetSpan(textDiff.text, out, flags, new SquigglyLinesSpan());
             }
         } else if (text instanceof TL_iv.textBold) {
-            flags |= TEXT_FLAG_BOLD;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_BOLD);
         } else if (text instanceof TL_iv.textItalic) {
-            flags |= TEXT_FLAG_ITALIC;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_ITALIC);
         } else if (text instanceof TL_iv.textUnderline) {
-            flags |= TEXT_FLAG_UNDERLINE;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_UNDERLINE);
         } else if (text instanceof TL_iv.textStrike) {
-            flags |= TEXT_FLAG_STRIKETHROUGH;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_STRIKETHROUGH);
         } else if (text instanceof TL_iv.textFixed) {
-            flags |= TEXT_FLAG_MONO;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_MONO);
         } else if (text instanceof TL_iv.textUrl) {
             final TL_iv.textUrl textUrl = (TL_iv.textUrl) text;
             formatTextAndSetSpan(text.text, out, flags,
@@ -2235,21 +2209,13 @@ public class RichMessageLayout {
                 formatText(text.texts.get(i), out, flags);
             }
         } else if (text instanceof TL_iv.textSubscript) {
-            flags |= TEXT_FLAG_SUBSCRIPT;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_SUBSCRIPT);
         } else if (text instanceof TL_iv.textSuperscript) {
-            flags |= TEXT_FLAG_SUPERSCRIPT;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_SUPERSCRIPT);
         } else if (text instanceof TL_iv.textMarked) {
-            flags |= TEXT_FLAG_MARKED;
-            formatTextAndSetSpan(text.text, out, flags, new StyleSpan(this, flags));
+            formatStyledText(text.text, out, flags | TEXT_FLAG_MARKED);
         } else if (text instanceof TL_iv.textPhone) {
-            final TL_iv.textPhone textPhone = (TL_iv.textPhone) text;
-            String tel = PhoneFormat.stripExceptNumbers(textPhone.phone);
-            if (textPhone.phone.startsWith("+")) {
-                tel = "+" + tel;
-            }
-            formatTextAndSetSpan(text.text, out, flags, new URLSpanReplacement("tel:" + tel, getTextStyleRun(TextStyleSpan.FLAG_STYLE_TEXT_URL)));
+            formatPhoneText(text.text, ((TL_iv.textPhone) text).phone, out, flags);
         } else if (text instanceof TL_iv.textAnchor) {
             final TL_iv.textAnchor anchor = (TL_iv.textAnchor) text;
             if (anchor.name != null) {
@@ -2307,34 +2273,20 @@ public class RichMessageLayout {
         } else if (text instanceof TL_iv.textSpoiler) {
             formatTextAndSetSpan(text.text, out, flags, new TextStyleSpan(getTextStyleRun(TextStyleSpan.FLAG_STYLE_SPOILER)));
         } else if (text instanceof TL_iv.textMention) {
-            final TLRPC.TL_messageEntityMention entity = new TLRPC.TL_messageEntityMention();
-            final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
-            run.urlEntity = entity;
-            formatTextAndSetSpan(text.text, out, flags, new URLSpanNoUnderline(getString(text), run));
+            formatEntityText(text, out, flags, new TLRPC.TL_messageEntityMention());
         } else if (text instanceof TL_iv.textHashtag) {
-            final TLRPC.TL_messageEntityHashtag entity = new TLRPC.TL_messageEntityHashtag();
-            final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
-            run.urlEntity = entity;
-            formatTextAndSetSpan(text.text, out, flags, new URLSpanNoUnderline(getString(text), run));
+            formatEntityText(text, out, flags, new TLRPC.TL_messageEntityHashtag());
         } else if (text instanceof TL_iv.textBotCommand) {
             formatTextAndSetSpan(text.text, out, flags, new URLSpanBotCommand(getString(text), isOut() ? 1 : 0));
         } else if (text instanceof TL_iv.textCashtag) {
-            final TLRPC.TL_messageEntityCashtag entity = new TLRPC.TL_messageEntityCashtag();
-            final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
-            run.urlEntity = entity;
-            formatTextAndSetSpan(text.text, out, flags, new URLSpanNoUnderline(getString(text), run));
+            formatEntityText(text, out, flags, new TLRPC.TL_messageEntityCashtag());
         } else if (text instanceof TL_iv.textAutoUrl) {
             formatTextAndSetSpan(text.text, out, flags, new URLSpanReplacement(getString(text), getTextStyleRun(TextStyleSpan.FLAG_STYLE_TEXT_URL)));
         } else if (text instanceof TL_iv.textAutoEmail) {
             final String email = getString(text);
             formatTextAndSetSpan(text.text, out, flags, new URLSpanReplacement("mailto:" + email, getTextStyleRun(TextStyleSpan.FLAG_STYLE_TEXT_URL)));
         } else if (text instanceof TL_iv.textAutoPhone) {
-            final String phone = getString(text);
-            String tel = PhoneFormat.stripExceptNumbers(phone);
-            if (phone.startsWith("+")) {
-                tel = "+" + tel;
-            }
-            formatTextAndSetSpan(text.text, out, flags, new URLSpanReplacement("tel:" + tel, getTextStyleRun(TextStyleSpan.FLAG_STYLE_TEXT_URL)));
+            formatPhoneText(text.text, getString(text), out, flags);
         } else if (text instanceof TL_iv.textTonAddress) {
             final String address = getString(text);
             formatTextAndSetSpan(text.text, out, flags, new URLSpanNoUnderline("tonaddress:" + address));
@@ -2559,7 +2511,6 @@ public class RichMessageLayout {
         private LoadingDrawable translationLoadingDrawable;
 
         public LinkSpanDrawable.LinkCollector linkCollector;
-        private LinkSpanDrawable<CharacterStyle> pressedLinkDrawable;
         private Runnable longPressRunnable;
         private boolean longPressFired;
 
@@ -2630,15 +2581,6 @@ public class RichMessageLayout {
                 for (StyleSpan span : ((Spanned) text).getSpans(0, text.length(), StyleSpan.class)) {
                     if ((span.flags & TEXT_FLAG_BLOCKS) == TEXT_FLAG_BLOCK_TABLE) {
                         span.fullSizeTableEmoji = true;
-                    }
-                }
-            }
-            boolean paragraph = true;
-            if (text instanceof Spanned) {
-                for (StyleSpan span : ((Spanned) text).getSpans(0, text.length(), StyleSpan.class)) {
-                    if ((span.flags & TEXT_FLAG_BLOCKS) != 0) {
-                        paragraph = false;
-                        break;
                     }
                 }
             }
@@ -3048,72 +2990,28 @@ public class RichMessageLayout {
                         final Spannable buffer = (Spannable) layout.getText();
                         final ClickableSpan[] clickables = buffer.getSpans(off, off, ClickableSpan.class);
                         if (clickables != null && clickables.length > 0) {
-                            pressedLink = clickables[0];
-                            pressedLinkStart = buffer.getSpanStart(pressedLink);
-                            pressedLinkEnd = buffer.getSpanEnd(pressedLink);
-                            longPressFired = false;
-                            final LinkSpanDrawable<CharacterStyle> drawable =
-                                new LinkSpanDrawable<>(pressedLink, root.resourcesProvider, lx, ly, false);
-                            final LinkPath path = drawable.obtainNewPath();
-                            path.setCurrentLayout(layout, pressedLinkStart, 0);
-                            layout.getSelectionPath(pressedLinkStart, pressedLinkEnd, path);
-                            pressedLinkDrawable = drawable;
-                            if (linkCollector == null)
-                                linkCollector = new LinkSpanDrawable.LinkCollector(view);
-                            linkCollector.addLink(drawable);
-                            if (view != null) view.invalidate();
-                            scheduleLongPress();
-                            return true;
+                            final ClickableSpan clickable = clickables[0];
+                            return startLinkPress(clickable, buffer.getSpanStart(clickable), buffer.getSpanEnd(clickable), lx, ly, false);
                         }
-                        StyleSpan monoSpan = null;
-                        final StyleSpan[] styles = buffer.getSpans(off, off, StyleSpan.class);
-                        if (styles != null) {
-                            for (StyleSpan ss : styles) {
-                                if (hasFlag(ss.flags, TEXT_FLAG_MONO)) {
-                                    monoSpan = ss;
-                                    break;
-                                }
-                            }
-                        }
+                        final StyleSpan monoSpan = findMonoSpan(buffer, off, off);
                         if (monoSpan != null) {
                             int monoStart = buffer.getSpanStart(monoSpan);
                             int monoEnd = buffer.getSpanEnd(monoSpan);
                             while (monoStart > 0) {
-                                StyleSpan prev = null;
-                                for (StyleSpan ss : buffer.getSpans(monoStart - 1, monoStart - 1, StyleSpan.class)) {
-                                    if (hasFlag(ss.flags, TEXT_FLAG_MONO)) { prev = ss; break; }
-                                }
+                                final StyleSpan prev = findMonoSpan(buffer, monoStart - 1, monoStart - 1);
                                 if (prev == null) break;
                                 final int ps = buffer.getSpanStart(prev);
                                 if (ps >= monoStart) break;
                                 monoStart = ps;
                             }
                             while (monoEnd < buffer.length()) {
-                                StyleSpan next = null;
-                                for (StyleSpan ss : buffer.getSpans(monoEnd, monoEnd, StyleSpan.class)) {
-                                    if (hasFlag(ss.flags, TEXT_FLAG_MONO)) { next = ss; break; }
-                                }
+                                final StyleSpan next = findMonoSpan(buffer, monoEnd, monoEnd);
                                 if (next == null) break;
                                 final int ne = buffer.getSpanEnd(next);
                                 if (ne <= monoEnd) break;
                                 monoEnd = ne;
                             }
-                            pressedLink = monoSpan;
-                            pressedLinkStart = monoStart;
-                            pressedLinkEnd = monoEnd;
-                            longPressFired = false;
-                            final LinkSpanDrawable<CharacterStyle> drawable =
-                                new LinkSpanDrawable<>(monoSpan, root.resourcesProvider, lx, ly, true);
-                            final LinkPath path = drawable.obtainNewPath();
-                            path.setCurrentLayout(layout, monoStart, 0);
-                            layout.getSelectionPath(monoStart, monoEnd, path);
-                            pressedLinkDrawable = drawable;
-                            if (linkCollector == null)
-                                linkCollector = new LinkSpanDrawable.LinkCollector(view);
-                            linkCollector.addLink(drawable);
-                            if (view != null) view.invalidate();
-                            scheduleLongPress();
-                            return true;
+                            return startLinkPress(monoSpan, monoStart, monoEnd, lx, ly, true);
                         }
                         final AnimatedEmojiSpan[] emojis = buffer.getSpans(off, off, AnimatedEmojiSpan.class);
                         if (emojis != null && emojis.length > 0) {
@@ -3166,7 +3064,6 @@ public class RichMessageLayout {
                         linkCollector.clear();
                     }
                     pressedLink = null;
-                    pressedLinkDrawable = null;
                     longPressFired = false;
                     return true;
                 }
@@ -3200,39 +3097,61 @@ public class RichMessageLayout {
                         linkCollector.clear();
                     }
                     pressedLink = null;
-                    pressedLinkDrawable = null;
                     longPressFired = false;
                 }
             }
             return false;
         }
 
+        private static StyleSpan findMonoSpan(Spannable buffer, int start, int end) {
+            final StyleSpan[] styles = buffer.getSpans(start, end, StyleSpan.class);
+            if (styles != null) {
+                for (StyleSpan ss : styles) {
+                    if (hasFlag(ss.flags, TEXT_FLAG_MONO)) {
+                        return ss;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private boolean startLinkPress(CharacterStyle span, int start, int end, int lx, int ly, boolean mono) {
+            pressedLink = span;
+            pressedLinkStart = start;
+            pressedLinkEnd = end;
+            longPressFired = false;
+            final LinkSpanDrawable<CharacterStyle> drawable =
+                new LinkSpanDrawable<>(span, root.resourcesProvider, lx, ly, mono);
+            final LinkPath path = drawable.obtainNewPath();
+            path.setCurrentLayout(layout, start, 0);
+            layout.getSelectionPath(start, end, path);
+            if (linkCollector == null)
+                linkCollector = new LinkSpanDrawable.LinkCollector(view);
+            linkCollector.addLink(drawable);
+            if (view != null) view.invalidate();
+            scheduleLongPress();
+            return true;
+        }
+
         private void scheduleLongPress() {
             cancelLongPress();
             longPressRunnable = () -> {
                 longPressRunnable = null;
-                if (pressedButtonSpan != null) {
-                    longPressFired = true;
-                    if (view != null) {
-                        try {
-                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                        } catch (Exception ignore) {}
-                    }
-                    pressedButtonSpan.didPress(root.getCell(), root.getDelegate(), true);
-                    return;
-                }
-                if (pressedLink == null) return;
+                if (pressedButtonSpan == null && pressedLink == null) return;
                 longPressFired = true;
                 if (view != null) {
                     try {
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                     } catch (Exception ignore) {}
                 }
+                if (pressedButtonSpan != null) {
+                    pressedButtonSpan.didPress(root.getCell(), root.getDelegate(), true);
+                    return;
+                }
                 dispatchLinkClick(pressedLink, true);
                 if (linkCollector != null) {
                     linkCollector.clear();
                 }
-                pressedLinkDrawable = null;
             };
             AndroidUtilities.runOnUIThread(longPressRunnable, ViewConfiguration.getLongPressTimeout());
         }
@@ -3484,8 +3403,7 @@ public class RichMessageLayout {
             return root.getMinWidth() + root.padRight - dp(14) - padding.right - padding.left - text.getMinWidth();
         }
 
-        @Override
-        public void onDraw(Canvas canvas) {
+        private void drawText(Canvas canvas, boolean faded, int lineIndex, float xPosition) {
             canvas.save();
             canvas.translate(0, contentPaddingTop);
             final int off = rtlOffset();
@@ -3493,29 +3411,26 @@ public class RichMessageLayout {
                 text.setX(padding.left + off - text.left);
                 canvas.save();
                 canvas.translate(off, 0);
-                text.draw(canvas);
-                canvas.restore();
+            }
+            if (faded) {
+                text.drawFade(canvas, lineIndex, xPosition);
             } else {
                 text.draw(canvas);
+            }
+            if (off != 0) {
+                canvas.restore();
             }
             canvas.restore();
         }
 
         @Override
+        public void onDraw(Canvas canvas) {
+            drawText(canvas, false, 0, 0f);
+        }
+
+        @Override
         protected void onDrawFaded(Canvas canvas, int lineIndex, float xPosition) {
-            canvas.save();
-            canvas.translate(0, contentPaddingTop);
-            final int off = rtlOffset();
-            if (off != 0) {
-                text.setX(padding.left + off - text.left);
-                canvas.save();
-                canvas.translate(off, 0);
-                text.drawFade(canvas, lineIndex, xPosition);
-                canvas.restore();
-            } else {
-                text.drawFade(canvas, lineIndex, xPosition);
-            }
-            canvas.restore();
+            drawText(canvas, true, lineIndex, xPosition);
         }
 
         @Override
@@ -3868,16 +3783,7 @@ public class RichMessageLayout {
             root.snapshotForBlockquoteAnimation();
             currentCollapsed = !currentCollapsed;
             root.blockquoteAnimating = true;
-            root.reposition();
-            if (root.view != null) {
-                root.view.invalidate();
-            }
-
-            final ChatMessageCell cell = root.getCell();
-            final ChatMessageCell.ChatMessageCellDelegate delegate = root.getDelegate();
-            if (cell != null && delegate != null) {
-                delegate.forceUpdate(cell, true, true);
-            }
+            root.applyToggledLayout();
         }
 
         @Override
@@ -4256,16 +4162,7 @@ public class RichMessageLayout {
             arrow.setAnimationProgressAnimated(block.open ? 0f : 1f);
 
             root.detailsAnimating = true;
-            root.reposition();
-            if (root.view != null) {
-                root.view.invalidate();
-            }
-
-            final ChatMessageCell cell = root.getCell();
-            final ChatMessageCell.ChatMessageCellDelegate delegate = root.getDelegate();
-            if (cell != null && delegate != null) {
-                delegate.forceUpdate(cell, true, true);
-            }
+            root.applyToggledLayout();
         }
     }
 
@@ -4300,6 +4197,130 @@ public class RichMessageLayout {
         @Override
         public int getHeight() {
             return padding.top + dp(6) + 1 + padding.bottom;
+        }
+    }
+
+    private void drawHorizontalScrollClips(Canvas canvas, Rect padding, int clipHeight) {
+        AndroidUtilities.rectTmp.set(-padLeft, 0, -padLeft + dp(12), clipHeight);
+        clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, 1.0f);
+
+        final int right = getMinWidth() + padRight - padding.left - padding.right;
+        AndroidUtilities.rectTmp.set(right - dp(12), 0, right, clipHeight);
+        clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, 1.0f);
+    }
+
+    /** Drag and fling state of a block that scrolls its content horizontally. */
+    private static final class HorizontalScrollHelper {
+        private final RichBlock owner;
+        private final Runnable onScrollChanged;
+        int scrollX;
+        int maxScrollX;
+        private float downX;
+        private int downScrollX;
+        private boolean dragging;
+        private int touchSlop;
+        private int minFlingVelocity;
+        private int maxFlingVelocity;
+        private VelocityTracker velocityTracker;
+        private OverScroller scroller;
+
+        private final Runnable flingTick = new Runnable() {
+            @Override
+            public void run() {
+                final View view = owner.view;
+                if (scroller == null || view == null) return;
+                if (scroller.computeScrollOffset()) {
+                    final int next = Math.max(0, Math.min(maxScrollX, scroller.getCurrX()));
+                    if (next != scrollX) {
+                        scrollX = next;
+                        onScrollChanged.run();
+                    }
+                    if (!scroller.isFinished()) {
+                        view.postOnAnimation(this);
+                    }
+                }
+            }
+        };
+
+        HorizontalScrollHelper(RichBlock owner, Runnable onScrollChanged) {
+            this.owner = owner;
+            this.onScrollChanged = onScrollChanged;
+        }
+
+        private void ensureTouchConfig() {
+            final View view = owner.view;
+            if (touchSlop == 0 && view != null) {
+                final ViewConfiguration vc = ViewConfiguration.get(view.getContext());
+                touchSlop = vc.getScaledTouchSlop();
+                minFlingVelocity = vc.getScaledMinimumFlingVelocity();
+                maxFlingVelocity = vc.getScaledMaximumFlingVelocity();
+            }
+            if (scroller == null && view != null) {
+                scroller = new OverScroller(view.getContext());
+            }
+        }
+
+        void onDown(MotionEvent event) {
+            ensureTouchConfig();
+            if (scroller != null && !scroller.isFinished()) {
+                scroller.forceFinished(true);
+            }
+            downX = event.getX();
+            downScrollX = scrollX;
+            dragging = false;
+            if (velocityTracker == null) velocityTracker = VelocityTracker.obtain();
+            else velocityTracker.clear();
+            velocityTracker.addMovement(event);
+        }
+
+        /** Returns true on the move that turns the gesture into a drag. */
+        boolean shouldStartDrag(MotionEvent event, boolean canScroll) {
+            if (velocityTracker != null) velocityTracker.addMovement(event);
+            final float dx = event.getX() - downX;
+            if (!dragging && canScroll && Math.abs(dx) > touchSlop) {
+                dragging = true;
+                owner.requestDisallowParentIntercept(true);
+                return true;
+            }
+            return false;
+        }
+
+        boolean onMoveDrag(MotionEvent event) {
+            if (!dragging) return false;
+            final float dx = event.getX() - downX;
+            final int next = Math.max(0, Math.min(maxScrollX, (int) (downScrollX - dx)));
+            if (next != scrollX) {
+                scrollX = next;
+                onScrollChanged.run();
+            }
+            return true;
+        }
+
+        boolean onUpOrCancel(MotionEvent event) {
+            final boolean wasDragging = dragging;
+            dragging = false;
+            final View view = owner.view;
+            if (wasDragging) {
+                owner.requestDisallowParentIntercept(false);
+                if (event.getActionMasked() == MotionEvent.ACTION_UP && velocityTracker != null && scroller != null && view != null) {
+                    velocityTracker.addMovement(event);
+                    velocityTracker.computeCurrentVelocity(1000, maxFlingVelocity);
+                    final float xv = -velocityTracker.getXVelocity();
+                    if (Math.abs(xv) > minFlingVelocity) {
+                        scroller.fling(scrollX, 0, (int) xv, 0, 0, maxScrollX, 0, 0);
+                        view.postOnAnimation(flingTick);
+                    }
+                }
+            }
+            if (velocityTracker != null) {
+                velocityTracker.recycle();
+                velocityTracker = null;
+            }
+            return wasDragging;
+        }
+
+        boolean isDraggingOrFlinging() {
+            return dragging || (scroller != null && !scroller.isFinished());
         }
     }
 
@@ -4351,7 +4372,10 @@ public class RichMessageLayout {
         private int contentHeight;
         private final int contentMeasuredWidth;
         private final int maxScrollX;
-        private int scrollX;
+        private final HorizontalScrollHelper hScroll = new HorizontalScrollHelper(this, () -> {
+            placeTexts(layoutX, layoutY, layoutRow);
+            invalidateScroll();
+        });
 
         private Paint linePaint, halfLinePaint, headerPaint, stripPaint;
         private void ensurePaints() {
@@ -4408,6 +4432,7 @@ public class RichMessageLayout {
             intrinsicContentWidth = contentMeasuredWidth;
             contentHeight = tableLayout.getMeasuredHeight();
             maxScrollX = Math.max(0, contentMeasuredWidth - viewportWidth);
+            hScroll.maxScrollX = maxScrollX;
 
             final boolean hasTitle = block.title != null && !(block.title instanceof TL_iv.textEmpty)
                 && !TextUtils.isEmpty(getString(block.title));
@@ -4481,7 +4506,7 @@ public class RichMessageLayout {
                 (int) (chromeAlpha * 255), Canvas.ALL_SAVE_FLAG
             );
             canvas.save();
-            canvas.translate(-scrollX, 0);
+            canvas.translate(-hScroll.scrollX, 0);
 
             int bi = 0;
             for (int i = 0, N = tableLayout.getChildCount(); i < N; i++) {
@@ -4529,12 +4554,7 @@ public class RichMessageLayout {
             }
             canvas.restore();
 
-            AndroidUtilities.rectTmp.set(-root.padLeft, 0, -root.padLeft + dp(12), contentHeight);
-            root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, 1.0f);
-
-            final int right = root.getMinWidth() + root.padRight - padding.left - padding.right;
-            AndroidUtilities.rectTmp.set(right - dp(12), 0, right, contentHeight);
-            root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, 1.0f);
+            root.drawHorizontalScrollClips(canvas, padding, contentHeight);
 
             canvas.restoreToCount(sc);
         }
@@ -4584,19 +4604,14 @@ public class RichMessageLayout {
                 0xFF, Canvas.ALL_SAVE_FLAG
             );
             canvas.save();
-            canvas.translate(-scrollX, 0);
+            canvas.translate(-hScroll.scrollX, 0);
             for (int i = 0, N = tableLayout.getChildCount(); i < N; i++) {
                 final TableLayout.Child c = tableLayout.getChildAt(i);
                 c.draw(canvas, view);
             }
             canvas.restore();
 
-            AndroidUtilities.rectTmp.set(-root.padLeft, 0, -root.padLeft + dp(12), contentHeight);
-            root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, 1.0f);
-
-            final int right = root.getMinWidth() + root.padRight - padding.left - padding.right;
-            AndroidUtilities.rectTmp.set(right - dp(12), 0, right, contentHeight);
-            root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, 1.0f);
+            root.drawHorizontalScrollClips(canvas, padding, contentHeight);
 
             canvas.restore();
             canvas.restore();
@@ -4616,34 +4631,9 @@ public class RichMessageLayout {
         @Override public int getMinWidth() { return padding.left + intrinsicTableWidth + padding.right; }
         @Override public int getLastLineWidth() { return getMinWidth(); }
 
-        private float downX, downY;
-        private int downScrollX;
-        private boolean dragging;
         private Text pressedCellText;
         private float cellDx, cellDy;
         private boolean textHandlingTouch;
-        private int touchSlop;
-        private int minFlingVelocity, maxFlingVelocity;
-        private VelocityTracker velocityTracker;
-        private OverScroller scroller;
-        private final Runnable flingTick = new Runnable() {
-            @Override public void run() {
-                if (scroller == null || view == null) return;
-                if (scroller.computeScrollOffset()) {
-                    int next = scroller.getCurrX();
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        placeTexts(layoutX, layoutY, layoutRow);
-                        invalidateScroll();
-                    }
-                    if (!scroller.isFinished()) {
-                        view.postOnAnimation(this);
-                    }
-                }
-            }
-        };
 
         // custom emojis may be drawn as an overlay by the parent, which needs a redraw too
         private void invalidateScroll() {
@@ -4654,20 +4644,8 @@ public class RichMessageLayout {
             }
         }
 
-        private void ensureTouchConfig() {
-            if (touchSlop == 0 && view != null) {
-                final android.view.ViewConfiguration vc = android.view.ViewConfiguration.get(view.getContext());
-                touchSlop = vc.getScaledTouchSlop();
-                minFlingVelocity = vc.getScaledMinimumFlingVelocity();
-                maxFlingVelocity = vc.getScaledMaximumFlingVelocity();
-            }
-            if (scroller == null && view != null) {
-                scroller = new android.widget.OverScroller(view.getContext());
-            }
-        }
-
         private TableLayout.Child findCellChildAt(float ex, float ey) {
-            final float cx = ex + scrollX;
+            final float cx = ex + hScroll.scrollX;
             final float cy = ey - titleHeight;
             for (int i = 0, N = tableLayout.getChildCount(); i < N; i++) {
                 final TableLayout.Child c = tableLayout.getChildAt(i);
@@ -4683,17 +4661,7 @@ public class RichMessageLayout {
         public boolean onTouchEvent(MotionEvent event) {
             final int act = event.getActionMasked();
             if (act == MotionEvent.ACTION_DOWN) {
-                ensureTouchConfig();
-                if (scroller != null && !scroller.isFinished()) {
-                    scroller.forceFinished(true);
-                }
-                downX = event.getX();
-                downY = event.getY();
-                downScrollX = scrollX;
-                dragging = false;
-                if (velocityTracker == null) velocityTracker = VelocityTracker.obtain();
-                else velocityTracker.clear();
-                velocityTracker.addMovement(event);
+                hScroll.onDown(event);
 
                 pressedCellText = null;
                 textHandlingTouch = false;
@@ -4713,7 +4681,7 @@ public class RichMessageLayout {
                     final TableLayout.Child cell = findCellChildAt(event.getX(), event.getY());
                     if (cell != null) {
                         pressedCellText = (Text) cell.textLayout;
-                        cellDx = cell.getTextX() - scrollX;
+                        cellDx = cell.getTextX() - hScroll.scrollX;
                         cellDy = titleHeight + cell.getTextY();
                         pressedCellText.setSoleButtonHitBounds(
                             cell.x - cell.getTextX(), cell.y - cell.getTextY(),
@@ -4728,48 +4696,21 @@ public class RichMessageLayout {
                 return textHandlingTouch || maxScrollX > 0;
             }
             if (act == MotionEvent.ACTION_MOVE) {
-                if (velocityTracker != null) velocityTracker.addMovement(event);
-                final float dx = event.getX() - downX;
-                if (!dragging && maxScrollX > 0 && Math.abs(dx) > touchSlop) {
-                    dragging = true;
-                    requestDisallowParentIntercept(true);
-                    if (textHandlingTouch && pressedCellText != null) {
-                        final MotionEvent cancel = MotionEvent.obtain(event);
-                        cancel.setAction(MotionEvent.ACTION_CANCEL);
-                        cancel.offsetLocation(-cellDx, -cellDy);
-                        pressedCellText.onTouchEvent(cancel);
-                        cancel.recycle();
-                        textHandlingTouch = false;
-                    }
+                if (hScroll.shouldStartDrag(event, maxScrollX > 0) && textHandlingTouch && pressedCellText != null) {
+                    final MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    cancel.offsetLocation(-cellDx, -cellDy);
+                    pressedCellText.onTouchEvent(cancel);
+                    cancel.recycle();
+                    textHandlingTouch = false;
                 }
-                if (dragging) {
-                    int next = (int) (downScrollX - dx);
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        placeTexts(layoutX, layoutY, layoutRow);
-                        invalidateScroll();
-                    }
+                if (hScroll.onMoveDrag(event)) {
                     return true;
                 }
                 return textHandlingTouch;
             }
             if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                final boolean wasDragging = dragging;
-                dragging = false;
-                if (wasDragging) {
-                    requestDisallowParentIntercept(false);
-                    if (act == MotionEvent.ACTION_UP && velocityTracker != null && scroller != null && view != null) {
-                        velocityTracker.addMovement(event);
-                        velocityTracker.computeCurrentVelocity(1000, maxFlingVelocity);
-                        final float xv = -velocityTracker.getXVelocity();
-                        if (Math.abs(xv) > minFlingVelocity) {
-                            scroller.fling(scrollX, 0, (int) xv, 0, 0, maxScrollX, 0, 0);
-                            view.postOnAnimation(flingTick);
-                        }
-                    }
-                }
+                final boolean wasDragging = hScroll.onUpOrCancel(event);
                 if (!wasDragging && textHandlingTouch && pressedCellText != null) {
                     event.offsetLocation(-cellDx, -cellDy);
                     pressedCellText.onTouchEvent(event);
@@ -4778,10 +4719,6 @@ public class RichMessageLayout {
                 final boolean handledText = textHandlingTouch;
                 textHandlingTouch = false;
                 pressedCellText = null;
-                if (velocityTracker != null) {
-                    velocityTracker.recycle();
-                    velocityTracker = null;
-                }
                 return wasDragging || handledText;
             }
             return false;
@@ -4789,7 +4726,7 @@ public class RichMessageLayout {
 
         @Override
         public boolean isHorizontallyDragging() {
-            return dragging || (scroller != null && !scroller.isFinished());
+            return hScroll.isDraggingOrFlinging();
         }
 
         @Override
@@ -4809,7 +4746,7 @@ public class RichMessageLayout {
                 if (!(c.textLayout instanceof Text)) continue;
                 final Text t = (Text) c.textLayout;
                 if (t.fillFoundLink(link, out)) {
-                    out.x = padding.left + c.getTextX() - scrollX - t.drawLeft();
+                    out.x = padding.left + c.getTextX() - hScroll.scrollX - t.drawLeft();
                     out.y = blockY + padding.top + titleHeight + c.getTextY();
                     return true;
                 }
@@ -4841,7 +4778,7 @@ public class RichMessageLayout {
                 final TableLayout.Child c = tableLayout.getChildAt(i);
                 if (c.textLayout instanceof Text) {
                     final Text t = (Text) c.textLayout;
-                    t.setX(blockX + c.getTextX() - scrollX - t.drawLeft());
+                    t.setX(blockX + c.getTextX() - hScroll.scrollX - t.drawLeft());
                     t.setY(blockY + titleHeight + c.getTextY());
                     t.setRow(row);
                 }
@@ -4876,7 +4813,7 @@ public class RichMessageLayout {
                     contentHeight, 0xFF, Canvas.ALL_SAVE_FLAG
                 );
                 canvas.save();
-                canvas.translate(-scrollX, 0);
+                canvas.translate(-hScroll.scrollX, 0);
                 for (int i = 0, N = tableLayout.getChildCount(); i < N; i++) {
                     final TableLayout.Child c = tableLayout.getChildAt(i);
                     if (!(c.textLayout instanceof Text)) continue;
@@ -4889,12 +4826,7 @@ public class RichMessageLayout {
                 }
                 canvas.restore();
 
-                AndroidUtilities.rectTmp.set(-root.padLeft, 0, -root.padLeft + dp(12), contentHeight);
-                root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, 1.0f);
-
-                final int right = root.getMinWidth() + root.padRight - padding.left - padding.right;
-                AndroidUtilities.rectTmp.set(right - dp(12), 0, right, contentHeight);
-                root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, 1.0f);
+                root.drawHorizontalScrollClips(canvas, padding, contentHeight);
 
                 canvas.restoreToCount(layer);
                 drew = true;
@@ -4975,21 +4907,15 @@ public class RichMessageLayout {
         }
 
         public float getY(ChatMessageTransitionParams tp) {
-            if (tp != null && (root.detailsAnimating || root.blockquoteAnimating)) {
-                final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
-                return AndroidUtilities.lerp(prevY, currY, prog);
-            } else {
-                return currY;
-            }
+            return root.isTransitionAnimating(tp)
+                ? AndroidUtilities.lerp(prevY, currY, root.getTransitionProgress(tp))
+                : currY;
         }
 
         public float getHeight(ChatMessageTransitionParams tp) {
-            if (tp != null && (root.detailsAnimating || root.blockquoteAnimating)) {
-                final float prog = Math.max(0f, Math.min(1f, tp.animateChangeProgress));
-                return AndroidUtilities.lerp(prevH, currH, prog);
-            } else {
-                return currH;
-            }
+            return root.isTransitionAnimating(tp)
+                ? AndroidUtilities.lerp(prevH, currH, root.getTransitionProgress(tp))
+                : currH;
         }
 
         @Override
@@ -5452,8 +5378,6 @@ public class RichMessageLayout {
             AndroidUtilities.replaceNewLines(formatted);
             // Give the label its natural width so StaticLayout never wraps it. The button itself
             // is still capped to maxWidth and fades the clipped end when it has to be narrower.
-            final int oneLineWidth = Math.max(1,
-                (int) Math.ceil(Layout.getDesiredWidth(formatted, layout.textPaint)) + dp(2));
             text = new Text(layout, formatted, 100_000, Layout.Alignment.ALIGN_CENTER);
             text.setDrawAtOrigin(true);
             text.doNotInvalidateEmojiInParent = true;
@@ -6018,13 +5942,12 @@ public class RichMessageLayout {
         private final int viewportWidth;
         private final int contentWidth;
         private final int maxScrollX;
-        private int scrollX;
+        private final HorizontalScrollHelper hScroll = new HorizontalScrollHelper(this, () -> {
+            placeTexts(layoutX, layoutY, layoutRow);
+            if (view != null) view.invalidate();
+        });
 
-        private float downX;
-        private int downScrollX;
-        private boolean dragging;
         private boolean textHandlingTouch;
-        private int touchSlop;
 
         // a rounded card: a header with the language and a copy button, then the code scrolling inside it
         private static final int HPAD = 14;
@@ -6120,8 +6043,9 @@ public class RichMessageLayout {
             }
             contentWidth = Math.max(headerWidth, codeWidth);
             maxScrollX = Math.max(0, contentWidth - viewportWidth);
+            hScroll.maxScrollX = maxScrollX;
             if (prevBlock != null) {
-                scrollX = Utilities.clamp(prevBlock.scrollX, maxScrollX, 0);
+                hScroll.scrollX = Utilities.clamp(prevBlock.hScroll.scrollX, maxScrollX, 0);
             }
         }
 
@@ -6209,7 +6133,7 @@ public class RichMessageLayout {
                 canvas.saveLayerAlpha(0, 0, width, height, 0xFF, Canvas.ALL_SAVE_FLAG);
             }
             canvas.save();
-            canvas.translate(dp(HPAD) - scrollX, getCodeTop());
+            canvas.translate(dp(HPAD) - hScroll.scrollX, getCodeTop());
             if (faded) {
                 text.drawFade(canvas, lineIndex, xPosition);
             } else {
@@ -6218,27 +6142,31 @@ public class RichMessageLayout {
             canvas.restore();
             if (scrolls) {
                 final float top = languageText != null ? dp(HEADER_HEIGHT) : 0;
-                if (scrollX > 0) {
+                if (hScroll.scrollX > 0) {
                     AndroidUtilities.rectTmp.set(0, top, dp(HPAD), height);
-                    root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, Math.min(1f, scrollX / (float) dp(HPAD)));
+                    root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, Math.min(1f, hScroll.scrollX / (float) dp(HPAD)));
                 }
-                if (scrollX < maxScrollX) {
+                if (hScroll.scrollX < maxScrollX) {
                     AndroidUtilities.rectTmp.set(width - dp(HPAD), top, width, height);
-                    root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, Math.min(1f, (maxScrollX - scrollX) / (float) dp(HPAD)));
+                    root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, Math.min(1f, (maxScrollX - hScroll.scrollX) / (float) dp(HPAD)));
                 }
                 canvas.restore();
             }
             canvas.restore();
         }
 
-        @Override
-        protected void onDraw(Canvas canvas) {
+        private void drawCard(Canvas canvas, boolean faded, int lineIndex, float xPosition) {
             canvas.save();
             canvas.translate(0, dp(BACKGROUND_OUTER_VPAD));
             drawBackground(canvas);
-            drawTextContent(canvas, false, 0, 0f);
+            drawTextContent(canvas, faded, lineIndex, xPosition);
             drawHeader(canvas);
             canvas.restore();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            drawCard(canvas, false, 0, 0f);
         }
 
         @Override
@@ -6248,12 +6176,7 @@ public class RichMessageLayout {
                 onDraw(canvas);
                 return;
             }
-            canvas.save();
-            canvas.translate(0, dp(BACKGROUND_OUTER_VPAD));
-            drawBackground(canvas);
-            drawTextContent(canvas, true, lineIndex, xPosition);
-            drawHeader(canvas);
-            canvas.restore();
+            drawCard(canvas, true, lineIndex, xPosition);
         }
         @Override
         public Layout getLayout() {
@@ -6275,44 +6198,11 @@ public class RichMessageLayout {
             return getMinWidth();
         }
 
-        private int minFlingVelocity, maxFlingVelocity;
-        private VelocityTracker velocityTracker;
-        private OverScroller scroller;
-        private final Runnable flingTick = new Runnable() {
-            @Override public void run() {
-                if (scroller == null || view == null) return;
-                if (scroller.computeScrollOffset()) {
-                    int next = scroller.getCurrX();
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        placeTexts(layoutX, layoutY, layoutRow);
-                        view.invalidate();
-                    }
-                    if (!scroller.isFinished()) {
-                        view.postOnAnimation(this);
-                    }
-                }
-            }
-        };
-
-        private void ensureTouchConfig() {
-            if (touchSlop == 0 && view != null) {
-                final ViewConfiguration vc = ViewConfiguration.get(view.getContext());
-                touchSlop = vc.getScaledTouchSlop();
-                minFlingVelocity = vc.getScaledMinimumFlingVelocity();
-                maxFlingVelocity = vc.getScaledMaximumFlingVelocity();
-            }
-            if (scroller == null && view != null) {
-                scroller = new android.widget.OverScroller(view.getContext());
-            }
-        }
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             final int act = event.getActionMasked();
-            final float dxOffset = dp(HPAD) - scrollX;
+            final float dxOffset = dp(HPAD) - hScroll.scrollX;
             final float dyOffset = dp(BACKGROUND_OUTER_VPAD) + getCodeTop();
 
             if (act == MotionEvent.ACTION_DOWN && isCopyHit(event.getX(), event.getY() - dp(BACKGROUND_OUTER_VPAD))) {
@@ -6336,74 +6226,34 @@ public class RichMessageLayout {
             }
 
             if (act == MotionEvent.ACTION_DOWN) {
-                ensureTouchConfig();
-                if (scroller != null && !scroller.isFinished()) {
-                    scroller.forceFinished(true);
-                }
-                downX = event.getX();
-                downScrollX = scrollX;
-                dragging = false;
-                if (velocityTracker == null) velocityTracker = VelocityTracker.obtain();
-                else velocityTracker.clear();
-                velocityTracker.addMovement(event);
+                hScroll.onDown(event);
                 event.offsetLocation(-dxOffset, -dyOffset);
                 textHandlingTouch = text.onTouchEvent(event);
                 event.offsetLocation(dxOffset, dyOffset);
                 return true;
             }
             if (act == MotionEvent.ACTION_MOVE) {
-                if (velocityTracker != null) velocityTracker.addMovement(event);
-                final float dx = event.getX() - downX;
-                if (!dragging && maxScrollX > 0 && Math.abs(dx) > touchSlop) {
-                    dragging = true;
-                    requestDisallowParentIntercept(true);
-                    if (textHandlingTouch) {
-                        final MotionEvent cancel = MotionEvent.obtain(event);
-                        cancel.setAction(MotionEvent.ACTION_CANCEL);
-                        cancel.offsetLocation(-dxOffset, -dyOffset);
-                        text.onTouchEvent(cancel);
-                        cancel.recycle();
-                        textHandlingTouch = false;
-                    }
+                if (hScroll.shouldStartDrag(event, maxScrollX > 0) && textHandlingTouch) {
+                    final MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    cancel.offsetLocation(-dxOffset, -dyOffset);
+                    text.onTouchEvent(cancel);
+                    cancel.recycle();
+                    textHandlingTouch = false;
                 }
-                if (dragging) {
-                    int next = (int) (downScrollX - dx);
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        placeTexts(layoutX, layoutY, layoutRow);
-                        if (view != null) view.invalidate();
-                    }
+                if (hScroll.onMoveDrag(event)) {
                     return true;
                 }
                 return textHandlingTouch;
             }
             if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                final boolean wasDragging = dragging;
-                dragging = false;
-                if (wasDragging) {
-                    requestDisallowParentIntercept(false);
-                    if (act == MotionEvent.ACTION_UP && velocityTracker != null && scroller != null && view != null) {
-                        velocityTracker.addMovement(event);
-                        velocityTracker.computeCurrentVelocity(1000, maxFlingVelocity);
-                        final float xv = -velocityTracker.getXVelocity();
-                        if (Math.abs(xv) > minFlingVelocity) {
-                            scroller.fling(scrollX, 0, (int) xv, 0, 0, maxScrollX, 0, 0);
-                            view.postOnAnimation(flingTick);
-                        }
-                    }
-                }
+                final boolean wasDragging = hScroll.onUpOrCancel(event);
                 if (!wasDragging && textHandlingTouch) {
                     event.offsetLocation(-dxOffset, -dyOffset);
                     text.onTouchEvent(event);
                     event.offsetLocation(dxOffset, dyOffset);
                 }
                 textHandlingTouch = false;
-                if (velocityTracker != null) {
-                    velocityTracker.recycle();
-                    velocityTracker = null;
-                }
                 return wasDragging || act == MotionEvent.ACTION_UP;
             }
             return false;
@@ -6411,7 +6261,7 @@ public class RichMessageLayout {
 
         @Override
         public boolean isHorizontallyDragging() {
-            return dragging || (scroller != null && !scroller.isFinished());
+            return hScroll.isDraggingOrFlinging();
         }
 
         @Override
@@ -6422,7 +6272,7 @@ public class RichMessageLayout {
         @Override
         public boolean findLink(CharacterStyle link, int blockY, FoundLink out) {
             if (text.fillFoundLink(link, out)) {
-                out.x = padding.left + dp(HPAD) - scrollX - text.left;
+                out.x = padding.left + dp(HPAD) - hScroll.scrollX - text.left;
                 out.y = blockY + padding.top + dp(BACKGROUND_OUTER_VPAD) + getCodeTop();
                 return true;
             }
@@ -6439,7 +6289,7 @@ public class RichMessageLayout {
             this.layoutX = blockX;
             this.layoutY = blockY;
             this.layoutRow = row;
-            text.setX(blockX + dp(HPAD) - scrollX - text.left);
+            text.setX(blockX + dp(HPAD) - hScroll.scrollX - text.left);
             text.setY(blockY + dp(BACKGROUND_OUTER_VPAD) + getCodeTop());
             text.setRow(row);
         }
@@ -6471,12 +6321,10 @@ public class RichMessageLayout {
         private final int viewportWidth;
         private final int contentWidth;
         private final int maxScrollX;
-        private int scrollX;
+        private final HorizontalScrollHelper hScroll = new HorizontalScrollHelper(this, () -> {
+            if (view != null) view.invalidate();
+        });
 
-        private float downX;
-        private int downScrollX;
-        private boolean dragging;
-        private int touchSlop;
 
         private static final int HPAD = 0;
         private static final int VPAD = 8;
@@ -6501,6 +6349,7 @@ public class RichMessageLayout {
             }
             contentWidth = contentW + dp(HPAD) * 2;
             maxScrollX = Math.max(0, contentWidth - viewportWidth);
+            hScroll.maxScrollX = maxScrollX;
         }
 
         @Override
@@ -6512,7 +6361,7 @@ public class RichMessageLayout {
             if (maxScrollX > 0) {
                 canvas.saveLayerAlpha(-root.padLeft, 0, root.getMinWidth() + root.padRight - padding.left - padding.right, bgHeight, 0xFF, Canvas.ALL_SAVE_FLAG);
                 canvas.save();
-                canvas.translate(dp(HPAD) - scrollX, dp(VPAD));
+                canvas.translate(dp(HPAD) - hScroll.scrollX, dp(VPAD));
             } else {
                 final float cx = root.getMinWidth() / 2f - padding.left - contentW / 2f;
                 canvas.save();
@@ -6522,12 +6371,7 @@ public class RichMessageLayout {
             if (maxScrollX > 0) {
                 canvas.restore();
 
-                AndroidUtilities.rectTmp.set(-root.padLeft, 0, -root.padLeft + dp(12), bgHeight);
-                root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.LEFT, 1.0f);
-
-                final int right = root.getMinWidth() + root.padRight - padding.left - padding.right;
-                AndroidUtilities.rectTmp.set(right - dp(12), 0, right, bgHeight);
-                root.clip.draw(canvas, AndroidUtilities.rectTmp, GradientClip.RIGHT, 1.0f);
+                root.drawHorizontalScrollClips(canvas, padding, bgHeight);
             }
             canvas.restore();
         }
@@ -6547,38 +6391,6 @@ public class RichMessageLayout {
             return getMinWidth();
         }
 
-        private int minFlingVelocity, maxFlingVelocity;
-        private VelocityTracker velocityTracker;
-        private OverScroller scroller;
-        private final Runnable flingTick = new Runnable() {
-            @Override public void run() {
-                if (scroller == null || view == null) return;
-                if (scroller.computeScrollOffset()) {
-                    int next = scroller.getCurrX();
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        view.invalidate();
-                    }
-                    if (!scroller.isFinished()) {
-                        view.postOnAnimation(this);
-                    }
-                }
-            }
-        };
-
-        private void ensureTouchConfig() {
-            if (touchSlop == 0 && view != null) {
-                final ViewConfiguration vc = ViewConfiguration.get(view.getContext());
-                touchSlop = vc.getScaledTouchSlop();
-                minFlingVelocity = vc.getScaledMinimumFlingVelocity();
-                maxFlingVelocity = vc.getScaledMaximumFlingVelocity();
-            }
-            if (scroller == null && view != null) {
-                scroller = new android.widget.OverScroller(view.getContext());
-            }
-        }
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
@@ -6586,56 +6398,15 @@ public class RichMessageLayout {
             final int act = event.getActionMasked();
 
             if (act == MotionEvent.ACTION_DOWN) {
-                ensureTouchConfig();
-                if (scroller != null && !scroller.isFinished()) {
-                    scroller.forceFinished(true);
-                }
-                downX = event.getX();
-                downScrollX = scrollX;
-                dragging = false;
-                if (velocityTracker == null) velocityTracker = VelocityTracker.obtain();
-                else velocityTracker.clear();
-                velocityTracker.addMovement(event);
+                hScroll.onDown(event);
                 return true;
             }
             if (act == MotionEvent.ACTION_MOVE) {
-                if (velocityTracker != null) velocityTracker.addMovement(event);
-                final float dx = event.getX() - downX;
-                if (!dragging && Math.abs(dx) > touchSlop) {
-                    dragging = true;
-                    requestDisallowParentIntercept(true);
-                }
-                if (dragging) {
-                    int next = (int) (downScrollX - dx);
-                    if (next < 0) next = 0;
-                    if (next > maxScrollX) next = maxScrollX;
-                    if (next != scrollX) {
-                        scrollX = next;
-                        if (view != null) view.invalidate();
-                    }
-                    return true;
-                }
-                return false;
+                hScroll.shouldStartDrag(event, true);
+                return hScroll.onMoveDrag(event);
             }
             if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                final boolean wasDragging = dragging;
-                dragging = false;
-                if (wasDragging) {
-                    requestDisallowParentIntercept(false);
-                    if (act == MotionEvent.ACTION_UP && velocityTracker != null && scroller != null && view != null) {
-                        velocityTracker.addMovement(event);
-                        velocityTracker.computeCurrentVelocity(1000, maxFlingVelocity);
-                        final float xv = -velocityTracker.getXVelocity();
-                        if (Math.abs(xv) > minFlingVelocity) {
-                            scroller.fling(scrollX, 0, (int) xv, 0, 0, maxScrollX, 0, 0);
-                            view.postOnAnimation(flingTick);
-                        }
-                    }
-                }
-                if (velocityTracker != null) {
-                    velocityTracker.recycle();
-                    velocityTracker = null;
-                }
+                final boolean wasDragging = hScroll.onUpOrCancel(event);
                 return wasDragging || act == MotionEvent.ACTION_UP;
             }
             return false;
@@ -6643,7 +6414,7 @@ public class RichMessageLayout {
 
         @Override
         public boolean isHorizontallyDragging() {
-            return dragging || (scroller != null && !scroller.isFinished());
+            return hScroll.isDraggingOrFlinging();
         }
 
         @Override
