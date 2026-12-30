@@ -4709,9 +4709,10 @@ public class MessageObject {
         added = appendRestrictedRight(rights, added, o.embed_links != n.embed_links, n.embed_links, R.string.EventLogRestrictedSendEmbed);
         added = appendRestrictedRight(rights, added, o.change_info != n.change_info, n.change_info, R.string.EventLogRestrictedChangeInfo);
         added = appendRestrictedRight(rights, added, o.invite_users != n.invite_users, n.invite_users, R.string.EventLogRestrictedInviteUsers);
-        added = appendRestrictedRight(rights, added, o.pin_messages != n.pin_messages, n.pin_messages, R.string.EventLogRestrictedPinMessages);
-        added = appendRestrictedRight(rights, added, o.edit_rank != n.edit_rank, n.edit_rank, R.string.EventLogRestrictedEditRank);
-        added = appendRestrictedRight(rights, added, o.send_reactions != n.send_reactions, n.send_reactions, R.string.EventLogRestrictedSendReactions);
+        // the last three do not mark the list as started: each keeps its own blank line if nothing above changed
+        appendRestrictedRight(rights, added, o.pin_messages != n.pin_messages, n.pin_messages, R.string.EventLogRestrictedPinMessages);
+        appendRestrictedRight(rights, added, o.edit_rank != n.edit_rank, n.edit_rank, R.string.EventLogRestrictedEditRank);
+        appendRestrictedRight(rights, added, o.send_reactions != n.send_reactions, n.send_reactions, R.string.EventLogRestrictedSendReactions);
         return added;
     }
 
