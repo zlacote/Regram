@@ -106,13 +106,15 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isFeatureAvailable(long dialogId) {
-        return isChatTranslateEnabled() && TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId);
+        return isChatTranslateEnabled() && hasDialogAccess(dialogId);
     }
 
+    /**
+     * Whether this user may translate the whole chat: with Premium or an alternative provider, in a channel with
+     * autotranslation, or in one opened from News translated (feed_translations_neighbors_nopremium).
+     */
     public boolean hasDialogAccess(long dialogId) {
-        if (getUserConfig().isPremium()) return true;
-        final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
-        if (chat != null && chat.autotranslation) return true;
+        if (TranslationProviders.isChatTranslationUnlocked(currentAccount, dialogId)) return true;
         return newsDialogs.contains(dialogId) && getMessagesController().newsNeighborsTranslationAllowed();
     }
 
