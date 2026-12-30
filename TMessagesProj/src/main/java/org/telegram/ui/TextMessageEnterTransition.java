@@ -366,13 +366,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
 
         // the input goes back to its one-line height once the text has left: 44 dp, or taller with a row under the field
         listViewTargetBottomPadding = listView.getPaddingBottom()
-<<<<<<< HEAD
-            - (chatActivity.getInputIslandHeightTarget() - dp(48));
-||||||| 21f7d109
-            - (chatActivity.getInputIslandHeightTarget() - dp(44));
-=======
             - (chatActivity.getInputIslandHeightTarget() - chatActivityEnterView.getRestingFieldHeight());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         gradientMatrix = new Matrix();
         gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

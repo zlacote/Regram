@@ -415,26 +415,10 @@ public class MessageSuggestionOfferSheet extends BottomSheet {
     private void checkButtonOfferText(boolean animated) {
         if (mode == MODE_INPUT) {
             if (!inputAmount.isZero()) {
-<<<<<<< HEAD
-                final boolean isTon = inputAmount.currency == AmountUtils.Currency.TON;
-                buttonView.setText(StarsIntroActivity.whiteGram(isTon, StarsIntroActivity.replaceStars(isTon,
-                    LocaleController.formatString(R.string.PostSuggestionsOfferStars, isTon ? inputAmount.asDecimalString() :
-                        LocaleController.formatNumber(inputAmount.asDecimal(), ',')),
-                    isTon ? spanRefTon: spanRefStars
-                ), resourcesProvider), animated);
-||||||| 21f7d109
-                final boolean isTon = inputAmount.currency == AmountUtils.Currency.TON;
-                buttonView.setText(StarsIntroActivity.whiteGram(isTon, StarsIntroActivity.replaceStars(isTon,
-                    LocaleController.formatString(R.string.PostSuggestionsOfferStars, isTon ? inputAmount.asDecimalString() :
-                        LocaleController.formatNumber(inputAmount.asDecimal(), ',')),
-                    isTon ? spanRefTon: spanRefStars
-                )), animated);
-=======
                 buttonView.setText(StarsIntroActivity.replaceStars(
                     LocaleController.formatString(R.string.PostSuggestionsOfferStars, LocaleController.formatNumber(inputAmount.asDecimal(), ',')),
                     spanRefStars
                 ), animated);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             } else {
                 buttonView.setText(LocaleController.getString(R.string.PostSuggestionsOfferForFree), animated);
             }

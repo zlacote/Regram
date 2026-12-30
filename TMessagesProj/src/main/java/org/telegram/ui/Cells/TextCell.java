@@ -307,14 +307,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
 
         if (valueImageView.getVisibility() == VISIBLE) {
             viewTop = (height - valueImageView.getMeasuredHeight()) / 2 + dp(1);
-<<<<<<< HEAD
-            viewLeft = LocaleController.isRTL ? dp(valueImageRight) : width - valueImageView.getMeasuredWidth() - dp(valueImageRight);
-||||||| 21f7d109
-            viewLeft = LocaleController.isRTL ? dp(23) : width - valueImageView.getMeasuredWidth() - dp(23);
-=======
-            final int valueImageInset = valueImageAlignedToValue ? dp(leftPadding - 6) : dp(23);
+            final int valueImageInset = valueImageAlignedToValue ? dp(leftPadding - 6) : dp(valueImageRight);
             viewLeft = LocaleController.isRTL ? valueImageInset : width - valueImageView.getMeasuredWidth() - valueImageInset;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             valueImageView.layout(viewLeft, viewTop, viewLeft + valueImageView.getMeasuredWidth(), viewTop + valueImageView.getMeasuredHeight());
         }
         if (checkBox.getVisibility() == VISIBLE) {

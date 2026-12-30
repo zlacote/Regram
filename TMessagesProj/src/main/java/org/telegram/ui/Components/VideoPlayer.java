@@ -178,7 +178,6 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         boolean needUpdate();
     }
 
-<<<<<<< HEAD
     public record ExternalSubtitle(Uri uri, String mimeType, String label) {
         public MediaItem.SubtitleConfiguration toSubtitleConfiguration() {
             return new MediaItem.SubtitleConfiguration.Builder(uri)
@@ -189,8 +188,6 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         }
     }
 
-||||||| 21f7d109
-=======
     /** The decoded audio as the sink gets it, on the playback thread; only with an {@link AudioVisualizerDelegate}. */
     public interface AudioPcmListener {
         /** The stream starts over (a new format, a seek): its samples' rate, channels and encoding (C.ENCODING_PCM_*). */
@@ -199,7 +196,6 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         void onPcm(ByteBuffer buffer);
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public ExoPlayer player;
     private ExoPlayer audioPlayer;
     private DefaultBandwidthMeter bandwidthMeter;

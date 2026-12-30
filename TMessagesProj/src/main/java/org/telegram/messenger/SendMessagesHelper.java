@@ -3597,15 +3597,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return 0;
         }
 
-<<<<<<< HEAD
         LocaleUtils.replaceCustomEmojis(currentAccount, messageObject.getDialogId(), entities);
 
-        final TLRPC.TL_messages_editMessage req;
-||||||| 21f7d109
-        final TLRPC.TL_messages_editMessage req;
-=======
         final TLMethod_messages_editMessage req;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (messageObject.isEphemeral()) {
             final TL_ephemeral.TL_editMessage request2 = new TL_ephemeral.TL_editMessage();
             request2.id = MessageObject.ephemeralMessageIdUnpack(messageObject.getId());

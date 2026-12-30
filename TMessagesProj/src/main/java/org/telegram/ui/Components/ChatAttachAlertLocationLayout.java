@@ -850,22 +850,11 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
     }
 
     @Override
-<<<<<<< HEAD
-    public void onHide() {
-        searchItem.setVisibility(GONE);
-        onResumeCalled = false;
-    }
-
-    @Override
-    public void onHidden() {
-        onPause();
-||||||| 21f7d109
-    public void onHide() {
-        searchItem.setVisibility(GONE);
-=======
     public void onHidden() {
         glassShown = false;
         updateMapSnapshotRunning();
+        onResumeCalled = false;
+        onPause();
     }
 
     @Override
@@ -1024,7 +1013,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 invalidateGlass();
             }
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     @Override

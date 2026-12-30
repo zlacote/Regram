@@ -165,22 +165,6 @@ public class BaseFragmentSimpleGlass {
 
     @NonNull
     public Drawable createActionBarFadeDrawable(View view) {
-<<<<<<< HEAD
-        final HeaderBlurStyle style = ExteraConfig.getHeaderBlurStyle();
-        final boolean progressive = style == HeaderBlurStyle.PROGRESSIVE && glassSourceForHeaderFade != glassSourceForFadeDrawable;
-        final GlassFadeBlurredDrawable glassBlurredFadeDrawable = new GlassFadeBlurredDrawable(
-            style == HeaderBlurStyle.FADE ? GlassSourceEmpty.INSTANCE : progressive ? glassSourceForHeaderFade : glassSourceForFadeDrawable);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && progressive) {
-            final float[] sigmas = new float[GlassProgressiveBlur.HEADER_SIGMAS_DP.length];
-            for (int i = 0; i < sigmas.length; i++) {
-                sigmas[i] = AndroidUtilities.dpf2(GlassProgressiveBlur.HEADER_SIGMAS_DP[i]);
-            }
-            glassBlurredFadeDrawable.setProgressiveBlur(sigmas);
-        }
-||||||| 21f7d109
-        final GlassFadeBlurredDrawable glassBlurredFadeDrawable = new GlassFadeBlurredDrawable(
-            glassSourceForFadeDrawable);
-=======
         return createActionBarFadeDrawable(glassEngine, glassSourceForFadeDrawable, glassBackgroundSourceColor, view);
     }
 
@@ -191,7 +175,6 @@ public class BaseFragmentSimpleGlass {
     @NonNull
     public static Drawable createActionBarFadeDrawable(GlassEngine glassEngine, GlassSource blurredSource, GlassSourceColor overlayColorSource, View view) {
         final GlassFadeBlurredDrawable glassBlurredFadeDrawable = new GlassFadeBlurredDrawable(blurredSource);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         final GlassFadeRangeParams gradientRangeMask = new GlassFadeRangeParams(
                 dp(32), GlassFadeRangeParams.Gravity.START, 0, 0);

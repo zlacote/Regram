@@ -1051,12 +1051,8 @@ public class EditTextBoldCursor extends EditTextEffects {
                     hintLayout.draw(canvas);
                 }
             }
-<<<<<<< HEAD
             getPaint().setTypeface(AndroidUtilities.regular());
-||||||| 21f7d109
-=======
             if (hintShaderOverride != null) getPaint().setShader(prevPaintShader);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             getPaint().setColor(oldColor);
             canvas.restore();
         }

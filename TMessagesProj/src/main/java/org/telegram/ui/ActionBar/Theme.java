@@ -5397,7 +5397,7 @@ public class Theme {
             new int[][]{ StateSet.WILD_CARD },
             new int[]{ color }
         );
-        RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+        RippleDrawable rippleDrawable = new org.telegram.ui.Cells.RippleDrawableSafe(colorStateList, null, maskDrawable);
         if (Build.VERSION.SDK_INT >= 23) {
             if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
                 rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
@@ -5428,7 +5428,7 @@ public class Theme {
                     new int[][]{ StateSet.WILD_CARD },
                     new int[]{ color }
             );
-            RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+            RippleDrawable rippleDrawable = new org.telegram.ui.Cells.RippleDrawableSafe(colorStateList, null, maskDrawable);
             if (Build.VERSION.SDK_INT >= 23) {
                 if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
                     rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
@@ -5921,7 +5921,7 @@ public class Theme {
                 new int[][]{StateSet.WILD_CARD},
                 new int[]{color}
         );
-        return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+        return new org.telegram.ui.Cells.RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int rippleColor, int topRad, int bottomRad) {

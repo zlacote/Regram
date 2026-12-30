@@ -78,17 +78,6 @@ public class GlassEngine {
         viewPositionStates.add(new ViewPositionState(view, drawable));
     }
 
-<<<<<<< HEAD
-    public void unregisterDrawable(@NonNull GlassDrawable drawable) {
-        for (int a = viewPositionStates.size() - 1; a >= 0; a--) {
-            if (viewPositionStates.get(a).drawable == drawable) {
-                viewPositionStates.remove(a);
-            }
-        }
-    }
-
-||||||| 21f7d109
-=======
     /** A glass that goes away before the screen, e.g. of a bulletin: its area is not captured any more. */
     public void unregisterDrawable(@NonNull GlassDrawable drawable) {
         for (int a = viewPositionStates.size() - 1; a >= 0; a--) {
@@ -101,7 +90,6 @@ public class GlassEngine {
         }
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private final RectF externalCapturePosition = new RectF();
     private boolean externalCapturePositionInvalidated;
 

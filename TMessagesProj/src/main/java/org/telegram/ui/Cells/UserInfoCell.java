@@ -132,12 +132,8 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
 
         this.currentAccount = currentAccount;
         this.resourcesProvider = resourcesProvider;
-<<<<<<< HEAD
         this.textColor = Theme.getColor(Theme.key_chat_serviceText, resourcesProvider);
-||||||| 21f7d109
-=======
         this.serviceFill = new ServiceFill(resourcesProvider);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         groupsRipple = Theme.createRadSelectorDrawable(0x30FFFFFF, 8, 8);
         groupsRipple.setCallback(this);

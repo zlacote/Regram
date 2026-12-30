@@ -80,14 +80,8 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
     private Rect rect = new Rect();
 
     private class ProfileSpan extends ClickableSpan {
-<<<<<<< HEAD
-        private final TLRPC.User user;
-        private final TLRPC.Chat chat;
-||||||| 21f7d109
-        private TLRPC.User user;
-=======
-        private TLGen_User user;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        private final TLGen_User user;
+        private final TLGen_Chat chat;
 
         public ProfileSpan(TLGen_User user) {
             this.user = user;

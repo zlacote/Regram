@@ -111,31 +111,7 @@ public abstract class InstantCameraViewBase extends FrameLayout {
             Theme.ResourcesProvider resourcesProvider,
             boolean isNewDesign
     ) {
-<<<<<<< HEAD
-        return isCamera2Enabled(UserConfig.selectedAccount) && ExteraConfig.getCameraType() != CameraType.CAMERA_1
-                ? new InstantCameraView2(context, delegate, resourcesProvider, isNewDesign)
-                : new InstantCameraView(context, delegate, resourcesProvider, isNewDesign);
-    }
-
-    /** Returns whether the Camera2 implementation is used: the local choice, else the server flag. */
-    public static boolean isCamera2Enabled(int account) {
-        return SharedSettings.roundVideoCamera2Enabled.isSet() ?
-            SharedSettings.roundVideoCamera2Enabled.get() :
-            !AppGlobalConfig.getInstance(account).roundVideoRecorderV2Disabled.get();
-||||||| 21f7d109
-        return isCamera2Enabled(UserConfig.selectedAccount)
-                ? new InstantCameraView2(context, delegate, resourcesProvider, isNewDesign)
-                : new InstantCameraView(context, delegate, resourcesProvider, isNewDesign);
-    }
-
-    /** Returns whether the Camera2 implementation is used: the local choice, else the server flag. */
-    public static boolean isCamera2Enabled(int account) {
-        return SharedSettings.roundVideoCamera2Enabled.isSet() ?
-            SharedSettings.roundVideoCamera2Enabled.get() :
-            !AppGlobalConfig.getInstance(account).roundVideoRecorderV2Disabled.get();
-=======
         return new InstantCameraView2(context, delegate, resourcesProvider, isNewDesign);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     /** Sets the host animation callback. */

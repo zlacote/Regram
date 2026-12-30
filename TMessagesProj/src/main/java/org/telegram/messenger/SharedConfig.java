@@ -1618,13 +1618,7 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
-<<<<<<< HEAD
-        return true;
-||||||| 21f7d109
-        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
-=======
-        return LiteMode.isBlurSupported() && (getDevicePerformanceClass() >= PERFORMANCE_CLASS_AVERAGE || BuildVars.DEBUG_PRIVATE_VERSION);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        return LiteMode.isBlurSupported();
     }
 
     public static boolean chatBlurEnabled() {

@@ -95,21 +95,6 @@ public class RevenueSharingAdsInfoBottomSheet extends BottomSheetWithRecyclerLis
         linearLayout.setOrientation(LinearLayout.VERTICAL);
 
         FrameLayout topView = new FrameLayout(context);
-<<<<<<< HEAD
-        RLottieImageView imageView = new RLottieImageView(getContext());
-        imageView.setScaleType(ImageView.ScaleType.CENTER);
-        imageView.setImageResource(R.drawable.large_ads_info);
-        ThemeBind.colorFilter(imageView, Theme.key_featuredStickers_buttonText, resourcesProvider, PorterDuff.Mode.SRC_IN);
-        ThemeBind.fillBackground(imageView, Theme.createCircleDrawable(dp(80), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
-        topView.addView(imageView, LayoutHelper.createFrame(80, 80, Gravity.CENTER_HORIZONTAL, 0, 20, 0, 0));
-||||||| 21f7d109
-        RLottieImageView imageView = new RLottieImageView(getContext());
-        imageView.setScaleType(ImageView.ScaleType.CENTER);
-        imageView.setImageResource(R.drawable.large_ads_info);
-        imageView.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
-        ThemeBind.fillBackground(imageView, Theme.createCircleDrawable(dp(80), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
-        topView.addView(imageView, LayoutHelper.createFrame(80, 80, Gravity.CENTER_HORIZONTAL, 0, 20, 0, 0));
-=======
         View circle = new View(context) {
             private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Drawable icon = ContextCompat.getDrawable(context, R.drawable.large_ads_info).mutate();
@@ -136,7 +121,6 @@ public class RevenueSharingAdsInfoBottomSheet extends BottomSheetWithRecyclerLis
         closeView.setContentDescription(LocaleController.getString(R.string.Close));
         closeView.setOnClickListener(v -> dismiss());
         topView.addView(closeView, LayoutHelper.createFrame(40, 40, Gravity.RIGHT | Gravity.TOP, 0, 8, 6, 0));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (options != null) {
             ImageView optionsView = new ImageView(context);

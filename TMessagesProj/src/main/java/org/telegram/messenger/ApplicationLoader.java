@@ -495,17 +495,13 @@ public class ApplicationLoader extends Application implements Provider {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-<<<<<<< HEAD
         if (AppProcess.isPluginAnalyzer()) {
             return;
         }
-||||||| 21f7d109
-=======
         // The widget engine's isolated process skips the client's start in onCreate, and so does every callback after it.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         try {
             LocaleController.getInstance().onDeviceConfigurationChange(newConfig);
             AndroidUtilities.checkDisplaySize(applicationContext, newConfig);

@@ -350,14 +350,8 @@ public class BotWebViewAttachedSheet implements NotificationCenter.NotificationC
     private Drawable actionBarShadow;
     private ActionBarMenuItem optionsItem;
     private ActionBarMenuSubItem settingsItem;
-<<<<<<< HEAD
     public ActionBarMenuSubItem pinItem;
-    private TLRPC.BotApp currentWebApp;
-||||||| 21f7d109
-    private TLRPC.BotApp currentWebApp;
-=======
     private TLGen_BotApp currentWebApp;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private boolean dismissed;
     private boolean backButtonShown;

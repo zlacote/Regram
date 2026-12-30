@@ -63,32 +63,8 @@ import java.io.File;
 
 public class UpdateAppAlertDialog extends BottomSheet {
 
-<<<<<<< HEAD:TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java
-    protected final TLRPC.TL_help_appUpdate appUpdate;
+    protected final TLGen_help_AppUpdate_appUpdate appUpdate;
     private final int accountNum;
-||||||| 21f7d109:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
-    private TLRPC.TL_help_appUpdate appUpdate;
-    private int accountNum;
-    private RadialProgress radialProgress;
-    private FrameLayout radialProgressView;
-    private AnimatorSet progressAnimation;
-
-    private Drawable shadowDrawable;
-    private TextView textView;
-    private TextView messageTextView;
-    private NestedScrollView scrollView;
-=======
-    private TLGen_help_AppUpdate_appUpdate appUpdate;
-    private int accountNum;
-    private RadialProgress radialProgress;
-    private FrameLayout radialProgressView;
-    private AnimatorSet progressAnimation;
-
-    private Drawable shadowDrawable;
-    private TextView textView;
-    private TextView messageTextView;
-    private NestedScrollView scrollView;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_AppStandalone/src/main/java/org/telegram/ui/Components/UpdateAppAlertDialog.java
 
     private final Drawable shadowDrawable;
     private final int bottomContentHeight;

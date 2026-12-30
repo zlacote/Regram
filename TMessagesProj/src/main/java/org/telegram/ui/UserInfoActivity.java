@@ -645,17 +645,8 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
     private TLGen_Birthday currentBirthday;
     private long currentChannel;
 
-<<<<<<< HEAD
     private NowPlayingServiceType nowPlayingService;
-    private TL_account.TL_birthday birthday;
-    private TLRPC.Chat channel;
-||||||| 21f7d109
-    private TL_account.TL_birthday birthday;
-    private TLRPC.Chat channel;
-=======
     private TLGen_Birthday birthday;
-    private TLGen_Chat channel;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private boolean hadHours, hadLocation;
 

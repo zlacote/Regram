@@ -211,14 +211,6 @@ public class DebugSettingsActivity extends UniversalFragment {
         }
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asCheck(ID_PHOTOVIEWER_BLUR, "Blur in photoviewer").setChecked(SharedConfig.photoViewerBlur));
-<<<<<<< HEAD
-        }
-        if (BuildVars.DEBUG_VERSION) {
-            items.add(UItem.asCheck(ID_WALLPAPER_SHADER, "Wallpaper shader").setChecked(!SharedConfig.fastWallpaperDisabled));
-||||||| 21f7d109
-            items.add(UItem.asCheck(ID_WALLPAPER_SHADER, "Wallpaper shader").setChecked(!SharedConfig.fastWallpaperDisabled));
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
         items.add(UItem.asCheck(ID_FORCE_FORUM_TABS, "Force Forum Tabs").setChecked(SharedConfig.forceForumTabs));
         items.add(UItem.asCheck(ID_FRAME_METRICS, "Frame metrics").setChecked(SharedConfig.frameMetricsEnabled));

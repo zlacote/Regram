@@ -282,19 +282,7 @@ class ChatMessageAudio {
         }
     }
 
-<<<<<<< HEAD
     TranscribeButton ensureTranscribeButton() {
-||||||| 21f7d109
-    void drawTranscribeButton(Canvas canvas, float transcribeAlpha, float playingRoundAlpha, int seekBarX) {
-        canvas.save();
-        int backgroundWidth = cell.getCurrentBackgroundRight() - cell.getCurrentBackgroundLeft() + dp(cell.pinnedBottom ? 6 : 0);
-        int seekBarWidth = backgroundWidth - dp(92 + (cell.hasLinkPreview ? 10 : 0) + 36);
-=======
-    void drawTranscribeButton(Canvas canvas, float transcribeAlpha, float playingRoundAlpha, int seekBarX) {
-        canvas.save();
-        int backgroundWidth = Math.min(cell.getVoiceRowBackgroundWidth(seekBarX), cell.getCurrentBackgroundRight() - cell.getCurrentBackgroundLeft() + dp(cell.pinnedBottom ? 6 : 0));
-        int seekBarWidth = backgroundWidth - dp(92 + (cell.hasLinkPreview ? 10 : 0) + 36);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (cell.transcribeButton == null) {
             cell.transcribeButton = new TranscribeButton(cell, cell.seekBarWaveform) {
                 @Override
@@ -327,7 +315,7 @@ class ChatMessageAudio {
 
     void drawTranscribeButton(Canvas canvas, float transcribeAlpha, float playingRoundAlpha, int seekBarX) {
         canvas.save();
-        int backgroundWidth = cell.getCurrentBackgroundRight() - cell.getCurrentBackgroundLeft() + dp(cell.pinnedBottom ? 6 : 0);
+        int backgroundWidth = Math.min(cell.getVoiceRowBackgroundWidth(seekBarX), cell.getCurrentBackgroundRight() - cell.getCurrentBackgroundLeft() + dp(cell.pinnedBottom ? 6 : 0));
         int seekBarWidth = backgroundWidth - dp(92 + (cell.hasLinkPreview ? 10 : 0) + 36);
         ensureTranscribeButton();
         if (cell.drawSideButton != 0) {

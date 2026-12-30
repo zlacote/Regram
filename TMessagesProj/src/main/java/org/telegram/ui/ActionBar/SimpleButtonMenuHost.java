@@ -127,23 +127,17 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
 
     @Override
     public boolean getMenuItemGlassRect(@Nullable ActionBarMenuItem item, RectF out) {
-<<<<<<< HEAD
         if (item != null) {
             final float half = dp(23);
             final float cx = button.getWidth() / 2f, cy = button.getHeight() / 2f;
             out.set(cx - half, cy - half, cx + half, cy + half);
             return false;
         }
-        out.set(0, 0, button.getWidth(), button.getHeight());
-||||||| 21f7d109
-        out.set(0, 0, button.getWidth(), button.getHeight());
-=======
         if (startRect != null) {
             out.set(startRect);
         } else {
             out.set(0, 0, button.getWidth(), button.getHeight());
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         return true;
     }
 

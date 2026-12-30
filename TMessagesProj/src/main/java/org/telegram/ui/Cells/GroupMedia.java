@@ -1311,15 +1311,7 @@ public class GroupMedia {
                         pos.edge = true;
                     }
                 }
-<<<<<<< HEAD
                 if (!isOut && applyAvatarOffset) {
-||||||| 21f7d109
-                TLRPC.MessageExtendedMedia media = medias.get(a);
-                if (!isOut && true /* media.needDrawAvatarInternal()*/) {
-=======
-                TLGen_MessageExtendedMedia media = medias.get(a);
-                if (!isOut && true /* media.needDrawAvatarInternal()*/) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     if (pos.edge) {
                         if (pos.spanSize != 1000) {
                             pos.spanSize += avatarOffset;

@@ -77,21 +77,15 @@ class ChatMessageBotButtons {
             separators = 0;
         }
         cell.substractBackgroundHeight = cell.keyboardHeight = dp(44 + 4) * rows + dp(1) + separatorHeight * separators;
-<<<<<<< HEAD
-        int botButtonsBackgroundWidth = cell.isWidePostsBackground() && !groupedMedia
-                ? cell.getWidePostsBubbleWidth()
-                : cell.backgroundWidth;
-        cell.widthForButtons = botButtonsBackgroundWidth - dp(cell.mediaBackground ? 0 : 9);
-||||||| 21f7d109
-        cell.widthForButtons = cell.backgroundWidth - dp(cell.mediaBackground ? 0 : 9);
-=======
         if (cell.isCompactLayout()) {
             // Plain: no bubble edge closes the keyboard, so it keeps the air a text message leaves below itself
             cell.keyboardHeight += dp(COMPACT_KEYBOARD_BOTTOM);
             cell.substractBackgroundHeight = cell.keyboardHeight;
         }
-        cell.widthForButtons = cell.backgroundWidth - dp(cell.mediaBackground ? 0 : 9);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        int botButtonsBackgroundWidth = cell.isWidePostsBackground() && !groupedMedia
+                ? cell.getWidePostsBubbleWidth()
+                : cell.backgroundWidth;
+        cell.widthForButtons = botButtonsBackgroundWidth - dp(cell.mediaBackground ? 0 : 9);
         boolean fullWidth = false;
         if (messageObject.wantedBotKeyboardWidth > cell.widthForButtons) {
             int maxButtonWidth = -dp(10 + (cell.isSideMenued ? ChatActivity.SIDE_MENU_WIDTH : drawAvatar ? 52 : 0));

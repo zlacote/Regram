@@ -457,24 +457,10 @@ public class Utilities {
             return null;
         }
         try {
-<<<<<<< HEAD
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
-            byte[] array = md.digest(AndroidUtilities.getStringBytes(md5));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : array) {
-                sb.append(Integer.toHexString((b & 0xFF) | 0x100).substring(1, 3));
-||||||| 21f7d109
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
-            byte[] array = md.digest(AndroidUtilities.getStringBytes(md5));
-            StringBuilder sb = new StringBuilder();
-            for (int a = 0; a < array.length; a++) {
-                sb.append(Integer.toHexString((array[a] & 0xFF) | 0x100).substring(1, 3));
-=======
             java.security.MessageDigest md = md5Digest.get();
             if (md == null) {
                 md = java.security.MessageDigest.getInstance("MD5");
                 md5Digest.set(md);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             // digest() resets the instance, so the thread's one is ready for the next call
             byte[] array = md.digest(AndroidUtilities.getStringBytes(md5));

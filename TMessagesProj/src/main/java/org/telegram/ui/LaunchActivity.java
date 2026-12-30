@@ -1425,14 +1425,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         PluginsController.getInstance().loadPluginSettings();
 
         switchingAccount = false;
-<<<<<<< HEAD
         AndroidUtilities.runOnUIThread(() -> PillStackConfig.notifySettingsChanged(
                 PillType.GRAM.getId(),
                 PillType.BTC.getId(),
                 PillType.USD.getId()
         ), 150);
-||||||| 21f7d109
-=======
         checkSimBindRoot();
         showSimBindSuggest();
     }
@@ -1524,7 +1521,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             controller.markPrompted();
             controller.onVerifyShown();
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private void switchToAvailableAccountOrLogout() {

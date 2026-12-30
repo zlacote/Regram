@@ -48,13 +48,10 @@ public class UnreadCounterTextView extends View {
 
     int textColorKey = Theme.key_chat_fieldOverlayText;
 
-<<<<<<< HEAD
     private boolean singleLine = true;
     private int maxLines = 1;
     private int horizontalPadding;
 
-||||||| 21f7d109
-=======
     // [NEWS-ADD-CHATS] the replace animation's timing and travel (defaults: 150 ms, linear, 18dp)
     private long replaceDuration = 150;
     private android.animation.TimeInterpolator replaceInterpolator;
@@ -99,7 +96,6 @@ public class UnreadCounterTextView extends View {
         replaceDistance = distanceDp;
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public UnreadCounterTextView(Context context) {
         super(context);
         textPaint.setTextSize(AndroidUtilities.dp(13));

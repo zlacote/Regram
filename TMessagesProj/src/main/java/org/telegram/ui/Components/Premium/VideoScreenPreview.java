@@ -350,43 +350,6 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int measuredWidth = MeasureSpec.getSize(widthMeasureSpec);
         int measuredHeight = MeasureSpec.getSize(heightMeasureSpec);
-<<<<<<< HEAD
-        int size = (int) (Math.min(measuredHeight, measuredWidth) * 0.9f);
-        float h = size;
-        float w = size * 0.671f;
-
-        float horizontalPadding = (measuredWidth - w) / 2f;
-        roundRadius = size * 0.0671f;
-        aspectRatioFrameLayout.invalidateOutline();
-        if (fromTop) {
-            AndroidUtilities.rectTmp.set(horizontalPadding, 0, measuredWidth - horizontalPadding, h);
-        } else {
-            AndroidUtilities.rectTmp.set(horizontalPadding, measuredHeight - h, measuredWidth - horizontalPadding, measuredHeight);
-        }
-        aspectRatioFrameLayout.getLayoutParams().width = (int) AndroidUtilities.rectTmp.width();
-        aspectRatioFrameLayout.getLayoutParams().height = (int) AndroidUtilities.rectTmp.height();
-        ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).leftMargin = (int) AndroidUtilities.rectTmp.left;
-        ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).topMargin = (int) AndroidUtilities.rectTmp.top;
-||||||| 21f7d109
-        int size = (int) (Math.min(measuredHeight, measuredWidth) * 0.9f);
-        float h = size;
-        float w = size * 0.671f;
-
-        float horizontalPadding = (measuredWidth - w) / 2f;
-        roundRadius = size * 0.0671f;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            aspectRatioFrameLayout.invalidateOutline();
-        }
-        if (fromTop) {
-            AndroidUtilities.rectTmp.set(horizontalPadding, 0, measuredWidth - horizontalPadding, h);
-        } else {
-            AndroidUtilities.rectTmp.set(horizontalPadding, measuredHeight - h, measuredWidth - horizontalPadding, measuredHeight);
-        }
-        aspectRatioFrameLayout.getLayoutParams().width = (int) AndroidUtilities.rectTmp.width();
-        aspectRatioFrameLayout.getLayoutParams().height = (int) AndroidUtilities.rectTmp.height();
-        ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).leftMargin = (int) AndroidUtilities.rectTmp.left;
-        ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).topMargin = (int) AndroidUtilities.rectTmp.top;
-=======
         updateBezel(measuredWidth, measuredHeight);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             aspectRatioFrameLayout.invalidateOutline();
@@ -395,7 +358,6 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
         aspectRatioFrameLayout.getLayoutParams().height = (int) screenRect.height();
         ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).leftMargin = (int) screenRect.left;
         ((MarginLayoutParams) aspectRatioFrameLayout.getLayoutParams()).topMargin = (int) screenRect.top;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 //        super.onMeasure(

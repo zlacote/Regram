@@ -56,26 +56,6 @@ public class TermsOfServiceView extends FrameLayout {
         super(context);
         ThemeBind.backgroundColor(this, Theme.key_windowBackgroundWhite);
 
-<<<<<<< HEAD
-        final int top = AndroidUtilities.statusBarHeight;
-
-        if (top > 0) {
-            View view = new View(context);
-            view.setBackgroundColor(0xff000000);
-            addView(view, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, top));
-        }
-
-||||||| 21f7d109
-        final int top = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? AndroidUtilities.statusBarHeight : 0;
-
-        if (top > 0) {
-            View view = new View(context);
-            view.setBackgroundColor(0xff000000);
-            addView(view, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, top));
-        }
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         final LinearLayout linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(LinearLayout.VERTICAL);
 

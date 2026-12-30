@@ -2098,20 +2098,6 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             }
         }
 
-<<<<<<< HEAD
-        try {
-            map.setMyLocationEnabled(true);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-||||||| 21f7d109
-        try {
-            map.setMyLocationEnabled(true);
-        } catch (Exception e) {
-            FileLog.e(e, false);
-        }
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         map.getUiSettings().setMyLocationButtonEnabled(false);
         map.getUiSettings().setZoomControlsEnabled(false);
         map.getUiSettings().setCompassEnabled(false);

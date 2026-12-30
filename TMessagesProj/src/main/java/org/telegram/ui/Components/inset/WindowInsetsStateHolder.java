@@ -336,11 +336,8 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
         activeAnimations++;
     }
 
-<<<<<<< HEAD
     public boolean settleViaTreeDispatch;
 
-||||||| 21f7d109
-=======
     /**
      * Forgets the insets, the running animations and the in-app keyboard, without an animation: a window shown again
      * starts from its next insets.
@@ -366,7 +363,6 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
         useLastInsetsOnAnimationEnd = value;
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     @Override
     public void onAnimatedInsetsFinished() {
         if (animatedInsetsProviderTarget != null) {

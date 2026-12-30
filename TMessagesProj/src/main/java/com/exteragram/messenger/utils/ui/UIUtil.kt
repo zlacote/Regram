@@ -94,7 +94,7 @@ object UIUtil {
         }
 
         val updateRipple: (Float) -> Unit = { aFloat ->
-            (view.background as? BaseCell.RippleDrawableSafe)?.let { b ->
+            (view.background as? org.telegram.ui.Cells.RippleDrawableSafe)?.let { b ->
                 (b.mask as? Theme.RippleRadMaskDrawable)?.let { m ->
                     val widthDp = view.width / AndroidUtilities.density
                     val heightDp = view.height / AndroidUtilities.density

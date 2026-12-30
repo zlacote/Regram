@@ -117,21 +117,6 @@ public class OverlayActionBarLayoutDialog extends Dialog implements INavigationL
             window.setStatusBarColor(Color.TRANSPARENT);
         }
 
-<<<<<<< HEAD
-        frameLayout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        frameLayout.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
-            return insets;
-        });
-||||||| 21f7d109
-        frameLayout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            frameLayout.setOnApplyWindowInsetsListener((v, insets) -> {
-                v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
-                return insets;
-            });
-        }
-=======
         if (!AndroidUtilities.isTablet() || AndroidUtilities.isInMultiwindow || AndroidUtilities.isSmallTablet()) {
             // full screen: the window goes under the navigation bar, and the layout fills its inset (and the keyboard's)
             // itself; otherwise the transparent window ends above the navigation bar and the screen below shows through
@@ -143,7 +128,6 @@ public class OverlayActionBarLayoutDialog extends Dialog implements INavigationL
                 return insets;
             });
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             int color = Theme.getColor(Theme.key_windowBackgroundWhite, null, true);

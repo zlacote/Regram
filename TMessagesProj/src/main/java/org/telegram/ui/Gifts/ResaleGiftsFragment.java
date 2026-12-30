@@ -353,63 +353,8 @@ public class ResaleGiftsFragment extends BaseFragment implements NotificationCen
         listTopOverlay.setBackground(glass.createActionBarFadeDrawable(listTopOverlay));
         simpleActionBar.setBackground(null);
 
-<<<<<<< HEAD
-        final BalancePill balanceView = new BalancePill(context, currentAccount, resourceProvider);
-        balanceView.setBackground(glass.factory.create(balanceView)
-            .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
-            .setRadius(dp(23))
-            .setPadding(dp(BalancePill.GLASS_PADDING_DP)));
-        ScaleStateListAnimator.apply(balanceView);
-        balanceView.setOnClickListener(v -> {
-            if (balanceView.lastBalance <= 0) return;
-            presentFragment(new StarsIntroActivity());
-        });
-        balanceView.setOnWidthChanged(width -> simpleActionBar.setTitleMinSideInset(width + dp(GlassUiHelper.SIDE_PADDING_DP)));
-        simpleActionBar.addView(balanceView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 46 + BalancePill.GLASS_PADDING_DP * 2, Gravity.RIGHT, 0, 0, GlassUiHelper.SIDE_PADDING_DP - BalancePill.GLASS_PADDING_DP, 0));
-
-        filterGlassColors = BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider);
-        filtersContainer = new LinearLayout(context);
-        filtersContainer.setOrientation(LinearLayout.HORIZONTAL);
-        filtersContainer.setPadding(dp(GlassUiHelper.SIDE_PADDING_DP - Filter.GLASS_PADDING_DP), 0, dp(GlassUiHelper.SIDE_PADDING_DP - Filter.GLASS_PADDING_DP), 0);
-        filtersContainer.setClipChildren(false);
-
-        filterScrollView = new HorizontalScrollView(context);
-        filterScrollView.setHorizontalScrollBarEnabled(false);
-        filterScrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        filterScrollView.addView(filtersContainer);
-        filterScrollView.setClipChildren(false);
-        fragmentView.addView(filterScrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, FILTER_HEIGHT_DP + Filter.GLASS_PADDING_DP * 2, Gravity.TOP | Gravity.FILL_HORIZONTAL));
-
-||||||| 21f7d109
-        final BalancePill balanceView = new BalancePill(context, currentAccount, resourceProvider);
-        balanceView.setBackground(glass.factory.create(balanceView)
-            .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
-            .setRadius(dp(23))
-            .setPadding(dp(BalancePill.GLASS_PADDING_DP)));
-        ScaleStateListAnimator.apply(balanceView);
-        balanceView.setOnClickListener(v -> {
-            if (balanceView.lastBalance <= 0) return;
-            presentFragment(new StarsIntroActivity());
-        });
-        balanceView.setOnWidthChanged(width -> simpleActionBar.setTitleMinSideInset(width + dp(6)));
-        simpleActionBar.addView(balanceView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 46 + BalancePill.GLASS_PADDING_DP * 2, Gravity.RIGHT));
-
-        filterGlassColors = BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider);
-        filtersContainer = new LinearLayout(context);
-        filtersContainer.setOrientation(LinearLayout.HORIZONTAL);
-        filtersContainer.setClipChildren(false);
-
-        filterScrollView = new HorizontalScrollView(context);
-        filterScrollView.setHorizontalScrollBarEnabled(false);
-        filterScrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        filterScrollView.addView(filtersContainer);
-        filterScrollView.setClipChildren(false);
-        fragmentView.addView(filterScrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, FILTER_HEIGHT_DP + Filter.GLASS_PADDING_DP * 2, Gravity.TOP | Gravity.FILL_HORIZONTAL));
-
-=======
         header = new GiftMarketHeader(this, glass, resourceProvider, headerDelegate);
         simpleActionBar.addView(header.balanceIsland, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, GiftMarketHeader.BALANCE_ISLAND_H, Gravity.TOP | Gravity.RIGHT));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         final LinearLayout checkboxLayout = new LinearLayout(context);
         checkboxLayout.setPadding(dp(4), 0, dp(15), 0);

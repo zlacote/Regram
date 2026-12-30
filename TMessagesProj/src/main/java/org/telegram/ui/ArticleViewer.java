@@ -10010,65 +10010,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             tableLayout.setDrawLines(currentBlock.bordered);
             tableLayout.setStriped(currentBlock.striped);
             tableLayout.setRtl(adapter != null && adapter.isRtl);
-<<<<<<< HEAD
             tableLayout.addRows(currentBlock.rows);
-||||||| 21f7d109
-
-            int maxCols = 0;
-
-            if (!currentBlock.rows.isEmpty()) {
-                TL_iv.pageTableRow row = currentBlock.rows.get(0);
-                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
-                    TL_iv.pageTableCell cell = row.cells.get(c);
-                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
-                }
-            }
-
-            for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
-                TL_iv.pageTableRow row = currentBlock.rows.get(r);
-                int cols = 0;
-                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
-                    TL_iv.pageTableCell cell = row.cells.get(c);
-                    int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
-                    }
-                    cols += colspan;
-                }
-            }
-            tableLayout.setColumnCount(maxCols);
-=======
-
-            int maxCols = 0;
-
-            if (!currentBlock.rows.isEmpty()) {
-                TLGen_PageTableRow row = currentBlock.rows.get(0);
-                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
-                    TLGen_PageTableCell cell = row.cells.get(c);
-                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
-                }
-            }
-
-            for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
-                TLGen_PageTableRow row = currentBlock.rows.get(r);
-                int cols = 0;
-                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
-                    TLGen_PageTableCell cell = row.cells.get(c);
-                    int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
-                    }
-                    cols += colspan;
-                }
-            }
-            tableLayout.setColumnCount(maxCols);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             firstLayout = true;
             requestLayout();
         }

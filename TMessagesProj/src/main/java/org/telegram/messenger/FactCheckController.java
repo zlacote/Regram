@@ -264,27 +264,13 @@ public class FactCheckController {
 
                 cursor = db.queryFinalized("SELECT data FROM fact_checks WHERE hash IN (" + TextUtils.join(", ", hashes) + ")");
                 while (cursor.next()) {
-<<<<<<< HEAD
                     NativeByteBuffer data = null;
                     try {
                         data = cursor.byteBufferValue(0);
-                        TLRPC.TL_factCheck factCheck = TLRPC.TL_factCheck.TLdeserialize(data, data.readInt32(false), false);
+                        TLGen_FactCheck factCheck = TLGen_FactCheck.TLdeserialize(data, data.readInt32(false), false);
                         if (factCheck == null) {
                             continue;
                         }
-||||||| 21f7d109
-                    NativeByteBuffer data = cursor.byteBufferValue(0);
-                    TLRPC.TL_factCheck factCheck = TLRPC.TL_factCheck.TLdeserialize(data, data.readInt32(false), false);
-                    if (factCheck == null) {
-                        continue;
-                    }
-=======
-                    NativeByteBuffer data = cursor.byteBufferValue(0);
-                    TLGen_FactCheck factCheck = TLGen_FactCheck.TLdeserialize(data, data.readInt32(false), false);
-                    if (factCheck == null) {
-                        continue;
-                    }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
                         int index = -1;
                         for (int i = 0; i < keys.size(); ++i) {

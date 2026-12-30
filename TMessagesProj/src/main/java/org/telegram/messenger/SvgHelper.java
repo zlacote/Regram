@@ -414,7 +414,6 @@ public class SvgHelper {
         }
     }
 
-<<<<<<< HEAD
     public static Bitmap getBitmap(InputStream stream, int width, int height, Integer color, float scale) {
         if (stream == null) {
             return null;
@@ -438,8 +437,6 @@ public class SvgHelper {
         return null;
     }
 
-||||||| 21f7d109
-=======
     /** Rasterizes an SVG as an ALPHA_8 mask; the result also carries the gift slots declared in the file. */
     public static SvgResult getMask(InputStream stream, int width, int height, ScaleMode scaleMode) {
         try {
@@ -457,7 +454,6 @@ public class SvgHelper {
         }
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public static Bitmap getBitmap(InputStream stream, int width, int height, boolean white) {
         try {
             SAXParserFactory spf = SAXParserFactory.newInstance();

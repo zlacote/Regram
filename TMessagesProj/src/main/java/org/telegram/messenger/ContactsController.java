@@ -3077,21 +3077,9 @@ public class ContactsController extends BaseController {
     }
 
     public static String formatName(TLObject object) {
-<<<<<<< HEAD
-        if (object instanceof TLRPC.User user) {
+        if (object instanceof TLGen_User user) {
             return formatName(user);
-        } else if (object instanceof TLRPC.Chat chat) {
-||||||| 21f7d109
-        if (object instanceof TLRPC.User) {
-            return formatName((TLRPC.User) object);
-        } else if (object instanceof TLRPC.Chat) {
-            TLRPC.Chat chat = (TLRPC.Chat) object;
-=======
-        if (object instanceof TLGen_User) {
-            return formatName((TLGen_User) object);
-        } else if (object instanceof TLGen_Chat) {
-            TLGen_Chat chat = (TLGen_Chat) object;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        } else if (object instanceof TLGen_Chat chat) {
             return chat.title;
         } else {
             return LocaleController.getString(R.string.HiddenName);

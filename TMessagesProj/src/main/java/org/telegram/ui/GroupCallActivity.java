@@ -6328,12 +6328,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         if (VoIPService.getSharedInstance() != null) {
             VoIPService.getSharedInstance().clearRemoteSinks();
         }
-<<<<<<< HEAD
         if (avatarsViewPager != null) {
             avatarsViewPager.onDestroy();
         }
-||||||| 21f7d109
-=======
         if (handingOverToRtmpStream && parentActivity != null && !parentActivity.isFinishing() && call != null) {
             openRtmpStreamWhenJoined(parentActivity, accountInstance, call.call.id);
         }
@@ -6371,7 +6368,6 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
     private static boolean isServiceCall(long callId) {
         final VoIPService service = VoIPService.getSharedInstance();
         return service != null && service.groupCall != null && service.groupCall.call != null && service.groupCall.call.id == callId;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public final static float MAX_AMPLITUDE = 8_500f;

@@ -1467,14 +1467,7 @@ public class FileLoadOperation {
         FileLog.d("cancelRequests" + (fullyCancelled != null ? " with callback" : ""));
         int[] waitingForCancelledCount = new int[1];
         if (requestInfos != null) {
-<<<<<<< HEAD
-            int[] waitingDownloadSize = new int[ConnectionsManager.DownloadConnectionsCount];
-||||||| 21f7d109
             int[] waitingForCancelledCount = new int[1];
-            int[] waitingDownloadSize = new int[ConnectionsManager.DownloadConnectionsCount];
-=======
-            int[] waitingForCancelledCount = new int[1];
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             for (int a = 0; a < requestInfos.size(); a++) {
                 RequestInfo requestInfo = requestInfos.get(a);
                 if (requestInfo.requestToken != 0) {

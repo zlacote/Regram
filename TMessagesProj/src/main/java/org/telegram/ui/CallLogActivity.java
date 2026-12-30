@@ -1885,47 +1885,6 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		}));
 	}
 
-<<<<<<< HEAD
-	private void showItemOptions() {
-		ItemOptions io = ItemOptions.makeOptions(this, otherItem);
-        // io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
-        io.setDimAlpha(0x08);
-        io.addIf(getUserConfig().showCallsTab, R.drawable.msg_archive_hide, getString(R.string.HideCallTab), () -> {
-            setCallsTabVisible(false);
-            if (calls.isEmpty()) otherItem.setVisibility(View.GONE);
-            final BulletinFactory factory = hasMainTabs ? BulletinFactory.global() : BulletinFactory.of(CallLogActivity.this);
-            factory.createSimpleBulletin(R.raw.contact_check, AndroidUtilities.replaceTags(getString(R.string.GroupCallTabWasHiddenTitle)), getString(R.string.UndoNoCaps), Bulletin.DURATION_PROLONG, true, () -> {
-                setCallsTabVisible(true);
-            }).setDuration(Bulletin.DURATION_PROLONG).show();
-        });
-        io.addIf(!calls.isEmpty(), R.drawable.msg_delete, getString(R.string.DeleteAllCalls), true, () -> showDeleteAlert(true));
-
-		io.show();
-		io.setTranslationY(-dp(64));
-	}
-
-||||||| 21f7d109
-	private void showItemOptions() {
-		ItemOptions io = ItemOptions.makeOptions(this, otherItem);
-		// io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
-		io.setDimAlpha(0x08);
-		if (getUserConfig().showCallsTab) {
-			io.add(R.drawable.msg_archive_hide, getString(R.string.HideCallTab), () -> {
-				setCallsTabVisible(false);
-				final BulletinFactory factory = hasMainTabs ? BulletinFactory.global() : BulletinFactory.of(CallLogActivity.this);
-				factory.createSimpleBulletin(R.raw.contact_check, AndroidUtilities.replaceTags(getString(R.string.GroupCallTabWasHiddenTitle)), getString(R.string.UndoNoCaps), Bulletin.DURATION_PROLONG, true, () -> {
-					setCallsTabVisible(true);
-				}).setDuration(Bulletin.DURATION_PROLONG).show();
-			});
-		}
-		io.add(R.drawable.msg_delete, getString(R.string.DeleteAllCalls), true, () -> showDeleteAlert(true));
-
-		io.show();
-		io.setTranslationY(-dp(64));
-	}
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 	private void setCallsTabVisible(boolean visible) {
 		if (visible == getUserConfig().showCallsTab) {
 			return;
