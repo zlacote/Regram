@@ -1,5 +1,6 @@
 package org.telegram.tgnet;
 
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import org.telegram.messenger.simbinding.SimBindController;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -67,9 +68,10 @@ import java.net.InetAddress;
 import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
 import java.net.URL;
-import java.net.URLConnection;
+import java.net.HttpURLConnection;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
@@ -141,6 +143,10 @@ public class ConnectionsManager extends BaseController {
 
     private static AsyncTask currentTask;
 
+    private static final String DNS_USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1";
+    private static final String PADDING_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final Comparator<String> LENGTH_DESC_COMPARATOR = (o1, o2) -> Integer.compare(o2.length(), o1.length());
+
     public static final int CPU_COUNT = Runtime.getRuntime().availableProcessors();
 
     private boolean forceTryIpV6;
@@ -160,14 +166,15 @@ public class ConnectionsManager extends BaseController {
 
     private static int lastClassGuid = 1;
     
-    private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];
+    private static final AtomicReferenceArray<ConnectionsManager> Instance = new AtomicReferenceArray<>(UserConfig.MAX_ACCOUNT_COUNT);
     public static ConnectionsManager getInstance(int num) {
-        ConnectionsManager localInstance = Instance[num];
+        ConnectionsManager localInstance = Instance.get(num);
         if (localInstance == null) {
             synchronized (ConnectionsManager.class) {
-                localInstance = Instance[num];
+                localInstance = Instance.get(num);
                 if (localInstance == null) {
-                    Instance[num] = localInstance = new ConnectionsManager(num);
+                    localInstance = new ConnectionsManager(num);
+                    Instance.set(num, localInstance);
                 }
             }
         }
@@ -588,19 +595,17 @@ public class ConnectionsManager extends BaseController {
     public static void onRequestClear(int currentAccount, int requestToken, boolean cancelled) {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
-        RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
+        RequestCallbacks callbacks = connectionsManager.requestCallbacks.remove(requestToken);
         if (cancelled) {
             if (callbacks != null) {
                 if (callbacks.onCancelled != null) {
                     callbacks.onCancelled.run();
                 }
-                connectionsManager.requestCallbacks.remove(requestToken);
 //                FileLog.d("{rc} onRequestClear(" + currentAccount + ", " + requestToken + ", " + cancelled + "): request to cancel is found " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
             } else {
 //                FileLog.d("{rc} onRequestClear(" + currentAccount + ", " + requestToken + ", " + cancelled + "): request to cancel is not found " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
             }
         } else if (callbacks != null) {
-            connectionsManager.requestCallbacks.remove(requestToken);
 //            FileLog.d("{rc} onRequestClear(" + currentAccount + ", " + requestToken + ", " + cancelled + "): " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         }
     }
@@ -608,7 +613,7 @@ public class ConnectionsManager extends BaseController {
     public static void onRequestComplete(int currentAccount, int requestToken, long response, int errorCode, String errorText, int networkType, long timestamp, long requestMsgId, int dcId) {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
-        RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
+        RequestCallbacks callbacks = connectionsManager.requestCallbacks.remove(requestToken);
         if (callbacks != null) {
             if (callbacks.onComplete != null) {
                 callbacks.onComplete.run(response, errorCode, errorText, networkType, timestamp, requestMsgId, dcId);
@@ -617,7 +622,6 @@ public class ConnectionsManager extends BaseController {
         } else {
 //            FileLog.d("{rc} onRequestComplete(" + currentAccount + ", " + requestToken + "): not found request " + requestToken + "! " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         }
-        connectionsManager.requestCallbacks.remove(requestToken);
     }
 
     public static void onRequestQuickAck(int currentAccount, int requestToken) {
@@ -1186,27 +1190,27 @@ public class ConnectionsManager extends BaseController {
         protected NativeByteBuffer doInBackground(Void... voids) {
             ByteArrayOutputStream outbuf = null;
             InputStream httpConnectionStream = null;
+            HttpURLConnection httpConnection = null;
             try {
                 String domain = native_isTestBackend(currentAccount) != 0 ? "tapv3.stel.com" : AccountInstance.getInstance(currentAccount).getMessagesController().dcDomainName;
                 int len = Utilities.random.nextInt(116) + 13;
-                final String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
                 StringBuilder padding = new StringBuilder(len);
                 for (int a = 0; a < len; a++) {
-                    padding.append(characters.charAt(Utilities.random.nextInt(characters.length())));
+                    padding.append(PADDING_CHARACTERS.charAt(Utilities.random.nextInt(PADDING_CHARACTERS.length())));
                 }
                 URL downloadUrl = new URL("https://dns.google.com/resolve?name=" + domain + "&type=ANY&random_padding=" + padding);
-                URLConnection httpConnection = downloadUrl.openConnection();
-                httpConnection.addRequestProperty("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1");
+                httpConnection = (HttpURLConnection) downloadUrl.openConnection();
+                httpConnection.addRequestProperty("User-Agent", DNS_USER_AGENT);
                 httpConnection.setConnectTimeout(5000);
                 httpConnection.setReadTimeout(5000);
                 httpConnection.connect();
                 httpConnectionStream = httpConnection.getInputStream();
                 responseDate = (int) (httpConnection.getDate() / 1000);
 
-                outbuf = new ByteArrayOutputStream();
+                outbuf = new ByteArrayOutputStream(4096);
 
-                byte[] data = new byte[1024 * 32];
+                byte[] data = new byte[4096];
                 while (true) {
                     if (isCancelled()) {
                         break;
@@ -1221,7 +1225,7 @@ public class ConnectionsManager extends BaseController {
                     }
                 }
 
-                JSONObject jsonObject = SafeJson.parseObject(new String(outbuf.toByteArray()));
+                JSONObject jsonObject = SafeJson.parseObject(outbuf.toString("UTF-8"));
                 JSONArray array = jsonObject.getJSONArray("Answer");
                 len = array.length();
                 ArrayList<String> arrayList = new ArrayList<>(len);
@@ -1233,18 +1237,9 @@ public class ConnectionsManager extends BaseController {
                     }
                     arrayList.add(object.getString("data"));
                 }
-                Collections.sort(arrayList, (o1, o2) -> {
-                    int l1 = o1.length();
-                    int l2 = o2.length();
-                    if (l1 > l2) {
-                        return -1;
-                    } else if (l1 < l2) {
-                        return 1;
-                    }
-                    return 0;
-                });
+                Collections.sort(arrayList, LENGTH_DESC_COMPARATOR);
                 StringBuilder builder = new StringBuilder();
-                for (int a = 0; a < arrayList.size(); a++) {
+                for (int a = 0, count = arrayList.size(); a < count; a++) {
                     builder.append(arrayList.get(a).replace("\"", ""));
                 }
                 byte[] bytes = Base64.decode(builder.toString(), Base64.DEFAULT);
@@ -1267,6 +1262,13 @@ public class ConnectionsManager extends BaseController {
                     }
                 } catch (Exception ignore) {
 
+                }
+                if (httpConnection != null) {
+                    try {
+                        httpConnection.disconnect();
+                    } catch (Throwable ignore) {
+
+                    }
                 }
             }
             return null;
@@ -1306,18 +1308,18 @@ public class ConnectionsManager extends BaseController {
         protected NativeByteBuffer doInBackground(Void... voids) {
             ByteArrayOutputStream outbuf = null;
             InputStream httpConnectionStream = null;
+            HttpURLConnection httpConnection = null;
             try {
                 String domain = native_isTestBackend(currentAccount) != 0 ? "tapv3.stel.com" : AccountInstance.getInstance(currentAccount).getMessagesController().dcDomainName;
                 int len = Utilities.random.nextInt(116) + 13;
-                final String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
                 StringBuilder padding = new StringBuilder(len);
                 for (int a = 0; a < len; a++) {
-                    padding.append(characters.charAt(Utilities.random.nextInt(characters.length())));
+                    padding.append(PADDING_CHARACTERS.charAt(Utilities.random.nextInt(PADDING_CHARACTERS.length())));
                 }
                 URL downloadUrl = new URL("https://mozilla.cloudflare-dns.com/dns-query?name=" + domain + "&type=TXT&random_padding=" + padding);
-                URLConnection httpConnection = downloadUrl.openConnection();
-                httpConnection.addRequestProperty("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1");
+                httpConnection = (HttpURLConnection) downloadUrl.openConnection();
+                httpConnection.addRequestProperty("User-Agent", DNS_USER_AGENT);
                 httpConnection.addRequestProperty("accept", "application/dns-json");
                 httpConnection.setConnectTimeout(5000);
                 httpConnection.setReadTimeout(5000);
@@ -1325,9 +1327,9 @@ public class ConnectionsManager extends BaseController {
                 httpConnectionStream = httpConnection.getInputStream();
                 responseDate = (int) (httpConnection.getDate() / 1000);
 
-                outbuf = new ByteArrayOutputStream();
+                outbuf = new ByteArrayOutputStream(4096);
 
-                byte[] data = new byte[1024 * 32];
+                byte[] data = new byte[4096];
                 while (true) {
                     if (isCancelled()) {
                         break;
@@ -1342,7 +1344,7 @@ public class ConnectionsManager extends BaseController {
                     }
                 }
 
-                JSONObject jsonObject = SafeJson.parseObject(new String(outbuf.toByteArray()));
+                JSONObject jsonObject = SafeJson.parseObject(outbuf.toString("UTF-8"));
                 JSONArray array = jsonObject.getJSONArray("Answer");
                 len = array.length();
                 ArrayList<String> arrayList = new ArrayList<>(len);
@@ -1354,18 +1356,9 @@ public class ConnectionsManager extends BaseController {
                     }
                     arrayList.add(object.getString("data"));
                 }
-                Collections.sort(arrayList, (o1, o2) -> {
-                    int l1 = o1.length();
-                    int l2 = o2.length();
-                    if (l1 > l2) {
-                        return -1;
-                    } else if (l1 < l2) {
-                        return 1;
-                    }
-                    return 0;
-                });
+                Collections.sort(arrayList, LENGTH_DESC_COMPARATOR);
                 StringBuilder builder = new StringBuilder();
-                for (int a = 0; a < arrayList.size(); a++) {
+                for (int a = 0, count = arrayList.size(); a < count; a++) {
                     builder.append(arrayList.get(a).replace("\"", ""));
                 }
                 byte[] bytes = Base64.decode(builder.toString(), Base64.DEFAULT);
@@ -1388,6 +1381,13 @@ public class ConnectionsManager extends BaseController {
                     }
                 } catch (Exception ignore) {
 
+                }
+                if (httpConnection != null) {
+                    try {
+                        httpConnection.disconnect();
+                    } catch (Throwable ignore) {
+
+                    }
                 }
             }
             return null;

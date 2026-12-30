@@ -3938,10 +3938,7 @@ public class AndroidUtilities {
 
     public static String generateFileName(int type, String ext) {
         Date date = new Date(System.currentTimeMillis() + Utilities.random.nextInt(1000) + 1);
-        if (generatingVideoPathFormat == null) {
-            generatingVideoPathFormat = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US);
-        }
-        String timeStamp = generatingVideoPathFormat.format(date);
+        String timeStamp = generatingVideoPathFormat.get().format(date);
         if (type == 0) {
             return "IMG_" + timeStamp + "." + (TextUtils.isEmpty(ext) ? "jpg" : ext);
         } else {
@@ -4017,17 +4014,19 @@ public class AndroidUtilities {
         return generateVideoPath(false);
     }
 
-    private static SimpleDateFormat generatingVideoPathFormat;
+    private static final ThreadLocal<SimpleDateFormat> generatingVideoPathFormat = new ThreadLocal<SimpleDateFormat>() {
+        @Override
+        protected SimpleDateFormat initialValue() {
+            return new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US);
+        }
+    };
 
     public static File generateVideoPath(boolean secretChat) {
         try {
             File storageDir = getAlbumDir(secretChat);
             Date date = new Date();
             date.setTime(System.currentTimeMillis() + Utilities.random.nextInt(1000) + 1);
-            if (generatingVideoPathFormat == null) {
-                generatingVideoPathFormat = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US);
-            }
-            String timeStamp = generatingVideoPathFormat.format(date);
+            String timeStamp = generatingVideoPathFormat.get().format(date);
             return new File(storageDir, "VID_" + timeStamp + ".mp4");
         } catch (Exception e) {
             FileLog.e(e);
