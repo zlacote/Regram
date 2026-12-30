@@ -2259,79 +2259,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             if (inPreviewMode) {
                 ((View) fragmentView.getParent()).invalidate();
             }
-            int id = cell.forumTopic.id;
-            if (!selectedTopics.remove(id)) {
-                selectedTopics.add(id);
-            }
-            cell.setChecked(selectedTopics.contains(id), true);
-
-            TLGen_Chat currentChat = getMessagesController().getChat(chatId);
-
-            if (!selectedTopics.isEmpty()) {
-                chekActionMode();
-                if (inPreviewMode) {
-                    ((View) fragmentView.getParent()).invalidate();
-                }
-                actionBar.showActionMode(true);
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-                Iterator<Integer> iterator = selectedTopics.iterator();
-                int unreadCount = 0, readCount = 0;
-                int canPinCount = 0, canUnpinCount = 0;
-                int canMuteCount = 0, canUnmuteCount = 0;
-                while (iterator.hasNext()) {
-                    int topicId = iterator.next();
-                    TLRPC.TL_forumTopic topic = topicsController.findTopic(chatId, topicId);
-                    if (topic != null) {
-                        if (topic.unread_count != 0) {
-                            unreadCount++;
-                        } else {
-                            readCount++;
-                        }
-                        if (ChatObject.canManageTopics(currentChat) && !topic.hidden) {
-                            if (topic.pinned) {
-                                canUnpinCount++;
-                            } else {
-                                canPinCount++;
-                            }
-                        }
-                    }
-                    if (getMessagesController().isDialogMuted(-chatId, topicId)) {
-                        canUnmuteCount++;
-                    } else {
-                        canMuteCount++;
-                    }
-                }
-
-                if (unreadCount > 0) {
-                    readItem.setVisibility(View.VISIBLE);
-                    readItem.setTextAndIcon(getString(R.string.MarkAsRead), R.drawable.msg_markread);
-                } else {
-                    readItem.setVisibility(View.GONE);
-                }
-                if (canUnmuteCount != 0) {
-                    mute = false;
-                    muteItem.setIcon(R.drawable.msg_unmute);
-                    muteItem.setContentDescription(getString(R.string.ChatsUnmute));
-                } else {
-                    mute = true;
-                    muteItem.setIcon(R.drawable.msg_mute);
-                    muteItem.setContentDescription(getString(R.string.ChatsMute));
-                }
-
-                pinItem.setVisibility(canPinCount == 1 && canUnpinCount == 0 ? View.VISIBLE : View.GONE);
-                unpinItem.setVisibility(canUnpinCount == 1 && canPinCount == 0 ? View.VISIBLE : View.GONE);
-            } else {
-                actionBar.hideActionMode();
-                return;
-            }
-            selectedDialogsCountTextView.setNumber(selectedTopics.size(), true);
-
-            int canPin = 0;
-            int canDeleteCount = 0;
-            int closedTopicsCount = 0;
-            int openTopicsCount = 0;
-            int canHideCount = 0;
-            int canShowCount = 0;
+            actionBar.showActionMode(true);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
             Iterator<Integer> iterator = selectedTopics.iterator();
             int unreadCount = 0, readCount = 0;
             int canPinCount = 0, canUnpinCount = 0;

@@ -1,5 +1,6 @@
 package org.telegram.ui;
 
+import org.telegram.messenger.TlFilterIcons;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
@@ -1144,7 +1145,7 @@ public class FilterCreateActivity extends BaseFragment {
             req.filter.color = newFilterColor;
         }
         if (newFilterEmoticon != null) {
-            req.filter.emoticon = newFilterEmoticon;
+            TlFilterIcons.set(req.filter, newFilterEmoticon);
             req.filter.flags |= 33554432;
         }
         MessagesController messagesController = fragment.getMessagesController();

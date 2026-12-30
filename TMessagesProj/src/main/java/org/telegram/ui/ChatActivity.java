@@ -5377,9 +5377,6 @@ public class ChatActivity extends BaseFragment implements
             }
 
             private float getSlidingBubbleRight() {
-                if (slidingView instanceof ChatActionCell) {
-                    return ((ChatActionCell) slidingView).getWalletActionRight();
-                }
                 if (!(slidingView instanceof ChatMessageCell view)) {
                     return 0;
                 }
@@ -19768,7 +19765,7 @@ public class ChatActivity extends BaseFragment implements
             shouldHaveLightNavigationBarIcons = navigationBarBrightness <= 0.9f;
 
             if (source instanceof GlassSourceBitmap && getMeasuredWidth() > 0) {
-                ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth() - insetSystemLeft - insetSystemRight, getMeasuredHeight(), 0);
+                ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth() - insetSystemLeft - insetSystemRight, getMeasuredHeight());
             }
             navbarContentSourceWallpaper.setSource(source);
             invalidateGlassSources();
@@ -42735,7 +42732,7 @@ public class ChatActivity extends BaseFragment implements
                                             ObjectAnimator.ofFloat(instantCameraView.getMuteImageView(), View.ALPHA, 0.0f)
                                     );
                                     if (instantCameraView.getZoomSlider() != null) {
-                                        animatorSet.play(ObjectAnimator.ofFloat(instantCameraView.getZoomSlider(), InstantCameraZoomSlider.OPEN_ALPHA, 0.0f));
+                                        fades.play(ObjectAnimator.ofFloat(instantCameraView.getZoomSlider(), InstantCameraZoomSlider.OPEN_ALPHA, 0.0f));
                                     }
                                     fades.setDuration(200);
                                     fades.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);

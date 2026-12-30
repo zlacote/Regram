@@ -17725,10 +17725,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     final String separated = ", " + timeString;
                     final int at = TextUtils.indexOf(currentTimeString, separated);
                     if (at >= 0) {
-                        final int separatorWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(", "));
+                        final int commaWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(", "));
                         currentTimeString = new SpannableStringBuilder(currentTimeString).delete(at, at + 2);
-                        timeTextWidth -= separatorWidth;
-                        timeWidth -= separatorWidth;
+                        timeTextWidth -= commaWidth;
+                        timeWidth -= commaWidth;
                     }
                 }
             }
@@ -27541,7 +27541,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (nameLayout != null) {
             x += nameLayoutWidth;
         }
-        if (currentNameStatus != null && viaNameWidth <= 0) {
+        if (currentNameStatus != null && currentViaBotUser == null) {
             x += dp(4 + 12 + 4) - dp(20 - COMPACT_NAME_STATUS_SIZE) + dp(COMPACT_NAME_STATUS_SHIFT);
         }
         if (adminLayout != null) {

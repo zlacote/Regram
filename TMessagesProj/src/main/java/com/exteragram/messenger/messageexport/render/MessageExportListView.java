@@ -1273,14 +1273,6 @@ public final class MessageExportListView extends RecyclerListView {
                 }
 
                 @Override
-                public void invalidateLite() {
-                    super.invalidateLite();
-                    if (interactive) {
-                        MessageExportListView.this.invalidate();
-                    }
-                }
-
-                @Override
                 public void invalidate(int l, int t, int r, int b) {
                     super.invalidate(l, t, r, b);
                     if (interactive) {

@@ -228,6 +228,14 @@ public class Theme {
         public OverrideWallpaperInfo overrideWallpaper;
         public boolean isDefault;
 
+        /** The cached pattern wallpaper of this accent, null without a pattern. */
+        public File getPathToWallpaper() {
+            if (TextUtils.isEmpty(patternSlug)) {
+                return null;
+            }
+            return new File(ApplicationLoader.getFilesDirFixed(), String.format(Locale.US, id < 100 ? "%s_%d_%s_v5.jpg" : "%s_%d_%s_v8_debug.jpg", parentTheme.getKey(), id, patternSlug));
+        }
+
         ThemeAccent() {
 
         }
@@ -6345,16 +6353,12 @@ public class Theme {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || themes == null) {
             return;
         }
-        boolean reloadPatterns = false;
         for (int i = 0, size = themes.size(); i < size; i++) {
             ThemeInfo themeInfo = themes.get(i);
             if (themeInfo == null) {
                 continue;
             }
-            reloadPatterns |= MonetAccentHelper.refresh(themeInfo);
-        }
-        if (reloadPatterns) {
-            PatternsLoader.createLoader(true);
+            MonetAccentHelper.refresh(themeInfo);
         }
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.themeListUpdated);
     }

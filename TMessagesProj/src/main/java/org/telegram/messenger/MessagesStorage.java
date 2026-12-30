@@ -4246,9 +4246,9 @@ public class MessagesStorage extends BaseController {
                             filter.color = color;
                             changed = true;
                         }
-                        if (!TextUtils.equals(filter.emoticon, newFilter.emoticon)) {
+                        if (!TextUtils.equals(filter.emoticon, TlFilterIcons.get(newFilter))) {
                             changed = true;
-                            filter.emoticon = newFilter.emoticon;
+                            filter.emoticon = TlFilterIcons.get(newFilter);
                         }
                         if (filter.flags != newFlags) {
                             filter.flags = newFlags;
@@ -4387,7 +4387,7 @@ public class MessagesStorage extends BaseController {
                         filter.entities = newFilter.title.entities;
                         filter.title_noanimate = newFilter.title_noanimate;
                         filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
-                        filter.emoticon = newFilter.emoticon;
+                        filter.emoticon = TlFilterIcons.get(newFilter);
                         filter.pendingUnreadCount = -1;
                         for (int c = 0; c < 2; c++) {
                             if (c == 0) {

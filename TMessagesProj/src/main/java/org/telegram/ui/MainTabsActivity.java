@@ -1071,6 +1071,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return false;
         }
 
+        default void onParentTabAppear() {}
+
         default void onParentScrollToTop() {
 
         }
@@ -1539,6 +1541,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         accountSwitchHintShown = true;
     }
 
+
+    /** A tab (News) hides the tab bar while its preview stands over the blurred screen. */
+    public void setTabsVisibleByTab(boolean visible) {
+        animatorTabsVisible.setValue(visible, true);
+    }
 
     /* * */
 

@@ -756,7 +756,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
                     } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
                         actionPressed = false;
                     } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
-                        if (!(x >= backgroundLeft && x <= backgroundRight)) {
+                        if (!(x >= serviceText.getPillLeft() && x <= serviceText.getPillRight())) {
                             actionPressed = false;
                             result = false;
                             cancelCheckLongPress();

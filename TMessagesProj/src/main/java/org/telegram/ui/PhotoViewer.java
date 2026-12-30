@@ -11178,9 +11178,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (videoSubtitlesView != null) {
             videoSubtitlesView.bringToFront();
         }
-        if (pipPlaceholderView != null) {
-            pipPlaceholderView.bringToFront();
-        }
         if (flashView != null) {
             flashView.bringToFront();
         }

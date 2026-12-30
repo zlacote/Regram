@@ -331,7 +331,7 @@ public final class MessageExportAppearance {
         }
         boolean defaultTheme = info.firstAccentIsDefault && info.currentAccentId == Theme.DEFALT_THEME_ACCENT_ID;
         try {
-            Theme.BackgroundDrawableSettings settings = Theme.createBackgroundDrawable(info, info.overrideWallpaper, colors, file, null, -1, intensity, 0, defaultTheme, false, false, accent != null && accent.patternMotion, null, true);
+            Theme.BackgroundDrawableSettings settings = Theme.createBackgroundDrawable(info, info.overrideWallpaper, colors, file != null ? file.getAbsolutePath() : null, null, -1, intensity, 0, defaultTheme, false, false, accent != null && accent.patternMotion, null, true);
             if (settings.wallpaper != null) {
                 return MessageExportBackground.fromChat(settings.wallpaper, provider);
             }

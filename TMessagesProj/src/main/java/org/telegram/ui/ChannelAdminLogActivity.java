@@ -1060,7 +1060,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 // shouldHaveLightNavigationBarIcons = isDark;
 
                 if (source instanceof GlassSourceBitmap && getMeasuredWidth() > 0) {
-                    ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth(), getMeasuredHeight(), 0);
+                    ((GlassSourceBitmap) source).setParentSize(getMeasuredWidth(), getMeasuredHeight());
                 }
                 navbarContentSourceWallpaper.setSource(source);
                 if (chatActivityFadeView != null) {
