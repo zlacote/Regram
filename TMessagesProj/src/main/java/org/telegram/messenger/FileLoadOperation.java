@@ -31,6 +31,7 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.concurrent.CountDownLatch;
@@ -539,6 +540,27 @@ public class FileLoadOperation {
         return priorityQueue;
     }
 
+    // Progress tracking used by the queue to detect stalled operations.
+    long stallCheckBytes = -1;
+    long stallCheckTime;
+    long lastStallRestartTime;
+
+    private static final Comparator<Range> RANGE_START_COMPARATOR = (o1, o2) -> Long.compare(o1.start, o2.start);
+
+    long getProgressBytes() {
+        return isPreloadVideoOperation ? totalPreloadedBytes : downloadedBytes;
+    }
+
+    void restartStalled() {
+        Utilities.stageQueue.postRunnable(() -> {
+            if (state != stateDownloading || paused || requestingReference) {
+                return;
+            }
+            clearOperation(null, false, false);
+            startDownloadRequest(-1);
+        });
+    }
+
     public boolean wasStarted() {
         return started && !paused;
     }
@@ -566,14 +588,9 @@ public class FileLoadOperation {
                 break;
             }
         }
-        Collections.sort(ranges, (o1, o2) -> {
-            if (o1.start > o2.start) {
-                return 1;
-            } else if (o1.start < o2.start) {
-                return -1;
-            }
-            return 0;
-        });
+        if (ranges.size() > 1) {
+            Collections.sort(ranges, RANGE_START_COMPARATOR);
+        }
         for (int a = 0; a < ranges.size() - 1; a++) {
             Range r1 = ranges.get(a);
             Range r2 = ranges.get(a + 1);
@@ -2293,7 +2310,7 @@ public class FileLoadOperation {
         requestsCount = 0;
         if (!preloadChanged && isPreloadVideoOperation) {
             requestedBytesCount = totalPreloadedBytes;
-        } else if (notLoadedBytesRanges == null) {
+        } else if (notLoadedBytesRanges == null && minOffset != Long.MAX_VALUE) {
             requestedBytesCount = downloadedBytes = minOffset;
         }
     }
@@ -2316,7 +2333,28 @@ public class FileLoadOperation {
             FileLog.d("debug_loading: " + cacheFileFinal.getName() + " file reference expired ");
         }
         FileRefController.getInstance(currentAccount).requestReference(parentObject, location, this, requestInfo);
+        final int attempt = ++referenceAttempt;
+        // Retry every 2s up to 10s total; if still unanswered, fail the operation instead of stalling forever.
+        scheduleReferenceRetry(requestInfo, attempt, 0);
     }
+
+    private void scheduleReferenceRetry(final RequestInfo requestInfo, final int attempt, final int elapsedMs) {
+        Utilities.stageQueue.postRunnable(() -> {
+            if (!requestingReference || attempt != referenceAttempt || state != stateDownloading) {
+                return;
+            }
+            int nextElapsed = elapsedMs + 2000;
+            if (nextElapsed >= 10000) {
+                requestingReference = false;
+                onFail(false, 0);
+            } else {
+                FileRefController.getInstance(currentAccount).requestReference(parentObject, location, this, requestInfo);
+                scheduleReferenceRetry(requestInfo, attempt, nextElapsed);
+            }
+        }, 2000);
+    }
+
+    private int referenceAttempt;
 
     protected void startDownloadRequest(int useConnectionType) {
         Utilities.stageQueue.cancelRunnable(pacedDownloadRequest);

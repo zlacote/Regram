@@ -92,6 +92,9 @@ public class FileLoaderPriorityQueue {
         int lastPriority = 0;
         boolean pauseAllNextOperations = false;
         int max = type == TYPE_LARGE ? MessagesController.getInstance(currentAccount).config.largeQueueMaxActiveOperations.get() : MessagesController.getInstance(currentAccount).config.smallQueueMaxActiveOperations.get();
+        int baseMax = max;
+        int stalledSlots = 0;
+        boolean hasActive = false;
         tmpListOperations.clear();
         // Until the visible story can be shown, other large downloads wait, as they would share its bandwidth.
         FileLoadOperation visibleStory = null;
@@ -130,9 +133,24 @@ public class FileLoaderPriorityQueue {
 //                if (BuildVars.DEBUG_PRIVATE_VERSION)
 //                    FileLog.d("{"+name+"}.checkLoadingOperationInternal: #" + i + " "+operation.getFileName()+" priority="+operation.getPriority()+" isStory="+operation.isStory+" preFinished="+ operation.preFinished+" pauseAllNextOperations=" + pauseAllNextOperations + " max=" + max + " => skip");
                 continue;
+            } else if (!pauseAllNextOperations && i < max && isStalled(operation)) {
+                // A started operation without progress must not hold its slot; let the next one start and restart it.
+                long now = System.currentTimeMillis();
+                if (now - operation.lastStallRestartTime > 15000) {
+                    operation.lastStallRestartTime = now;
+                    operation.stallCheckTime = now;
+                    operation.restartStalled();
+                }
+                if (stalledSlots < baseMax) {
+                    max++;
+                    stalledSlots++;
+                }
+                hasActive = true;
+                tmpListOperations.add(operation);
             } else if (!pauseAllNextOperations && i < max) {
 //                if (BuildVars.DEBUG_PRIVATE_VERSION)
 //                    FileLog.d("{"+name+"}.checkLoadingOperationInternal: #" + i + " " +operation.getFileName()+" priority="+operation.getPriority()+" isStory="+operation.isStory+" preFinished="+ operation.preFinished+" pauseAllNextOperations=" + pauseAllNextOperations + " max=" + max + " => start");
+                hasActive = true;
                 tmpListOperations.add(operation);
                 activeCount++;
             } else {
@@ -147,6 +165,27 @@ public class FileLoaderPriorityQueue {
         for (int i = 0; i < tmpListOperations.size(); i++) {
             tmpListOperations.get(i).start();
         }
+        workerQueue.cancelRunnable(stallRecheckRunnable);
+        if (hasActive) {
+            workerQueue.postRunnable(stallRecheckRunnable, 5000);
+        }
+    }
+
+    private final Runnable stallRecheckRunnable = () -> checkLoadingOperations();
+
+    private static boolean isStalled(FileLoadOperation operation) {
+        if (!operation.wasStarted()) {
+            operation.stallCheckBytes = -1;
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        long bytes = operation.getProgressBytes();
+        if (operation.stallCheckBytes != bytes) {
+            operation.stallCheckBytes = bytes;
+            operation.stallCheckTime = now;
+            return false;
+        }
+        return now - operation.stallCheckTime > 8000;
     }
 
     public boolean remove(FileLoadOperation operation) {
