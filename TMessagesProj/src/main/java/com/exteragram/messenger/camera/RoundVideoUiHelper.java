@@ -14,8 +14,6 @@
 
 package com.exteragram.messenger.camera;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -38,7 +36,6 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Stories.recorder.DualCameraView;
-import org.telegram.ui.Stories.recorder.FlashViews;
 import org.telegram.ui.Stories.recorder.SliderView;
 import org.telegram.utils.recorder.round.RoundVideoSession;
 
@@ -108,11 +105,6 @@ public final class RoundVideoUiHelper {
         return new File(ApplicationLoader.getFilesDirFixed(), facing == RoundVideoSession.CameraFacing.FRONT ? "icthumb_front.jpg" : "icthumb_back.jpg");
     }
 
-    public static void applyFlashSettings(@NonNull FlashViews flashViews) {
-        flashViews.setWarmth(ExteraConfig.getFlashWarmth());
-        flashViews.setIntensity(ExteraConfig.getFlashIntensity());
-    }
-
     public static void addDebugOverlay(@NonNull ViewGroup parent, @NonNull DebugOverlayView.DataSource dataSource) {
         if (!DebugConfig.getDebugCameraMetrics()) {
             return;
@@ -165,7 +157,7 @@ public final class RoundVideoUiHelper {
             @NonNull ViewGroup container,
             @Nullable Theme.ResourcesProvider resourcesProvider,
             @NonNull View flashButton,
-            @NonNull FlashViews flashViews,
+            @NonNull Runnable onChanged,
             @Nullable Runnable onDismiss
     ) {
         return ItemOptions.makeOptions(container, resourcesProvider, flashButton)
@@ -174,7 +166,7 @@ public final class RoundVideoUiHelper {
                                 .setValue(ExteraConfig.getFlashWarmth())
                                 .setOnValueChange(v -> {
                                     ExteraConfig.setFlashWarmth(v);
-                                    flashViews.setWarmth(v);
+                                    onChanged.run();
                                 })
                 )
                 .addSpaceGap()
@@ -184,13 +176,12 @@ public final class RoundVideoUiHelper {
                                 .setValue(ExteraConfig.getFlashIntensity())
                                 .setOnValueChange(v -> {
                                     ExteraConfig.setFlashIntensity(v);
-                                    flashViews.setIntensity(v);
+                                    onChanged.run();
                                 })
                 )
                 .setOnDismiss(onDismiss)
                 .setDimAlpha(50)
-                .setGravity(Gravity.RIGHT)
-                .translate(dp(46), dp(4))
+                .setGravity(Gravity.LEFT)
                 .setBackgroundColor(0xbb1b1b1b)
                 .show();
     }

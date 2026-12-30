@@ -5234,7 +5234,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         /** The cell's place in the grid: its photo position with the camera and avatar cells before it. */
         private int gridPositionOf(int photoPosition) {
             int position = photoPosition;
-            if (needCamera && selectedAlbumEntry == galleryAlbumEntry && !noCameraPermissions) {
+            if (needCamera && selectedAlbumEntry == galleryAlbumEntry && !noCameraPermissions && !ExteraConfig.getHideCameraTile()) {
                 position++;
             }
             if (showAvatarConstructor) {
@@ -5298,7 +5298,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 addToSelectedPhotos(photoEntry, index);
                 int updateIndex = index;
                 if (PhotoAttachAdapter.this == cameraAttachAdapter) {
-                    if (adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry) {
+                    if (adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry && (!ExteraConfig.getHideCameraTile() || noCameraPermissions)) {
                         updateIndex++;
                     }
                     if (adapter.hasCameraSpaceRow && updateIndex >= itemsPerRow) {
@@ -5331,7 +5331,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     if (hasCameraSpaceRow && index > itemsPerRow) {
                         index--;
                     }
-                    if (needCamera && selectedAlbumEntry == galleryAlbumEntry) {
+                    if (needCamera && selectedAlbumEntry == galleryAlbumEntry && (!ExteraConfig.getHideCameraTile() || noCameraPermissions)) {
                         index--;
                     }
                     if (showAvatarConstructor) {
@@ -5353,7 +5353,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             if (hasCameraSpaceRow && position > itemsPerRow) {
                 position--;
             }
-            if (needCamera && selectedAlbumEntry == galleryAlbumEntry) {
+            if (needCamera && selectedAlbumEntry == galleryAlbumEntry && (!ExteraConfig.getHideCameraTile() || noCameraPermissions)) {
                 position--;
             }
             if (showAvatarConstructor) {
