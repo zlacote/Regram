@@ -3779,8 +3779,31 @@ public class MediaDataController extends BaseController {
         return updated;
     }
 
+    private void addSearchResultMessage(MessageObject m, SparseArray<MessageObject> previousById, HashSet<Integer> messageIds) {
+        if (previousById != null) {
+            MessageObject prev = previousById.get(m.getId());
+            if (prev != null) {
+                m.copyStableParams(prev);
+                m.mediaExists = prev.mediaExists;
+                m.attachPathExists = prev.attachPathExists;
+            }
+        }
+        m.isSavedFiltered = true;
+        searchResultMessages.add(m);
+        messageIds.add(m.getId());
+    }
+
     private void updateSearchResults() {
-        ArrayList<MessageObject> previousSearchResultMessages = new ArrayList<>(searchResultMessages);
+        SparseArray<MessageObject> previousById = null;
+        if (!searchResultMessages.isEmpty()) {
+            previousById = new SparseArray<>(searchResultMessages.size());
+            for (int i = 0, size = searchResultMessages.size(); i < size; ++i) {
+                MessageObject prev = searchResultMessages.get(i);
+                if (prev != null && previousById.indexOfKey(prev.getId()) < 0) {
+                    previousById.put(prev.getId(), prev);
+                }
+            }
+        }
         searchResultMessages.clear();
         HashSet<Integer> messageIds = new HashSet<>();
         for (int i = 0; i < searchServerResultMessages.size(); ++i) {
@@ -3789,21 +3812,7 @@ public class MediaDataController extends BaseController {
                 continue;
             }
             if ((!m.hasValidGroupId() || m.isPrimaryGroupMessage) && !messageIds.contains(m.getId())) {
-                MessageObject prev = null;
-                for (int j = 0; j < previousSearchResultMessages.size(); ++j) {
-                    if (previousSearchResultMessages.get(j).getId() == m.getId()) {
-                        prev = previousSearchResultMessages.get(j);
-                        break;
-                    }
-                }
-                if (prev != null) {
-                    m.copyStableParams(prev);
-                    m.mediaExists = prev.mediaExists;
-                    m.attachPathExists = prev.attachPathExists;
-                }
-                m.isSavedFiltered = true;
-                searchResultMessages.add(m);
-                messageIds.add(m.getId());
+                addSearchResultMessage(m, previousById, messageIds);
             }
         }
         for (int i = 0; i < searchLocalResultMessages.size(); ++i) {
@@ -3812,21 +3821,7 @@ public class MediaDataController extends BaseController {
                 continue;
             }
             if (!messageIds.contains(m.getId())) {
-                MessageObject prev = null;
-                for (int j = 0; j < previousSearchResultMessages.size(); ++j) {
-                    if (previousSearchResultMessages.get(j).getId() == m.getId()) {
-                        prev = previousSearchResultMessages.get(j);
-                        break;
-                    }
-                }
-                if (prev != null) {
-                    m.copyStableParams(prev);
-                    m.mediaExists = prev.mediaExists;
-                    m.attachPathExists = prev.attachPathExists;
-                }
-                m.isSavedFiltered = true;
-                searchResultMessages.add(m);
-                messageIds.add(m.getId());
+                addSearchResultMessage(m, previousById, messageIds);
             }
         }
     }
@@ -3996,7 +3991,8 @@ public class MediaDataController extends BaseController {
                 return;
             }
         }
-        final boolean isHashtag = query != null && (query.trim().startsWith("#") || query.trim().startsWith("$"));
+        String trimmedQuery = query != null ? query.trim() : null;
+        final boolean isHashtag = trimmedQuery != null && (trimmedQuery.startsWith("#") || trimmedQuery.startsWith("$"));
         if (messagesSearchEndReached[0] && !messagesSearchEndReached[1] && mergeDialogId != 0) {
             queryWithDialog = mergeDialogId;
         }
@@ -4036,7 +4032,7 @@ public class MediaDataController extends BaseController {
                 mergeReqId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                     if (lastMergeDialogId == mergeDialogId) {
                         mergeReqId = 0;
-                        if (response != null) {
+                        if (response instanceof TLGen_messages_Messages) {
                             TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                             messagesSearchEndReached[1] = res.messages.isEmpty();
                             int filteredCount = 0;
@@ -4161,7 +4157,7 @@ public class MediaDataController extends BaseController {
                     if (!jumpToMessage) {
                         loadingMoreSearchMessages = false;
                     }
-                    if (response != null) {
+                    if (response instanceof TLGen_messages_Messages) {
                         TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                         for (int a = 0; a < res.messages.size(); a++) {
                             TLRPC.Message message = res.messages.get(a);
@@ -4282,6 +4278,120 @@ public class MediaDataController extends BaseController {
     public final static int MEDIA_POLL = 8;
     public final static int MEDIA_TYPES_COUNT = 9;
 
+    private static TLGen_MessagesFilter createInputMediaFilter(int type) {
+        switch (type) {
+            case MEDIA_PHOTOVIDEO:
+                return new TLGen_MessagesFilter_inputMessagesFilterPhotoVideo();
+            case MEDIA_PHOTOS_ONLY:
+                return new TLGen_MessagesFilter_inputMessagesFilterPhotos();
+            case MEDIA_VIDEOS_ONLY:
+                return new TLGen_MessagesFilter_inputMessagesFilterVideo();
+            case MEDIA_FILE:
+                return new TLGen_MessagesFilter_inputMessagesFilterDocument();
+            case MEDIA_AUDIO:
+                return new TLGen_MessagesFilter_inputMessagesFilterRoundVoice();
+            case MEDIA_URL:
+                return new TLGen_MessagesFilter_inputMessagesFilterUrl();
+            case MEDIA_MUSIC:
+                return new TLGen_MessagesFilter_inputMessagesFilterMusic();
+            case MEDIA_POLL:
+                return new TLGen_MessagesFilter_inputMessagesFilterPoll();
+            case MEDIA_GIF:
+            default:
+                return new TLGen_MessagesFilter_inputMessagesFilterGif();
+        }
+    }
+
+    private static LongSparseArray<TLGen_User> buildUsersDict(ArrayList<TLGen_User> users) {
+        if (users == null || users.isEmpty()) {
+            return new LongSparseArray<>(0);
+        }
+        LongSparseArray<TLGen_User> usersDict = new LongSparseArray<>(users.size());
+        for (int a = 0, size = users.size(); a < size; a++) {
+            TLGen_User user = users.get(a);
+            if (user != null) {
+                usersDict.put(user.id, user);
+            }
+        }
+        return usersDict;
+    }
+
+    private static LongSparseArray<TLGen_Chat> buildChatsDict(ArrayList<TLGen_Chat> chats) {
+        if (chats == null || chats.isEmpty()) {
+            return new LongSparseArray<>(0);
+        }
+        LongSparseArray<TLGen_Chat> chatsDict = new LongSparseArray<>(chats.size());
+        for (int a = 0, size = chats.size(); a < size; a++) {
+            TLGen_Chat chat = chats.get(a);
+            if (chat != null) {
+                chatsDict.put(chat.id, chat);
+            }
+        }
+        return chatsDict;
+    }
+
+    private static void updateReplyMessageActionText(MessageObject messageObject) {
+        if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage) {
+            messageObject.generatePinMessageText(null, null);
+        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionGameScore) {
+            messageObject.generateGameMessageText(null);
+        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSent) {
+            messageObject.generatePaymentSentMessageText(null, false);
+        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSentMe) {
+            messageObject.generatePaymentSentMessageText(null, true);
+        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestedPostApproval) {
+            messageObject.generateSuggestionApprovalMessageText();
+        }
+    }
+
+    private static void closeQuietly(SQLiteCursor cursor) {
+        if (cursor != null) {
+            try {
+                cursor.dispose();
+            } catch (Exception ignore) {
+            }
+        }
+    }
+
+    private static void closeQuietly(SQLitePreparedStatement state) {
+        if (state != null) {
+            try {
+                state.dispose();
+            } catch (Exception ignore) {
+            }
+        }
+    }
+
+    private static void reuseQuietly(NativeByteBuffer data) {
+        if (data != null) {
+            try {
+                data.reuse();
+            } catch (Exception ignore) {
+            }
+        }
+    }
+
+    private static void cleanupQuietly(SerializedData data) {
+        if (data != null) {
+            try {
+                data.cleanup();
+            } catch (Exception ignore) {
+            }
+        }
+    }
+
+    private static void executeFastStepAndDispose(SQLiteDatabase db, String sql) throws SQLiteException {
+        SQLitePreparedStatement state = db.executeFast(sql);
+        try {
+            state.stepThis();
+        } finally {
+            closeQuietly(state);
+        }
+    }
+
+    private static String stripVariationSelector(String value) {
+        return value == null ? null : value.replace("\uFE0F", "");
+    }
 
     public void loadMedia(long dialogId, int count, int max_id, int min_id, int type, long topicId, int fromCache, int classGuid, int requestIndex, ReactionsLayoutInBubble.VisibleReaction tag, String query) {
         boolean isChannel = DialogObject.isChatDialog(dialogId) && ChatObject.isChannel(-dialogId, currentAccount);
@@ -4305,25 +4415,7 @@ public class MediaDataController extends BaseController {
                 req.saved_reaction.add(tag.toTLReaction());
             }
 
-            if (type == MEDIA_PHOTOVIDEO) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterPhotoVideo();
-            } else if (type == MEDIA_PHOTOS_ONLY) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterPhotos();
-            } else if (type == MEDIA_VIDEOS_ONLY) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterVideo();
-            } else if (type == MEDIA_FILE) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterDocument();
-            } else if (type == MEDIA_AUDIO) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterRoundVoice();
-            } else if (type == MEDIA_URL) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterUrl();
-            } else if (type == MEDIA_MUSIC) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterMusic();
-            } else if (type == MEDIA_GIF) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterGif();
-            } else if (type == MEDIA_POLL) {
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterPoll();
-            }
+            req.filter = createInputMediaFilter(type);
             if (!TextUtils.isEmpty(query)) {
                 req.q = query;
             } else {
@@ -4343,14 +4435,14 @@ public class MediaDataController extends BaseController {
                 return;
             }
             int reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
-                if (error == null) {
+                if (error == null && response instanceof TLGen_messages_Messages) {
                     TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                     getMessagesController().removeDeletedMessagesFromArray(dialogId, res.messages);
                     boolean topReached;
                     if (min_id != 0) {
                         topReached = res.messages.size() <= 1;
                     } else {
-                        topReached = res.messages.size() == 0;
+                        topReached = res.messages.isEmpty();
                     }
 
                     processLoadedMedia(res, dialogId, count, max_id, min_id, type, topicId, 0, classGuid, isChannel, topReached, requestIndex);
@@ -4362,11 +4454,11 @@ public class MediaDataController extends BaseController {
 
     public void getMediaCounts(long dialogId, long topicId, int classGuid) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLiteCursor cursor = null;
             try {
                 int[] counts = new int[]{-1, -1, -1, -1, -1, -1, -1, -1, -1};
                 int[] countsFinal = new int[]{-1, -1, -1, -1, -1, -1, -1, -1, -1};
                 int[] old = new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0};
-                SQLiteCursor cursor;
                 if (topicId != 0) {
                     cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT type, count, old FROM media_counts_topics WHERE uid = %d AND topic_id = %d", dialogId, topicId));
                 } else {
@@ -4379,7 +4471,8 @@ public class MediaDataController extends BaseController {
                         old[type] = cursor.intValue(2);
                     }
                 }
-                cursor.dispose();
+                closeQuietly(cursor);
+                cursor = null;
                 if (DialogObject.isEncryptedDialog(dialogId)) {
                     for (int a = 0; a < counts.length; a++) {
                         if (counts[a] == -1) {
@@ -4389,7 +4482,8 @@ public class MediaDataController extends BaseController {
                             } else {
                                 counts[a] = 0;
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                             putMediaCountDatabase(dialogId, topicId, a, counts[a]);
                         }
                     }
@@ -4413,25 +4507,7 @@ public class MediaDataController extends BaseController {
                             continue;
                         }
                         if (counts[a] == -1 || old[a] == 1) {
-                            if (a == MEDIA_PHOTOVIDEO) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterPhotoVideo());
-                            } else if (a == MEDIA_FILE) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterDocument());
-                            } else if (a == MEDIA_AUDIO) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterRoundVoice());
-                            } else if (a == MEDIA_URL) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterUrl());
-                            } else if (a == MEDIA_MUSIC) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterMusic());
-                            } else if (a == MEDIA_PHOTOS_ONLY) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterPhotos());
-                            } else if (a == MEDIA_VIDEOS_ONLY) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterVideo());
-                            } else if (a == MEDIA_POLL) {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterPoll());
-                            } else {
-                                req.filters.add(new TLGen_MessagesFilter_inputMessagesFilterGif());
-                            }
+                            req.filters.add(createInputMediaFilter(a));
                             if (counts[a] == -1) {
                                 missing = true;
                             } else if (old[a] == 1) {
@@ -4486,6 +4562,8 @@ public class MediaDataController extends BaseController {
                 }
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                closeQuietly(cursor);
             }
         });
     }
@@ -4689,8 +4767,8 @@ public class MediaDataController extends BaseController {
 
     private void putMediaCountDatabase(long uid, long topicId, int type, int count) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state2 = null;
             try {
-                SQLitePreparedStatement state2;
                 if (topicId != 0) {
                     state2 = getMessagesStorage().getDatabase().executeFast("REPLACE INTO media_counts_topics VALUES(?, ?, ?, ?, ?)");
                 } else {
@@ -4706,19 +4784,20 @@ public class MediaDataController extends BaseController {
                 state2.bindInteger(pointer++, count);
                 state2.bindInteger(pointer++, 0);
                 state2.step();
-                state2.dispose();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                closeQuietly(state2);
             }
         });
     }
 
     private void getMediaCountDatabase(long dialogId, long topicId, int type, int classGuid) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLiteCursor cursor = null;
             try {
                 int count = -1;
                 int old = 0;
-                SQLiteCursor cursor;
                 if (topicId != 0) {
                     cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT count, old FROM media_counts_topics WHERE uid = %d AND topic_id = %d AND type = %d LIMIT 1", dialogId, topicId, type));
                 } else {
@@ -4728,13 +4807,15 @@ public class MediaDataController extends BaseController {
                     count = cursor.intValue(0);
                     old = cursor.intValue(1);
                 }
-                cursor.dispose();
+                closeQuietly(cursor);
+                cursor = null;
                 if (count == -1 && DialogObject.isEncryptedDialog(dialogId)) {
                     cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT COUNT(mid) FROM media_v4 WHERE uid = %d AND type = %d LIMIT 1", dialogId, type));
                     if (cursor.next()) {
                         count = cursor.intValue(0);
                     }
-                    cursor.dispose();
+                    closeQuietly(cursor);
+                    cursor = null;
 
                     if (count != -1) {
                         putMediaCountDatabase(dialogId, topicId, type, count);
@@ -4743,6 +4824,8 @@ public class MediaDataController extends BaseController {
                 processLoadedMediaCount(count, dialogId, topicId, type, classGuid, true, old);
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                closeQuietly(cursor);
             }
         });
     }
@@ -4754,12 +4837,13 @@ public class MediaDataController extends BaseController {
                 boolean topReached = false;
                 final long selfId = getUserConfig().getClientUserId();
                 TLGen_messages_Messages_messages res = new TLGen_messages_Messages_messages();
+                SQLiteCursor cursor = null;
+                NativeByteBuffer data = null;
                 try {
                     ArrayList<Long> usersToLoad = new ArrayList<>();
                     ArrayList<Long> chatsToLoad = new ArrayList<>();
                     int countToLoad = count + 1;
 
-                    SQLiteCursor cursor;
                     SQLiteDatabase database = getMessagesStorage().getDatabase();
                     boolean isEnd = false;
                     boolean reverseMessages = false;
@@ -4774,7 +4858,8 @@ public class MediaDataController extends BaseController {
                             if (cursor.next()) {
                                 isEnd = cursor.intValue(0) == 1;
                             } else {
-                                cursor.dispose();
+                                closeQuietly(cursor);
+                                cursor = null;
                                 if (topicId != 0) {
                                     cursor = database.queryFinalized(String.format(Locale.US, "SELECT min(mid) FROM media_topics WHERE uid = %d AND topic_id = %d AND type = %d AND mid > 0", uid, topicId, type));
                                 } else {
@@ -4783,34 +4868,38 @@ public class MediaDataController extends BaseController {
                                 if (cursor.next()) {
                                     int mid = cursor.intValue(0);
                                     if (mid != 0) {
-                                        SQLitePreparedStatement state;
-                                        if (topicId != 0) {
-                                            state = database.executeFast("REPLACE INTO media_holes_topics VALUES(?, ?, ?, ?, ?)");
-                                        } else {
-                                            state = database.executeFast("REPLACE INTO media_holes_v2 VALUES(?, ?, ?, ?)");
+                                        SQLitePreparedStatement state = null;
+                                        try {
+                                            if (topicId != 0) {
+                                                state = database.executeFast("REPLACE INTO media_holes_topics VALUES(?, ?, ?, ?, ?)");
+                                            } else {
+                                                state = database.executeFast("REPLACE INTO media_holes_v2 VALUES(?, ?, ?, ?)");
+                                            }
+                                            int pointer = 1;
+                                            state.requery();
+                                            state.bindLong(pointer++, uid);
+                                            if (topicId != 0) {
+                                                state.bindLong(pointer++, topicId);
+                                            }
+                                            state.bindInteger(pointer++, type);
+                                            state.bindInteger(pointer++, 0);
+                                            state.bindInteger(pointer++, mid);
+                                            state.step();
+                                        } finally {
+                                            closeQuietly(state);
                                         }
-                                        int pointer = 1;
-                                        state.requery();
-                                        state.bindLong(pointer++, uid);
-                                        if (topicId != 0) {
-                                            state.bindLong(pointer++, topicId);
-                                        }
-                                        state.bindInteger(pointer++, type);
-                                        state.bindInteger(pointer++, 0);
-                                        state.bindInteger(pointer++, mid);
-                                        state.step();
-                                        state.dispose();
                                     }
                                 }
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                         }
 
                         String beforeWhere = "";
                         String afterWhere = "";
 
                         if (tag != null) {
-                            long taghash = 0;
+                            long taghash;
                             if (!TextUtils.isEmpty(tag.emojicon)) {
                                 taghash = tag.emojicon.hashCode();
                             } else {
@@ -4822,17 +4911,16 @@ public class MediaDataController extends BaseController {
 
                         int holeMessageId = 0;
                         if (max_id != 0) {
-                            int startHole = 0;
                             if (topicId != 0) {
                                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT start, end FROM media_holes_topics WHERE uid = %d AND topic_id = %d AND type = %d AND start <= %d ORDER BY end DESC LIMIT 1", uid, topicId, type, max_id));
                             } else {
                                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT start, end FROM media_holes_v2 WHERE uid = %d AND type = %d AND start <= %d ORDER BY end DESC LIMIT 1", uid, type, max_id));
                             }
                             if (cursor.next()) {
-                                startHole = cursor.intValue(0);
                                 holeMessageId = cursor.intValue(1);
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
 
                             if (topicId != 0) {
                                 if (holeMessageId > 1) {
@@ -4858,9 +4946,9 @@ public class MediaDataController extends BaseController {
                             }
                             if (cursor.next()) {
                                 startHole = cursor.intValue(0);
-                                holeMessageId = cursor.intValue(1);
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                             reverseMessages = true;
                             if (topicId != 0) {
                                 if (startHole > 1) {
@@ -4886,7 +4974,8 @@ public class MediaDataController extends BaseController {
                             if (cursor.next()) {
                                 holeMessageId = cursor.intValue(0);
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                             if (topicId != 0) {
                                 if (holeMessageId > 1) {
                                     cursor = database.queryFinalized(String.format(Locale.US, "SELECT m.data, m.mid FROM media_topics m %s WHERE %s m.uid = %d AND m.topic_id = %d AND +m.mid >= %d AND m.type = %d ORDER BY m.date DESC, m.mid DESC LIMIT %d", beforeWhere, afterWhere, uid, topicId, holeMessageId, type, countToLoad));
@@ -4924,30 +5013,37 @@ public class MediaDataController extends BaseController {
 
 
                     HashSet<Long> groupsToLoad = tag != null ? new HashSet<>() : null;
+                    final boolean encryptedDialog = DialogObject.isEncryptedDialog(uid);
                     while (cursor.next()) {
-                        NativeByteBuffer data = cursor.byteBufferValue(0);
+                        data = cursor.byteBufferValue(0);
                         if (data != null) {
                             TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                            message.readAttachPath(data, selfId);
+                            if (message != null) {
+                                message.readAttachPath(data, selfId);
+                            }
                             data.reuse();
+                            data = null;
+                            if (message == null) {
+                                continue;
+                            }
                             message.id = cursor.intValue(1);
                             message.dialog_id = uid;
-                            if (DialogObject.isEncryptedDialog(uid)) {
+                            if (encryptedDialog) {
                                 message.random_id = cursor.longValue(2);
                             }
                             if (message.grouped_id != 0 && groupsToLoad != null) {
                                 groupsToLoad.add(message.grouped_id);
                             }
-                            if (reverseMessages) {
-                                res.messages.add(0, message);
-                            } else {
-                                res.messages.add(message);
-                            }
+                            res.messages.add(message);
 
                             MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null);
                         }
                     }
-                    cursor.dispose();
+                    closeQuietly(cursor);
+                    cursor = null;
+                    if (reverseMessages && res.messages.size() > 1) {
+                        Collections.reverse(res.messages);
+                    }
 
                     if (tag != null && !groupsToLoad.isEmpty()) {
                         for (long grouped_id : groupsToLoad) {
@@ -4963,21 +5059,26 @@ public class MediaDataController extends BaseController {
                             ArrayList<TLRPC.Message> groupMessages = new ArrayList<>();
                             while (cursor.next()) {
                                 int id = cursor.intValue(1);
-                                NativeByteBuffer data = cursor.byteBufferValue(0);
+                                data = cursor.byteBufferValue(0);
                                 if (data == null) continue;
                                 TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                                message.readAttachPath(data, selfId);
+                                if (message != null) {
+                                    message.readAttachPath(data, selfId);
+                                }
                                 data.reuse();
+                                data = null;
+                                if (message == null) continue;
                                 message.id = id;
                                 message.dialog_id = uid;
                                 groupMessages.add(message);
                                 MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null);
                             }
+                            closeQuietly(cursor);
+                            cursor = null;
                             if (reverseMessages)
                                 Collections.reverse(groupMessages);
                             res.messages.remove(index);
                             res.messages.addAll(index, groupMessages);
-                            cursor.dispose();
                         }
                     }
 
@@ -5002,6 +5103,8 @@ public class MediaDataController extends BaseController {
                     res.users.clear();
                     FileLog.e(e);
                 } finally {
+                    reuseQuietly(data);
+                    closeQuietly(cursor);
                     Runnable task = this;
                     AndroidUtilities.runOnUIThread(() -> getMessagesStorage().completeTaskForGuid(task, classGuid));
                     processLoadedMedia(res, uid, count, max_id, min_id, type, topicId, fromCache, classGuid, isChannel, topReached, requestIndex);
@@ -5015,6 +5118,10 @@ public class MediaDataController extends BaseController {
 
     private void putMediaDatabase(long uid, long topicId, int type, ArrayList<TLRPC.Message> messages, int max_id, int min_id, boolean topReached) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state2 = null;
+            NativeByteBuffer data = null;
+            boolean inDbTransaction = false;
+            SQLiteDatabase db = getMessagesStorage().getDatabase();
             try {
                 if (min_id == 0 && (messages.isEmpty() || topReached)) {
                     getMessagesStorage().doneHolesInMedia(uid, max_id, type, topicId);
@@ -5022,19 +5129,19 @@ public class MediaDataController extends BaseController {
                         return;
                     }
                 }
-                getMessagesStorage().getDatabase().beginTransaction();
-                SQLitePreparedStatement state2;
+                db.beginTransaction();
+                inDbTransaction = true;
                 if (topicId != 0) {
-                    state2 = getMessagesStorage().getDatabase().executeFast("REPLACE INTO media_topics VALUES(?, ?, ?, ?, ?, ?)");
+                    state2 = db.executeFast("REPLACE INTO media_topics VALUES(?, ?, ?, ?, ?, ?)");
                 } else {
-                    state2 = getMessagesStorage().getDatabase().executeFast("REPLACE INTO media_v4 VALUES(?, ?, ?, ?, ?)");
+                    state2 = db.executeFast("REPLACE INTO media_v4 VALUES(?, ?, ?, ?, ?)");
                 }
 
                 for (TLRPC.Message message : messages) {
                     if (canAddMessageToMedia(message)) {
                         state2.requery();
                         MessageObject.normalizeFlags(message);
-                        NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
+                        data = new NativeByteBuffer(message.getObjectSize());
                         message.serializeToStream(data);
                         int pointer = 1;
                         state2.bindInteger(pointer++, message.id);
@@ -5047,9 +5154,11 @@ public class MediaDataController extends BaseController {
                         state2.bindByteBuffer(pointer++, data);
                         state2.step();
                         data.reuse();
+                        data = null;
                     }
                 }
-                state2.dispose();
+                closeQuietly(state2);
+                state2 = null;
                 if (!topReached || max_id != 0 || min_id != 0) {
                     int minId = (topReached && min_id == 0) ? 1 : messages.get(messages.size() - 1).id;
                     if (min_id != 0) {
@@ -5060,9 +5169,14 @@ public class MediaDataController extends BaseController {
                         getMessagesStorage().closeHolesInMedia(uid, minId, Integer.MAX_VALUE, type, topicId);
                     }
                 }
-                getMessagesStorage().getDatabase().commitTransaction();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                reuseQuietly(data);
+                closeQuietly(state2);
+                if (inDbTransaction) {
+                    db.commitTransaction();
+                }
             }
         });
     }
@@ -5071,20 +5185,23 @@ public class MediaDataController extends BaseController {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             ArrayList<MessageObject> arrayListBegin = new ArrayList<>();
             ArrayList<MessageObject> arrayListEnd = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            NativeByteBuffer data = null;
             try {
+                final long selfUserId = getUserConfig().clientUserId;
+                final boolean encryptedDialog = DialogObject.isEncryptedDialog(dialogId);
                 for (int a = 0; a < 2; a++) {
                     ArrayList<MessageObject> arrayList = a == 0 ? arrayListBegin : arrayListEnd;
-                    SQLiteCursor cursor;
                     if (topicId != 0) {
                         cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_topics WHERE uid = %d AND topic_id = %d AND +mid %s %d AND type = %d ORDER BY date DESC, mid DESC LIMIT 1000", dialogId, topicId, a == 0 ? "<" : ">", a == 0 ? maxId : minId, MEDIA_MUSIC));
                     } else if (a == 0) {
-                        if (!DialogObject.isEncryptedDialog(dialogId)) {
+                        if (!encryptedDialog) {
                             cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid < %d AND type = %d ORDER BY date DESC, mid DESC LIMIT 1000", dialogId, maxId, MEDIA_MUSIC));
                         } else {
                             cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid > %d AND type = %d ORDER BY date DESC, mid DESC LIMIT 1000", dialogId, maxId, MEDIA_MUSIC));
                         }
                     } else {
-                        if (!DialogObject.isEncryptedDialog(dialogId)) {
+                        if (!encryptedDialog) {
                             cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid > %d AND type = %d ORDER BY date DESC, mid DESC LIMIT 1000", dialogId, minId, MEDIA_MUSIC));
                         } else {
                             cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid < %d AND type = %d ORDER BY date DESC, mid DESC LIMIT 1000", dialogId, minId, MEDIA_MUSIC));
@@ -5092,22 +5209,32 @@ public class MediaDataController extends BaseController {
                     }
 
                     while (cursor.next()) {
-                        NativeByteBuffer data = cursor.byteBufferValue(0);
+                        data = cursor.byteBufferValue(0);
                         if (data != null) {
                             TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                            message.readAttachPath(data, getUserConfig().clientUserId);
-                            data.reuse();
-                            if (MessageObject.isMusicMessage(message)) {
-                                message.id = cursor.intValue(1);
-                                message.dialog_id = dialogId;
-                                arrayList.add(0, new MessageObject(currentAccount, message, false, true));
+                            if (message != null) {
+                                message.readAttachPath(data, selfUserId);
+                                if (MessageObject.isMusicMessage(message)) {
+                                    message.id = cursor.intValue(1);
+                                    message.dialog_id = dialogId;
+                                    arrayList.add(new MessageObject(currentAccount, message, false, true));
+                                }
                             }
+                            data.reuse();
+                            data = null;
                         }
                     }
-                    cursor.dispose();
+                    closeQuietly(cursor);
+                    cursor = null;
+                    if (arrayList.size() > 1) {
+                        Collections.reverse(arrayList);
+                    }
                 }
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                reuseQuietly(data);
+                closeQuietly(cursor);
             }
             AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.musicDidLoad, dialogId, arrayListBegin, arrayListEnd, topicId));
         });
@@ -5121,9 +5248,7 @@ public class MediaDataController extends BaseController {
     boolean loaded;
     boolean loading;
 
-    private static Paint roundPaint, erasePaint;
-    private static RectF bitmapRect;
-    private static Path roundPath;
+    private static final Comparator<TLGen_TopPeer> topPeerComparator = (lhs, rhs) -> Double.compare(rhs.rating, lhs.rating);
 
     public void buildShortcuts() {
         if (Build.VERSION.SDK_INT < 23) {
@@ -5235,6 +5360,11 @@ public class MediaDataController extends BaseController {
                 HashSet<String> category = new HashSet<>(1);
                 category.add(SHORTCUT_CATEGORY);
 
+                Paint localRoundPaint = null;
+                Paint localErasePaint = null;
+                RectF localBitmapRect = null;
+                Path localRoundPath = null;
+
                 for (int a = 0; a < hintsFinal.size(); a++) {
                     Intent shortcutIntent = new Intent(ApplicationLoader.applicationContext, OpenChatReceiver.class);
                     TLGen_TopPeer hint = hintsFinal.get(a);
@@ -5278,28 +5408,28 @@ public class MediaDataController extends BaseController {
                     if (photo != null) {
                         try {
                             File path = getFileLoader().getPathToAttach(photo, true);
-                            bitmap = BitmapFactory.decodeFile(path.toString());
-                            if (bitmap != null) {
+                            Bitmap decoded = BitmapFactory.decodeFile(path.toString());
+                            if (decoded != null) {
                                 int size = dp(48);
                                 Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
                                 Canvas canvas = new Canvas(result);
-                                if (roundPaint == null) {
-                                    roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-                                    bitmapRect = new RectF();
-                                    erasePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                                    erasePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-                                    roundPath = new Path();
-                                    roundPath.addCircle(size / 2, size / 2, size / 2 - dp(2), Path.Direction.CW);
-                                    roundPath.toggleInverseFillType();
+                                if (localRoundPaint == null) {
+                                    localRoundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                                    localBitmapRect = new RectF(dp(2), dp(2), dp(46), dp(46));
+                                    localErasePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                                    localErasePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+                                    localRoundPath = new Path();
+                                    localRoundPath.addCircle(size / 2, size / 2, size / 2 - dp(2), Path.Direction.CW);
+                                    localRoundPath.toggleInverseFillType();
                                 }
-                                bitmapRect.set(dp(2), dp(2), dp(46), dp(46));
-                                canvas.drawBitmap(bitmap, null, bitmapRect, roundPaint);
-                                canvas.drawPath(roundPath, erasePaint);
+                                canvas.drawBitmap(decoded, null, localBitmapRect, localRoundPaint);
+                                canvas.drawPath(localRoundPath, localErasePaint);
                                 try {
                                     canvas.setBitmap(null);
                                 } catch (Exception ignore) {
 
                                 }
+                                decoded.recycle();
                                 bitmap = result;
                             }
                         } catch (Throwable e) {
@@ -5366,10 +5496,11 @@ public class MediaDataController extends BaseController {
                 ArrayList<TLGen_User> users = new ArrayList<>();
                 ArrayList<TLGen_Chat> chats = new ArrayList<>();
                 long selfUserId = getUserConfig().getClientUserId();
+                SQLiteCursor cursor = null;
                 try {
                     ArrayList<Long> usersToLoad = new ArrayList<>();
                     ArrayList<Long> chatsToLoad = new ArrayList<>();
-                    SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did, type, rating FROM chat_hints WHERE 1 ORDER BY rating DESC");
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did, type, rating FROM chat_hints WHERE 1 ORDER BY rating DESC");
                     while (cursor.next()) {
                         long did = cursor.longValue(0);
                         if (did == selfUserId) {
@@ -5397,7 +5528,8 @@ public class MediaDataController extends BaseController {
                             guestsBotsNew.add(peer);
                         }
                     }
-                    cursor.dispose();
+                    closeQuietly(cursor);
+                    cursor = null;
                     if (!usersToLoad.isEmpty()) {
                         getMessagesStorage().getUsersInternal(usersToLoad, users);
                     }
@@ -5425,6 +5557,9 @@ public class MediaDataController extends BaseController {
                     });
                 } catch (Exception e) {
                     FileLog.e(e);
+                    AndroidUtilities.runOnUIThread(() -> loading = false);
+                } finally {
+                    closeQuietly(cursor);
                 }
             });
             loaded = true;
@@ -5442,6 +5577,7 @@ public class MediaDataController extends BaseController {
             req.offset = 0;
             req.limit = 20;
             getConnectionsManager().sendRequestTyped(req, AndroidUtilities::runOnUIThread, (response, error) -> {
+                loading = false;
                 if (response instanceof TLGen_contacts_TopPeers_topPeers) {
                     TLGen_contacts_TopPeers_topPeers topPeers = (TLGen_contacts_TopPeers_topPeers) response;
                     getMessagesController().putUsers(topPeers.users, false);
@@ -5479,12 +5615,16 @@ public class MediaDataController extends BaseController {
                     getNotificationCenter().postNotificationName(NotificationCenter.reloadGuestBotHints);
                     getNotificationCenter().postNotificationName(NotificationCenter.reloadWebappsHints);
                     getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                        SQLitePreparedStatement state = null;
+                        boolean inDbTransaction = false;
+                        SQLiteDatabase db = getMessagesStorage().getDatabase();
                         try {
-                            getMessagesStorage().getDatabase().executeFast("DELETE FROM chat_hints WHERE 1").stepThis().dispose();
-                            getMessagesStorage().getDatabase().beginTransaction();
+                            executeFastStepAndDispose(db, "DELETE FROM chat_hints WHERE 1");
+                            db.beginTransaction();
+                            inDbTransaction = true;
                             getMessagesStorage().putUsersAndChats(topPeers.users, topPeers.chats, false, false);
 
-                            SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO chat_hints VALUES(?, ?, ?, ?)");
+                            state = db.executeFast("REPLACE INTO chat_hints VALUES(?, ?, ?, ?)");
                             for (int a = 0; a < topPeers.categories.size(); a++) {
                                 int type;
                                 TLGen_TopPeerCategoryPeers category = topPeers.categories.get(a);
@@ -5508,9 +5648,10 @@ public class MediaDataController extends BaseController {
                                 }
                             }
 
-                            state.dispose();
-
-                            getMessagesStorage().getDatabase().commitTransaction();
+                            closeQuietly(state);
+                            state = null;
+                            db.commitTransaction();
+                            inDbTransaction = false;
                             AndroidUtilities.runOnUIThread(() -> {
                                 getUserConfig().suggestContacts = true;
                                 getUserConfig().lastHintsSyncTime = (int) (System.currentTimeMillis() / 1000);
@@ -5518,6 +5659,11 @@ public class MediaDataController extends BaseController {
                             });
                         } catch (Exception e) {
                             FileLog.e(e);
+                        } finally {
+                            closeQuietly(state);
+                            if (inDbTransaction) {
+                                db.commitTransaction();
+                            }
                         }
                     });
                 } else if (response instanceof TLGen_contacts_TopPeers_topPeersDisabled) {
@@ -5541,7 +5687,7 @@ public class MediaDataController extends BaseController {
         getNotificationCenter().postNotificationName(NotificationCenter.reloadWebappsHints);
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             try {
-                getMessagesStorage().getDatabase().executeFast("DELETE FROM chat_hints WHERE 1").stepThis().dispose();
+                executeFastStepAndDispose(getMessagesStorage().getDatabase(), "DELETE FROM chat_hints WHERE 1");
             } catch (Exception ignore) {
 
             }
@@ -5586,14 +5732,7 @@ public class MediaDataController extends BaseController {
             topPeers.add(peer);
         }
         peer.rating += Math.exp(dt / getMessagesController().ratingDecay);
-        Collections.sort(topPeers, (lhs, rhs) -> {
-            if (lhs.rating > rhs.rating) {
-                return -1;
-            } else if (lhs.rating < rhs.rating) {
-                return 1;
-            }
-            return 0;
-        });
+        Collections.sort(topPeers, topPeerComparator);
         if (topPeers.size() > 20) {
             topPeers.remove(topPeers.size() - 1);
         }
@@ -5627,14 +5766,7 @@ public class MediaDataController extends BaseController {
             webapps.add(peer);
         }
         peer.rating += Math.exp(dt / getMessagesController().ratingDecay);
-        Collections.sort(webapps, (lhs, rhs) -> {
-            if (lhs.rating > rhs.rating) {
-                return -1;
-            } else if (lhs.rating < rhs.rating) {
-                return 1;
-            }
-            return 0;
-        });
+        Collections.sort(webapps, topPeerComparator);
         if (webapps.size() > 20) {
             webapps.remove(webapps.size() - 1);
         }
@@ -5651,12 +5783,15 @@ public class MediaDataController extends BaseController {
         for (int a = 0; a < topPeers.size(); a++) {
             if (topPeers.get(a).peer.user_id == dialogId) {
                 topPeers.remove(a);
-                TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
-                req.category = TLGen_TopPeerCategory.topPeerCategoryBotsInline;
-                req.peer = getMessagesController().getInputPeer(dialogId);
-                getConnectionsManager().sendRequest(req, (response, error) -> {
+                TLGen_InputPeer peer = getMessagesController().getInputPeer(dialogId);
+                if (peer != null) {
+                    TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
+                    req.category = TLGen_TopPeerCategory.topPeerCategoryBotsInline;
+                    req.peer = peer;
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
 
-                });
+                    });
+                }
                 deletePeer(dialogId, guest ? TOP_PEER_TYPE_BOT_GUEST : TOP_PEER_TYPE_BOT_INLINE);
                 getNotificationCenter().postNotificationName(guest ? NotificationCenter.reloadGuestBotHints : NotificationCenter.reloadInlineHints);
                 return;
@@ -5668,12 +5803,15 @@ public class MediaDataController extends BaseController {
         for (int a = 0; a < webapps.size(); a++) {
             if (webapps.get(a).peer.user_id == dialogId) {
                 webapps.remove(a);
-                TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
-                req.category = TLGen_TopPeerCategory.topPeerCategoryBotsApp;
-                req.peer = getMessagesController().getInputPeer(dialogId);
-                getConnectionsManager().sendRequest(req, (response, error) -> {
+                TLGen_InputPeer peer = getMessagesController().getInputPeer(dialogId);
+                if (peer != null) {
+                    TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
+                    req.category = TLGen_TopPeerCategory.topPeerCategoryBotsApp;
+                    req.peer = peer;
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
 
-                });
+                    });
+                }
                 deletePeer(dialogId, 2);
                 getNotificationCenter().postNotificationName(NotificationCenter.reloadWebappsHints);
                 return;
@@ -5695,13 +5833,16 @@ public class MediaDataController extends BaseController {
             if (hints.get(a).peer.user_id == uid) {
                 hints.remove(a);
                 getNotificationCenter().postNotificationName(NotificationCenter.reloadHints);
-                TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
-                req.category = TLGen_TopPeerCategory.topPeerCategoryCorrespondents;
-                req.peer = getMessagesController().getInputPeer(uid);
+                TLGen_InputPeer peer = getMessagesController().getInputPeer(uid);
                 deletePeer(uid, 0);
-                getConnectionsManager().sendRequest(req, (response, error) -> {
+                if (peer != null) {
+                    TLMethod_contacts_resetTopPeerRating req = new TLMethod_contacts_resetTopPeerRating();
+                    req.category = TLGen_TopPeerCategory.topPeerCategoryCorrespondents;
+                    req.peer = peer;
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
 
-                });
+                    });
+                }
                 return;
             }
         }
@@ -5752,14 +5893,7 @@ public class MediaDataController extends BaseController {
                     hints.add(peer);
                 }
                 peer.rating += Math.exp(dtFinal / getMessagesController().ratingDecay);
-                Collections.sort(hints, (lhs, rhs) -> {
-                    if (lhs.rating > rhs.rating) {
-                        return -1;
-                    } else if (lhs.rating < rhs.rating) {
-                        return 1;
-                    }
-                    return 0;
-                });
+                Collections.sort(hints, topPeerComparator);
 
                 savePeer(dialogId, 0, peer.rating);
 
@@ -5788,7 +5922,7 @@ public class MediaDataController extends BaseController {
     private void deletePeer(long dialogId, int type) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             try {
-                getMessagesStorage().getDatabase().executeFast(String.format(Locale.US, "DELETE FROM chat_hints WHERE did = %d AND type = %d", dialogId, type)).stepThis().dispose();
+                executeFastStepAndDispose(getMessagesStorage().getDatabase(), String.format(Locale.US, "DELETE FROM chat_hints WHERE did = %d AND type = %d", dialogId, type));
             } catch (Exception e) {
                 FileLog.e(e);
             }
@@ -6050,7 +6184,9 @@ public class MediaDataController extends BaseController {
                 ShortcutManagerCompat.removeDynamicShortcuts(ApplicationLoader.applicationContext, arrayList);
                 if (Build.VERSION.SDK_INT >= 30) {
                     ShortcutManager shortcutManager = ApplicationLoader.applicationContext.getSystemService(ShortcutManager.class);
-                    shortcutManager.removeLongLivedShortcuts(arrayList);
+                    if (shortcutManager != null) {
+                        shortcutManager.removeLongLivedShortcuts(arrayList);
+                    }
                 }
             } else {
                 TLGen_User user = null;
@@ -6105,9 +6241,11 @@ public class MediaDataController extends BaseController {
             String idPrefix = type == SHORTCUT_TYPE_USER_OR_CHAT ? "sdid_" : "bdid_";
             String id = idPrefix + dialogId;
             List<ShortcutInfoCompat> shortcuts = ShortcutManagerCompat.getShortcuts(ApplicationLoader.applicationContext, ShortcutManagerCompat.FLAG_MATCH_PINNED);
-            for (int i = 0; i < shortcuts.size(); i++) {
-                if (shortcuts.get(i).getId().equals(id)) {
-                    return true;
+            if (shortcuts != null) {
+                for (int i = 0; i < shortcuts.size(); i++) {
+                    if (shortcuts.get(i).getId().equals(id)) {
+                        return true;
+                    }
                 }
             }
         }
@@ -6134,9 +6272,13 @@ public class MediaDataController extends BaseController {
         if (loadingPinnedMessages.indexOfKey(dialogId) >= 0) {
             return;
         }
+        TLGen_InputPeer peer = getMessagesController().getInputPeer(dialogId);
+        if (peer == null) {
+            return;
+        }
         loadingPinnedMessages.put(dialogId, true);
         TLMethod_messages_search req = new TLMethod_messages_search();
-        req.peer = getMessagesController().getInputPeer(dialogId);
+        req.peer = peer;
         req.limit = 40;
         req.offset_id = maxId;
         req.q = "";
@@ -6148,16 +6290,8 @@ public class MediaDataController extends BaseController {
             boolean endReached;
             if (response instanceof TLGen_messages_Messages) {
                 TLGen_messages_Messages res = (TLGen_messages_Messages) response;
-                LongSparseArray<TLGen_User> usersDict = new LongSparseArray<>();
-                for (int a = 0; a < res.users.size(); a++) {
-                    TLGen_User user = res.users.get(a);
-                    usersDict.put(user.id, user);
-                }
-                LongSparseArray<TLGen_Chat> chatsDict = new LongSparseArray<>();
-                for (int a = 0; a < res.chats.size(); a++) {
-                    TLGen_Chat chat = res.chats.get(a);
-                    chatsDict.put(chat.id, chat);
-                }
+                LongSparseArray<TLGen_User> usersDict = buildUsersDict(res.users);
+                LongSparseArray<TLGen_Chat> chatsDict = buildChatsDict(res.chats);
                 getMessagesStorage().putUsersAndChats(res.users, res.chats, true, true);
                 getMessagesController().putUsers(res.users, false);
                 getMessagesController().putChats(res.chats, false);
@@ -6196,22 +6330,14 @@ public class MediaDataController extends BaseController {
     }
 
     private ArrayList<MessageObject> loadPinnedMessageInternal(long dialogId, long channelId, ArrayList<Integer> mids, boolean returnValue) {
+        if (mids == null || mids.isEmpty()) {
+            return null;
+        }
+        SQLiteCursor cursor = null;
+        NativeByteBuffer data = null;
         try {
             ArrayList<Integer> midsCopy = new ArrayList<>(mids);
-            CharSequence longIds;
-            if (channelId != 0) {
-                StringBuilder builder = new StringBuilder();
-                for (int a = 0, N = mids.size(); a < N; a++) {
-                    Integer messageId = mids.get(a);
-                    if (builder.length() != 0) {
-                        builder.append(",");
-                    }
-                    builder.append(messageId);
-                }
-                longIds = builder;
-            } else {
-                longIds = TextUtils.join(",", mids);
-            }
+            String longIds = TextUtils.join(",", mids);
 
             ArrayList<TLRPC.Message> results = new ArrayList<>();
             ArrayList<TLGen_User> users = new ArrayList<>();
@@ -6221,12 +6347,12 @@ public class MediaDataController extends BaseController {
 
             long selfUserId = getUserConfig().clientUserId;
 
-            SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date FROM messages_v2 WHERE mid IN (%s) AND uid = %d", longIds, dialogId));
+            cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date FROM messages_v2 WHERE mid IN (%s) AND uid = %d", longIds, dialogId));
             while (cursor.next()) {
-                NativeByteBuffer data = cursor.byteBufferValue(0);
+                data = cursor.byteBufferValue(0);
                 if (data != null) {
                     TLRPC.Message result = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                    if (!(result.action instanceof TLGen_MessageAction_messageActionHistoryClear)) {
+                    if (result != null && !(result.action instanceof TLGen_MessageAction_messageActionHistoryClear)) {
                         result.readAttachPath(data, selfUserId);
                         result.id = cursor.intValue(1);
                         result.date = cursor.intValue(2);
@@ -6236,17 +6362,19 @@ public class MediaDataController extends BaseController {
                         midsCopy.remove((Integer) result.id);
                     }
                     data.reuse();
+                    data = null;
                 }
             }
-            cursor.dispose();
+            closeQuietly(cursor);
+            cursor = null;
 
             if (!midsCopy.isEmpty()) {
                 cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data FROM chat_pinned_v2 WHERE uid = %d AND mid IN (%s)", dialogId, TextUtils.join(",", midsCopy)));
                 while (cursor.next()) {
-                    NativeByteBuffer data = cursor.byteBufferValue(0);
+                    data = cursor.byteBufferValue(0);
                     if (data != null) {
                         TLRPC.Message result = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                        if (!(result.action instanceof TLGen_MessageAction_messageActionHistoryClear)) {
+                        if (result != null && !(result.action instanceof TLGen_MessageAction_messageActionHistoryClear)) {
                             result.readAttachPath(data, selfUserId);
                             result.dialog_id = dialogId;
                             MessagesStorage.addUsersAndChatsFromMessage(result, usersToLoad, chatsToLoad, null);
@@ -6254,9 +6382,11 @@ public class MediaDataController extends BaseController {
                             midsCopy.remove((Integer) result.id);
                         }
                         data.reuse();
+                        data = null;
                     }
                 }
-                cursor.dispose();
+                closeQuietly(cursor);
+                cursor = null;
             }
 
             if (!midsCopy.isEmpty()) {
@@ -6319,23 +6449,30 @@ public class MediaDataController extends BaseController {
             }
         } catch (Exception e) {
             FileLog.e(e);
+        } finally {
+            reuseQuietly(data);
+            closeQuietly(cursor);
         }
         return null;
     }
 
     private void savePinnedMessages(long dialogId, ArrayList<TLRPC.Message> arrayList) {
-        if (arrayList.isEmpty()) {
+        if (arrayList == null || arrayList.isEmpty()) {
             return;
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state = null;
+            NativeByteBuffer data = null;
+            boolean inDbTransaction = false;
+            SQLiteDatabase db = getMessagesStorage().getDatabase();
             try {
-                getMessagesStorage().getDatabase().beginTransaction();
-                //SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE chat_pinned_v2 SET data = ? WHERE uid = ? AND mid = ?");
-                SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO chat_pinned_v2 VALUES(?, ?, ?)");
+                db.beginTransaction();
+                inDbTransaction = true;
+                state = db.executeFast("REPLACE INTO chat_pinned_v2 VALUES(?, ?, ?)");
                 for (int a = 0, N = arrayList.size(); a < N; a++) {
                     TLRPC.Message message = arrayList.get(a);
                     MessageObject.normalizeFlags(message);
-                    NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
+                    data = new NativeByteBuffer(message.getObjectSize());
                     message.serializeToStream(data);
                     state.requery();
                     state.bindLong(1, dialogId);
@@ -6343,11 +6480,16 @@ public class MediaDataController extends BaseController {
                     state.bindByteBuffer(3, data);
                     state.step();
                     data.reuse();
+                    data = null;
                 }
-                state.dispose();
-                getMessagesStorage().getDatabase().commitTransaction();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                reuseQuietly(data);
+                closeQuietly(state);
+                if (inDbTransaction) {
+                    db.commitTransaction();
+                }
             }
         });
     }
@@ -6356,16 +6498,8 @@ public class MediaDataController extends BaseController {
         if (results.isEmpty()) {
             return null;
         }
-        LongSparseArray<TLGen_User> usersDict = new LongSparseArray<>();
-        for (int a = 0; a < users.size(); a++) {
-            TLGen_User user = users.get(a);
-            usersDict.put(user.id, user);
-        }
-        LongSparseArray<TLGen_Chat> chatsDict = new LongSparseArray<>();
-        for (int a = 0; a < chats.size(); a++) {
-            TLGen_Chat chat = chats.get(a);
-            chatsDict.put(chat.id, chat);
-        }
+        LongSparseArray<TLGen_User> usersDict = buildUsersDict(users);
+        LongSparseArray<TLGen_Chat> chatsDict = buildChatsDict(chats);
         ArrayList<MessageObject> messageObjects = new ArrayList<>();
         if (returnValue) {
             AndroidUtilities.runOnUIThread(() -> {
@@ -6411,6 +6545,12 @@ public class MediaDataController extends BaseController {
 
     public void loadReplyMessagesForMessages(ArrayList<MessageObject> messages, long dialogId, int mode, long threadMessageId, Runnable callback, int classGuid, Timer logLogger) {
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
+        if (messages == null || messages.isEmpty()) {
+            if (callback != null) {
+                callback.run();
+            }
+            return;
+        }
         if (DialogObject.isEncryptedDialog(dialogId)) {
             Timer.Task t1 = Timer.start(logLogger, "loadReplyMessagesForMessages: (encrypted) finding messages to load");
             ArrayList<Long> replyMessages = new ArrayList<>();
@@ -6426,11 +6566,9 @@ public class MediaDataController extends BaseController {
                     if (messageObjects == null) {
                         messageObjects = new ArrayList<>();
                         replyMessageRandomOwners.put(id, messageObjects);
-                    }
-                    messageObjects.add(messageObject);
-                    if (!replyMessages.contains(id)) {
                         replyMessages.add(id);
                     }
+                    messageObjects.add(messageObject);
                 }
             }
             if (replyMessages.isEmpty()) {
@@ -6444,15 +6582,24 @@ public class MediaDataController extends BaseController {
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 Timer.done(t2);
                 Timer.Task t3 = Timer.start(logLogger, "loadReplyMessagesForMessages: (encrypted) loading those messages from storage");
+                SQLiteCursor cursor = null;
+                NativeByteBuffer data = null;
                 try {
                     ArrayList<MessageObject> loadedMessages = new ArrayList<>();
-                    SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT m.data, m.mid, m.date, r.random_id FROM randoms_v2 as r INNER JOIN messages_v2 as m ON r.mid = m.mid AND r.uid = m.uid WHERE r.random_id IN(%s)", TextUtils.join(",", replyMessages)));
+                    cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT m.data, m.mid, m.date, r.random_id FROM randoms_v2 as r INNER JOIN messages_v2 as m ON r.mid = m.mid AND r.uid = m.uid WHERE r.random_id IN(%s)", TextUtils.join(",", replyMessages)));
+                    final long selfUserId = getUserConfig().clientUserId;
                     while (cursor.next()) {
-                        NativeByteBuffer data = cursor.byteBufferValue(0);
+                        data = cursor.byteBufferValue(0);
                         if (data != null) {
                             TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                            message.readAttachPath(data, getUserConfig().clientUserId);
+                            if (message != null) {
+                                message.readAttachPath(data, selfUserId);
+                            }
                             data.reuse();
+                            data = null;
+                            if (message == null) {
+                                continue;
+                            }
                             message.id = cursor.intValue(1);
                             message.date = cursor.intValue(2);
                             message.dialog_id = dialogId;
@@ -6474,7 +6621,8 @@ public class MediaDataController extends BaseController {
                             }
                         }
                     }
-                    cursor.dispose();
+                    closeQuietly(cursor);
+                    cursor = null;
                     if (replyMessageRandomOwners.size() != 0) {
                         for (int b = 0; b < replyMessageRandomOwners.size(); b++) {
                             ArrayList<MessageObject> arrayList = replyMessageRandomOwners.valueAt(b);
@@ -6497,6 +6645,9 @@ public class MediaDataController extends BaseController {
                     }
                 } catch (Exception e) {
                     FileLog.e(e);
+                } finally {
+                    reuseQuietly(data);
+                    closeQuietly(cursor);
                 }
             });
         } else {
@@ -6504,7 +6655,8 @@ public class MediaDataController extends BaseController {
             LongSparseArray<ArrayList<Integer>> dialogReplyMessagesIds = new LongSparseArray<>();
             LongSparseArray<ArrayList<MessageObject>> messagesWithUnknownStories = null;
             Timer.Task t2 = Timer.start(logLogger, "loadReplyMessagesForMessages: filling replies from the same array");
-            for (int a = 0; a < messages.size(); a++) {
+            SparseArray<MessageObject> messagesByRealId = null;
+            for (int a = 0, N = messages.size(); a < N; a++) {
                 MessageObject messageObject = messages.get(a);
                 if (messageObject == null) {
                     continue;
@@ -6513,25 +6665,35 @@ public class MediaDataController extends BaseController {
                     if (messageObject.messageOwner.reply_to.reply_to_peer_id != null) {
                         continue;
                     }
-                    int reply_to_id = messageObject.messageOwner.reply_to.reply_to_msg_id;
-                    for (int j = 0; j < messages.size(); ++j) {
-                        if (a == j) continue;
-                        if (messages.get(j) != null && messages.get(j).getRealId() == reply_to_id) {
-                            messageObject.replyMessageObject = messages.get(j);
-                            messageObject.applyTimestampsHighlightForReplyMsg();
-                            if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage) {
-                                messageObject.generatePinMessageText(null, null);
-                            } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionGameScore) {
-                                messageObject.generateGameMessageText(null);
-                            } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSent) {
-                                messageObject.generatePaymentSentMessageText(null, false);
-                            } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSentMe) {
-                                messageObject.generatePaymentSentMessageText(null, true);
-                            } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestedPostApproval) {
-                                messageObject.generateSuggestionApprovalMessageText();
+                    if (messagesByRealId == null) {
+                        messagesByRealId = new SparseArray<>(N);
+                        for (int j = 0; j < N; ++j) {
+                            MessageObject m = messages.get(j);
+                            if (m != null) {
+                                int realId = m.getRealId();
+                                if (messagesByRealId.indexOfKey(realId) < 0) {
+                                    messagesByRealId.put(realId, m);
+                                }
                             }
-                            break;
                         }
+                    }
+                    int reply_to_id = messageObject.messageOwner.reply_to.reply_to_msg_id;
+                    MessageObject replyMatch = messagesByRealId.get(reply_to_id);
+                    if (replyMatch == messageObject) {
+                        replyMatch = null;
+                        for (int j = 0; j < N; ++j) {
+                            if (a == j) continue;
+                            MessageObject m = messages.get(j);
+                            if (m != null && m.getRealId() == reply_to_id) {
+                                replyMatch = m;
+                                break;
+                            }
+                        }
+                    }
+                    if (replyMatch != null) {
+                        messageObject.replyMessageObject = replyMatch;
+                        messageObject.applyTimestampsHighlightForReplyMsg();
+                        updateReplyMessageActionText(messageObject);
                     }
                 }
             }
@@ -6672,6 +6834,8 @@ public class MediaDataController extends BaseController {
             AtomicInteger requestsCount = new AtomicInteger(2);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 Timer.done(t4);
+                SQLiteCursor cursor = null;
+                NativeByteBuffer data = null;
                 try {
                     getMessagesController().getStoriesController().fillMessagesWithStories(finalMessagesWithUnknownStories, () -> {
                         if (requestsCount.decrementAndGet() == 0) {
@@ -6697,31 +6861,37 @@ public class MediaDataController extends BaseController {
                     ArrayList<TLGen_Chat> chats = new ArrayList<>();
                     ArrayList<Long> usersToLoad = new ArrayList<>();
                     ArrayList<Long> chatsToLoad = new ArrayList<>();
+                    final long selfUserId = getUserConfig().clientUserId;
 
                     for (int b = 0, N2 = replyMessageOwners.size(); b < N2; b++) {
                         long did = replyMessageOwners.keyAt(b);
-                        SparseArray<ArrayList<MessageObject>> owners = replyMessageOwners.valueAt(b);
                         ArrayList<Integer> ids = dialogReplyMessagesIds.get(-did);
-                        if (ids == null) {
+                        if (ids == null || ids.isEmpty()) {
                             continue;
                         }
+                        String joinedIds = TextUtils.join(",", ids);
                         for (int i = 0; i < 2; i++) {
                             if (i == 1 && !scheduled) {
                                 continue;
                             }
                             boolean findInScheduled = i == 1;
-                            SQLiteCursor cursor;
                             if (findInScheduled) {
-                                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date, uid FROM scheduled_messages_v2 WHERE mid IN(%s) AND uid = %d", TextUtils.join(",", ids), dialogId));
+                                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date, uid FROM scheduled_messages_v2 WHERE mid IN(%s) AND uid = %d", joinedIds, dialogId));
                             } else {
-                                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date, uid FROM messages_v2 WHERE mid IN(%s) AND uid = %d", TextUtils.join(",", ids), dialogId));
+                                cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid, date, uid FROM messages_v2 WHERE mid IN(%s) AND uid = %d", joinedIds, dialogId));
                             }
                             while (cursor.next()) {
-                                NativeByteBuffer data = cursor.byteBufferValue(0);
+                                data = cursor.byteBufferValue(0);
                                 if (data != null) {
                                     TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                                    message.readAttachPath(data, getUserConfig().clientUserId);
+                                    if (message != null) {
+                                        message.readAttachPath(data, selfUserId);
+                                    }
                                     data.reuse();
+                                    data = null;
+                                    if (message == null) {
+                                        continue;
+                                    }
                                     message.id = cursor.intValue(1);
                                     message.date = cursor.intValue(2);
                                     message.dialog_id = dialogId;
@@ -6738,7 +6908,8 @@ public class MediaDataController extends BaseController {
                                     }
                                 }
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                         }
 
                         ArrayList<Integer> ephemeralIds = new ArrayList<>();
@@ -6778,7 +6949,7 @@ public class MediaDataController extends BaseController {
                                 req.id = dialogReplyMessagesIds.valueAt(a);
                                 int reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
                                     Timer.done(t6);
-                                    if (error == null) {
+                                    if (error == null && response instanceof TLGen_messages_Messages) {
                                         TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
                                         for (int i = 0; i < messagesRes.messages.size(); i++) {
                                             TLRPC.Message message = messagesRes.messages.get(i);
@@ -6800,7 +6971,7 @@ public class MediaDataController extends BaseController {
                                                 req2 = reqInner;
                                             }
                                             getConnectionsManager().sendRequest(req2, (response2, error2) -> {
-                                                if (error == null) {
+                                                if (error2 == null && response2 instanceof TLGen_messages_Messages) {
                                                     TLGen_messages_Messages messagesRes2 = (TLGen_messages_Messages) response2;
                                                     messagesRes.messages.addAll(messagesRes2.messages);
                                                     messagesRes.users.addAll(messagesRes2.users);
@@ -6831,7 +7002,7 @@ public class MediaDataController extends BaseController {
                                             getMessagesStorage().putUsersAndChats(messagesRes.users, messagesRes.chats, true, true);
                                             saveReplyMessages(replyMessageOwners, messagesRes.messages, scheduled);
                                         }
-                                    } else {
+                                    } else if (error != null) {
                                         Timer.log(logLogger, "getScheduledMessages error: " + error.code + " " + error.text);
                                     }
                                     if (requestsCount.decrementAndGet() == 0) {
@@ -6850,7 +7021,7 @@ public class MediaDataController extends BaseController {
                                 req.id = MessagesController.getInputMessages(dialogReplyMessagesIds.valueAt(a));
                                 int reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
                                     Timer.done(t6);
-                                    if (error == null) {
+                                    if (error == null && response instanceof TLGen_messages_Messages) {
                                         TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
                                         for (int i = 0; i < messagesRes.messages.size(); i++) {
                                             TLRPC.Message message = messagesRes.messages.get(i);
@@ -6863,7 +7034,7 @@ public class MediaDataController extends BaseController {
                                         broadcastReplyMessages(messagesRes.messages, replyMessageOwners, messagesRes.users, messagesRes.chats, dialogId, false);
                                         getMessagesStorage().putUsersAndChats(messagesRes.users, messagesRes.chats, true, true);
                                         saveReplyMessages(replyMessageOwners, messagesRes.messages, scheduled);
-                                    } else {
+                                    } else if (error != null) {
                                         Timer.log(logLogger, "channels.getMessages error: " + error.code + " " + error.text);
                                     }
                                     if (requestsCount.decrementAndGet() == 0) {
@@ -6881,7 +7052,7 @@ public class MediaDataController extends BaseController {
                                 req.id = MessagesController.getInputMessages(dialogReplyMessagesIds.valueAt(a));
                                 int reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
                                     Timer.done(t6);
-                                    if (error == null) {
+                                    if (error == null && response instanceof TLGen_messages_Messages) {
                                         TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
                                         for (int i = 0; i < messagesRes.messages.size(); i++) {
                                             TLRPC.Message message = messagesRes.messages.get(i);
@@ -6893,7 +7064,7 @@ public class MediaDataController extends BaseController {
                                         broadcastReplyMessages(messagesRes.messages, replyMessageOwners, messagesRes.users, messagesRes.chats, dialogId, false);
                                         getMessagesStorage().putUsersAndChats(messagesRes.users, messagesRes.chats, true, true);
                                         saveReplyMessages(replyMessageOwners, messagesRes.messages, scheduled);
-                                    } else {
+                                    } else if (error != null) {
                                         Timer.log(logLogger, "messages.getMessages error: " + error.code + " " + error.text);
                                     }
                                     if (requestsCount.decrementAndGet() == 0) {
@@ -6927,15 +7098,19 @@ public class MediaDataController extends BaseController {
 
     private void saveReplyMessages(LongSparseArray<SparseArray<ArrayList<MessageObject>>> replyMessageOwners, ArrayList<TLRPC.Message> result, boolean scheduled) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state = null;
+            SQLitePreparedStatement topicState = null;
+            NativeByteBuffer data = null;
+            boolean inDbTransaction = false;
+            SQLiteDatabase db = getMessagesStorage().getDatabase();
             try {
-                getMessagesStorage().getDatabase().beginTransaction();
-                SQLitePreparedStatement state;
-                SQLitePreparedStatement topicState = null;
+                db.beginTransaction();
+                inDbTransaction = true;
                 if (scheduled) {
-                    state = getMessagesStorage().getDatabase().executeFast("UPDATE scheduled_messages_v2 SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
+                    state = db.executeFast("UPDATE scheduled_messages_v2 SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
                 } else {
-                    state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
-                    topicState = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
+                    state = db.executeFast("UPDATE messages_v2 SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
+                    topicState = db.executeFast("UPDATE messages_topics SET replydata = ?, reply_to_message_id = ? WHERE mid = ? AND uid = ?");
                 }
                 for (int a = 0; a < result.size(); a++) {
                     TLRPC.Message message = result.get(a);
@@ -6947,7 +7122,7 @@ public class MediaDataController extends BaseController {
                     ArrayList<MessageObject> messageObjects = sparseArray.get(message.id);
                     if (messageObjects != null) {
                         MessageObject.normalizeFlags(message);
-                        NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
+                        data = new NativeByteBuffer(message.getObjectSize());
                         message.serializeToStream(data);
                         for (int b = 0; b < messageObjects.size(); b++) {
                             MessageObject messageObject = messageObjects.get(b);
@@ -6965,31 +7140,26 @@ public class MediaDataController extends BaseController {
                             }
                         }
                         data.reuse();
+                        data = null;
                     }
                 }
-                state.dispose();
-                if (topicState != null) {
-                    topicState.dispose();
-                }
-                getMessagesStorage().getDatabase().commitTransaction();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                reuseQuietly(data);
+                closeQuietly(state);
+                closeQuietly(topicState);
+                if (inDbTransaction) {
+                    db.commitTransaction();
+                }
             }
         });
     }
 
     private void broadcastReplyMessages(ArrayList<TLRPC.Message> result, LongSparseArray<SparseArray<ArrayList<MessageObject>>> replyMessageOwners, ArrayList<TLGen_User> users, ArrayList<TLGen_Chat> chats, long dialog_id, boolean isCache) {
-        LongSparseArray<TLGen_User> usersDict = new LongSparseArray<>();
-        for (int a = 0; a < users.size(); a++) {
-            TLGen_User user = users.get(a);
-            usersDict.put(user.id, user);
-        }
-        LongSparseArray<TLGen_Chat> chatsDict = new LongSparseArray<>();
-        for (int a = 0; a < chats.size(); a++) {
-            TLGen_Chat chat = chats.get(a);
-            chatsDict.put(chat.id, chat);
-        }
-        ArrayList<MessageObject> messageObjects = new ArrayList<>();
+        LongSparseArray<TLGen_User> usersDict = buildUsersDict(users);
+        LongSparseArray<TLGen_Chat> chatsDict = buildChatsDict(chats);
+        ArrayList<MessageObject> messageObjects = new ArrayList<>(result.size());
         for (int a = 0, N = result.size(); a < N; a++) {
             messageObjects.add(new MessageObject(currentAccount, result.get(a), usersDict, chatsDict, false, false));
         }
@@ -7010,17 +7180,7 @@ public class MediaDataController extends BaseController {
                         MessageObject m = arrayList.get(b);
                         m.replyMessageObject = messageObject;
                         m.applyTimestampsHighlightForReplyMsg();
-                        if (m.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage) {
-                            m.generatePinMessageText(null, null);
-                        } else if (m.messageOwner.action instanceof TLGen_MessageAction_messageActionGameScore) {
-                            m.generateGameMessageText(null);
-                        } else if (m.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSent) {
-                            m.generatePaymentSentMessageText(null, false);
-                        } else if (m.messageOwner.action instanceof TLGen_MessageAction_messageActionPaymentSentMe) {
-                            m.generatePaymentSentMessageText(null, true);
-                        }else if (m.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestedPostApproval) {
-                            m.generateSuggestionApprovalMessageText();
-                        }
+                        updateReplyMessageActionText(m);
                     }
                     changed = true;
                 }
@@ -8051,15 +8211,21 @@ public class MediaDataController extends BaseController {
         if (aiChatStylesPrefs == null) {
             aiChatStylesPrefs = ApplicationLoader.applicationContext.getSharedPreferences("ai_chat_styles" + currentAccount, Activity.MODE_PRIVATE);
             for (Map.Entry<String, ?> entry : aiChatStylesPrefs.getAll().entrySet()) {
+                Object rawValue = entry.getValue();
+                if (!(rawValue instanceof String)) {
+                    continue;
+                }
+                SerializedData data = null;
                 try {
-                    final SerializedData data = new SerializedData(Utilities.hexToBytes((String) entry.getValue()));
+                    data = new SerializedData(Utilities.hexToBytes((String) rawValue));
                     final TLGen_InputAiComposeStyle style = TLGen_InputAiComposeStyle.TLdeserialize(data, data.readInt32(true), true);
-                    data.cleanup();
                     if (style != null) {
                         aiChatStyles.put(Utilities.parseLong(entry.getKey()), style);
                     }
                 } catch (Exception e) {
                     FileLog.e(e);
+                } finally {
+                    cleanupQuietly(data);
                 }
             }
         }
@@ -8091,13 +8257,15 @@ public class MediaDataController extends BaseController {
             editor.remove("" + dialogId);
         } else {
             aiChatStyles.put(dialogId, style);
+            SerializedData data = null;
             try {
-                final SerializedData data = new SerializedData(style.getObjectSize());
+                data = new SerializedData(style.getObjectSize());
                 style.serializeToStream(data);
                 editor.putString("" + dialogId, Utilities.bytesToHex(data.toByteArray()));
-                data.cleanup();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                cleanupQuietly(data);
             }
         }
         editor.apply();
@@ -8300,7 +8468,7 @@ public class MediaDataController extends BaseController {
         if (!clean) {
             boolean sameDraft;
             if (currentDraft != null) {
-                sameDraft = (currentDraft.message.equals(draftMessage.message)
+                sameDraft = (TextUtils.equals(currentDraft.message, draftMessage.message)
                     && replyToEquals(currentDraft.reply_to, draftMessage.reply_to)
                     && suggestedPostEquals(currentDraft.suggested_post, draftMessage.suggested_post)
                     && richMessageEquals(currentDraft.rich_message, draftMessage.rich_message)
@@ -8356,7 +8524,7 @@ public class MediaDataController extends BaseController {
         if ((a == null) != (b == null)) {
             return false;
         }
-        if (AmountUtils.Amount.equals(a.price, b.price) || a.schedule_date != b.schedule_date) {
+        if (!AmountUtils.Amount.equals(a.price, b.price) || a.schedule_date != b.schedule_date) {
             return false;
         }
         if (a.accepted != b.accepted || a.rejected != b.rejected) {
@@ -8373,15 +8541,20 @@ public class MediaDataController extends BaseController {
         if ((a == null) != (b == null)) {
             return false;
         }
+        SerializedData bufA = null;
+        SerializedData bufB = null;
         try {
-            SerializedData bufA = new SerializedData(a.getObjectSize());
-            SerializedData bufB = new SerializedData(b.getObjectSize());
+            bufA = new SerializedData(a.getObjectSize());
+            bufB = new SerializedData(b.getObjectSize());
             a.serializeToStream(bufA);
             b.serializeToStream(bufB);
             return Arrays.equals(bufA.toByteArray(), bufB.toByteArray());
         } catch (Exception e) {
             FileLog.e(e);
             return false;
+        } finally {
+            cleanupQuietly(bufA);
+            cleanupQuietly(bufB);
         }
     }
 
@@ -8420,6 +8593,9 @@ public class MediaDataController extends BaseController {
     private static boolean replyToEquals(TLGen_InputReplyTo a, TLGen_InputReplyTo b) {
         if (a == b) {
             return true;
+        }
+        if (a == null || b == null) {
+            return false;
         }
         if (a instanceof TLGen_InputReplyTo_inputReplyToMessage != b instanceof TLGen_InputReplyTo_inputReplyToMessage) {
             return false;
@@ -8483,7 +8659,7 @@ public class MediaDataController extends BaseController {
     }
 
     public void saveDraft(long dialogId, long threadId, TLGen_DraftMessage draft, TLRPC.Message replyToMessage, boolean fromServer) {
-        if (getMessagesController().isForum(dialogId) && threadId == 0 && TextUtils.isEmpty(draft.message)) {
+        if (draft != null && getMessagesController().isForum(dialogId) && threadId == 0 && TextUtils.isEmpty(draft.message)) {
             if (draft.reply_to instanceof TLGen_InputReplyTo_inputReplyToMessage) {
                 ((TLGen_InputReplyTo_inputReplyToMessage) draft.reply_to).reply_to_msg_id = 0;
             }
@@ -8525,13 +8701,15 @@ public class MediaDataController extends BaseController {
             if (threadId == 0) {
                 messagesController.putDraftDialogIfNeed(dialogId, draft);
             }
+            SerializedData serializedData = null;
             try {
-                SerializedData serializedData = new SerializedData(draft.getObjectSize());
+                serializedData = new SerializedData(draft.getObjectSize());
                 draft.serializeToStream(serializedData);
                 editor.putString(threadId == 0 ? ("" + dialogId) : ("t_" + dialogId + "_" + threadId), Utilities.bytesToHex(serializedData.toByteArray()));
-                serializedData.cleanup();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                cleanupQuietly(serializedData);
             }
         }
         LongSparseArray<TLRPC.Message> threads = draftMessages.get(dialogId);
@@ -8564,13 +8742,15 @@ public class MediaDataController extends BaseController {
             }
             threads.put(threadId, replyToMessage);
 
+            SerializedData serializedData = null;
             try {
-                SerializedData serializedData = new SerializedData(replyToMessage.getObjectSize());
+                serializedData = new SerializedData(replyToMessage.getObjectSize());
                 replyToMessage.serializeToStream(serializedData);
                 editor.putString(threadId == 0 ? ("r_" + dialogId) : ("rt_" + dialogId + "_" + threadId), Utilities.bytesToHex(serializedData.toByteArray()));
-                serializedData.cleanup();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                cleanupQuietly(serializedData);
             }
         }
         editor.apply();
@@ -8589,15 +8769,21 @@ public class MediaDataController extends BaseController {
                     int messageId = draft.reply_to.reply_to_msg_id;
 
                     getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                        SQLiteCursor cursor = null;
+                        NativeByteBuffer data = null;
+                        NativeByteBuffer data2 = null;
                         try {
                             TLRPC.Message message = null;
-                            SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, replydata FROM messages_v2 WHERE mid = %d and uid = %d", messageId, replyDialogId));
+                            cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, replydata FROM messages_v2 WHERE mid = %d and uid = %d", messageId, replyDialogId));
                             if (cursor.next()) {
-                                NativeByteBuffer data = cursor.byteBufferValue(0);
+                                data = cursor.byteBufferValue(0);
                                 if (data != null) {
                                     message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                                    message.readAttachPath(data, getUserConfig().clientUserId);
+                                    if (message != null) {
+                                        message.readAttachPath(data, getUserConfig().clientUserId);
+                                    }
                                     data.reuse();
+                                    data = null;
                                 }
                                 if (message != null) {
                                     ArrayList<Long> usersToLoad = new ArrayList<>();
@@ -8607,14 +8793,15 @@ public class MediaDataController extends BaseController {
                                     try {
                                         if (message.reply_to != null && message.reply_to.reply_to_msg_id != 0) {
                                             if (!cursor.isNull(1)) {
-                                                NativeByteBuffer data2 = cursor.byteBufferValue(1);
+                                                data2 = cursor.byteBufferValue(1);
                                                 if (data2 != null) {
                                                     message.replyMessage = TLRPC.Message.TLdeserialize(data2, data2.readInt32(false), false);
-                                                    message.replyMessage.readAttachPath(data2, getUserConfig().clientUserId);
-                                                    data2.reuse();
                                                     if (message.replyMessage != null) {
+                                                        message.replyMessage.readAttachPath(data2, getUserConfig().clientUserId);
                                                         MessagesStorage.addUsersAndChatsFromMessage(message.replyMessage, usersToLoad, chatsToLoad, null);
                                                     }
+                                                    data2.reuse();
+                                                    data2 = null;
                                                 }
                                             }
                                             if (message.replyMessage == null) {
@@ -8627,14 +8814,15 @@ public class MediaDataController extends BaseController {
                                     getMessagesStorage().loadReplyMessages(replyMessageOwners, dialogReplyMessagesIds, usersToLoad, chatsToLoad, 0);
                                 }
                             }
-                            cursor.dispose();
+                            closeQuietly(cursor);
+                            cursor = null;
                             if (message == null) {
                                 if (channelId != 0) {
                                     TLMethod_channels_getMessages req = new TLMethod_channels_getMessages();
                                     req.channel = getMessagesController().getInputChannel(channelId);
                                     req.id.add(MessagesController.getInputMessage(messageId));
                                     getConnectionsManager().sendRequest(req, (response, error) -> {
-                                        if (error == null) {
+                                        if (error == null && response instanceof TLGen_messages_Messages) {
                                             TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
                                             if (!messagesRes.messages.isEmpty()) {
                                                 saveDraftReplyMessage(dialogId, threadId, messagesRes.messages.get(0));
@@ -8645,7 +8833,7 @@ public class MediaDataController extends BaseController {
                                     TLMethod_messages_getMessages req = new TLMethod_messages_getMessages();
                                     req.id.add(MessagesController.getInputMessage(messageId));
                                     getConnectionsManager().sendRequest(req, (response, error) -> {
-                                        if (error == null) {
+                                        if (error == null && response instanceof TLGen_messages_Messages) {
                                             TLGen_messages_Messages messagesRes = (TLGen_messages_Messages) response;
                                             if (!messagesRes.messages.isEmpty()) {
                                                 saveDraftReplyMessage(dialogId, threadId, messagesRes.messages.get(0));
@@ -8658,6 +8846,10 @@ public class MediaDataController extends BaseController {
                             }
                         } catch (Exception e) {
                             FileLog.e(e);
+                        } finally {
+                            reuseQuietly(data);
+                            reuseQuietly(data2);
+                            closeQuietly(cursor);
                         }
                     });
                 }
@@ -8680,11 +8872,17 @@ public class MediaDataController extends BaseController {
                     draftMessages.put(dialogId, threads2);
                 }
                 threads2.put(threadId, message);
-                SerializedData serializedData = new SerializedData(message.getObjectSize());
-                message.serializeToStream(serializedData);
-                draftPreferences.edit().putString(threadId == 0 ? ("r_" + dialogId) : ("rt_" + dialogId + "_" + threadId), Utilities.bytesToHex(serializedData.toByteArray())).apply();
-                getNotificationCenter().postNotificationName(NotificationCenter.newDraftReceived, dialogId);
-                serializedData.cleanup();
+                SerializedData serializedData = null;
+                try {
+                    serializedData = new SerializedData(message.getObjectSize());
+                    message.serializeToStream(serializedData);
+                    draftPreferences.edit().putString(threadId == 0 ? ("r_" + dialogId) : ("rt_" + dialogId + "_" + threadId), Utilities.bytesToHex(serializedData.toByteArray())).apply();
+                    getNotificationCenter().postNotificationName(NotificationCenter.newDraftReceived, dialogId);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                } finally {
+                    cleanupQuietly(serializedData);
+                }
             }
         });
     }
