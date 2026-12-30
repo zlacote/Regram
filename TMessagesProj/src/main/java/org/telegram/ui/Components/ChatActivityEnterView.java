@@ -11841,7 +11841,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         if (wakeLock != null) {
             try {
-                wakeLock.release();
+                if (wakeLock.isHeld()) {
+                    wakeLock.release();
+                }
                 wakeLock = null;
             } catch (Exception e) {
                 FileLog.e(e);
@@ -14552,7 +14554,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (wakeLock == null) {
                     PowerManager pm = (PowerManager) ApplicationLoader.applicationContext.getSystemService(Context.POWER_SERVICE);
                     wakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ON_AFTER_RELEASE, "telegram:audio_record_lock");
-                    wakeLock.acquire();
+                    wakeLock.acquire(15 * 60 * 1000L);
                 }
             } catch (Exception e) {
                 FileLog.e(e);
@@ -14746,7 +14748,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             if (wakeLock != null) {
                 try {
-                    wakeLock.release();
+                    if (wakeLock.isHeld()) {
+                        wakeLock.release();
+                    }
                     wakeLock = null;
                 } catch (Exception e) {
                     FileLog.e(e);

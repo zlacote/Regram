@@ -332,6 +332,26 @@ public class ApplicationLoader extends Application implements Provider {
     }
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            try {
+                ImageLoader.getInstance().clearMemory();
+            } catch (Throwable ignore) {
+            }
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        try {
+            ImageLoader.getInstance().clearMemory();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    @Override
     public void onCreate() {
         applicationLoaderInstance = this;
         try {

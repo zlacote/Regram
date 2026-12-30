@@ -2386,7 +2386,7 @@ public class FileLoadOperation {
                         if (downloadOffset > totalBytesCount) {
                             break;
                         }
-                        if (moovFound == 2 && downloadOffset == currentDownloadChunkSize * 8) {
+                        if (moovFound == 2 && downloadOffset >= preloadMaxBytes / 2) {
                             downloadOffset = (totalBytesCount - preloadMaxBytes / 2) / currentDownloadChunkSize * currentDownloadChunkSize;
                         }
                         tries--;

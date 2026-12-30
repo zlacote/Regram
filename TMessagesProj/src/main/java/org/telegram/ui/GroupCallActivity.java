@@ -2864,6 +2864,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
 
             HashMap<Object, View> listCells = new HashMap<>();
 
+            private final float[] scrimRadii = new float[8];
+            private final Path scrimRoundPath = new Path();
+
             @Override
             protected void dispatchDraw(Canvas canvas) {
                 if (!isInDrawRenderNodeBlur && !drawingForBlur && Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated() && !AndroidUtilities.makingGlobalBlurBitmap) {
@@ -3023,8 +3026,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                         }
                         float listTop = listView.getY();
 
-                        float[] radii = new float[8];
-                        Path roundPath = new Path();
+                        float[] radii = scrimRadii;
+                        Path roundPath = scrimRoundPath;
+                        roundPath.rewind();
 
                         int count = listView.getChildCount();
                         float viewClipBottom = listView.getY() + listView.getMeasuredHeight();

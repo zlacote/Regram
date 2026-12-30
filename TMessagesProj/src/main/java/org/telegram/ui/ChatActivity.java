@@ -38167,7 +38167,7 @@ public class ChatActivity extends BaseFragment implements
                     } else {
                         builder.setMessage(LocaleController.getString(R.string.PinMessageAlertChat));
                     }
-                    checks = new boolean[]{false, false};
+                    checks = new boolean[]{false, UserObject.isUserSelf(currentUser)};
                     if (!UserObject.isUserSelf(currentUser)) {
                         FrameLayout frameLayout = new FrameLayout(getParentActivity());
                         CheckBoxCell cell = new CheckBoxCell(getParentActivity(), 1, themeDelegate);

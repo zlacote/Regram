@@ -1405,7 +1405,10 @@ public class FileLoader extends BaseController {
             if (attach instanceof TLRPC.Document) {
                 TLRPC.Document document = (TLRPC.Document) attach;
                 if (!TextUtils.isEmpty(document.localPath)) {
-                    return new File(document.localPath);
+                    File localFile = new File(document.localPath);
+                    if (localFile.exists()) {
+                        return localFile;
+                    }
                 }
                 if (document.key != null) {
                     type = MEDIA_DIR_CACHE;
