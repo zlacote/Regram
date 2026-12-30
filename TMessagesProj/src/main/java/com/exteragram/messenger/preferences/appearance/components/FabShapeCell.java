@@ -155,17 +155,23 @@ public class FabShapeCell extends LinearLayout implements CustomPreferenceCell {
             backgroundDrawable.setSelectionProgress(progress);
         }
 
+        private ValueAnimator selectionAnimator;
+
         private void setSelected(boolean selected, boolean animate) {
             float to = selected ? 1 : 0;
             if (to == progress && animate) {
                 return;
             }
 
+            if (selectionAnimator != null) {
+                selectionAnimator.cancel();
+                selectionAnimator = null;
+            }
             if (animate) {
-                ValueAnimator animator = ValueAnimator.ofFloat(progress, to).setDuration(250);
-                animator.setInterpolator(Easings.easeInOutQuad);
-                animator.addUpdateListener(animation -> setProgress((Float) animation.getAnimatedValue()));
-                animator.start();
+                selectionAnimator = ValueAnimator.ofFloat(progress, to).setDuration(250);
+                selectionAnimator.setInterpolator(Easings.easeInOutQuad);
+                selectionAnimator.addUpdateListener(animation -> setProgress((Float) animation.getAnimatedValue()));
+                selectionAnimator.start();
             } else {
                 setProgress(to);
             }
