@@ -21899,19 +21899,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             boolean clipContent = false;
             if (transitionParams.animateForwardedLayout) {
                 if (currentBackgroundDrawable != null && currentMessagesGroup == null && currentMessageObject.type != MessageObject.TYPE_ROUND_VIDEO && !currentMessageObject.isAnyKindOfSticker()) {
-                    Rect r = currentBackgroundDrawable.getBounds();
                     canvas.save();
-                    if (currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) {
-                        canvas.clipRect(
-                                r.left + dp(4), r.top + dp(4),
-                                r.right - dp(10), r.bottom - dp(4)
-                        );
-                    } else {
-                        canvas.clipRect(
-                                r.left + dp(4), r.top + dp(4),
-                                r.right - dp(4), r.bottom - dp(4)
-                        );
-                    }
+                    setInsetBackgroundClipRect(AndroidUtilities.rectTmp);
+                    canvas.clipRect(AndroidUtilities.rectTmp);
                     clipContent = true;
                 }
             }
@@ -23489,17 +23479,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         canvas.restore();
         if (currentMessageObject.type == MessageObject.TYPE_ROUND_VIDEO) {
-            Theme.chat_timePaint.setColor(
-                ColorUtils.blendARGB(
-                    // compact mode draws it plain next to the video, like any other time
-                    getThemedColor(isCompactLayout() ? (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText) : Theme.key_chat_serviceText),
-                    getThemedColor(isDrawSelectionBackground() ?
-                        (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeSelectedText : Theme.key_chat_inTimeSelectedText) :
-                        (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText)
-                    ),
-                    getVideoTranscriptionProgress()
-                )
-            );
+            applyRoundVideoTimePaintColor();
         }
         if (!selectionOnly) {
             if (origin && transcriptionAnimatedDrawable != null && transcriptionAnimatedDrawable.isAnimating()) {
@@ -23962,19 +23942,23 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
+    private void applyRoundVideoTimePaintColor() {
+        Theme.chat_timePaint.setColor(
+            ColorUtils.blendARGB(
+                // compact mode draws it plain next to the video, like any other time
+                getThemedColor(isCompactLayout() ? (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText) : Theme.key_chat_serviceText),
+                getThemedColor(isDrawSelectionBackground() ?
+                    (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeSelectedText : Theme.key_chat_inTimeSelectedText) :
+                    (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText)
+                ),
+                getVideoTranscriptionProgress()
+            )
+        );
+    }
+
     private void applyTimePaintColor(boolean onMedia, boolean drawSelectionBackground) {
         if (currentMessageObject.type == MessageObject.TYPE_ROUND_VIDEO) {
-            Theme.chat_timePaint.setColor(
-                ColorUtils.blendARGB(
-                    // compact mode draws it plain next to the video, like any other time
-                    getThemedColor(isCompactLayout() ? (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText) : Theme.key_chat_serviceText),
-                    getThemedColor(isDrawSelectionBackground() ?
-                        (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeSelectedText : Theme.key_chat_inTimeSelectedText) :
-                        (currentMessageObject.isOutOwner() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText)
-                    ),
-                    getVideoTranscriptionProgress()
-                )
-            );
+            applyRoundVideoTimePaintColor();
         } else if (onMedia) {
             if (currentMessageObject.shouldDrawWithoutBackground()) {
                 // compact mode's service pill is a light flat tint, not the wallpaper's blur
