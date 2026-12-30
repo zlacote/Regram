@@ -4820,7 +4820,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
     }
 
     private String decryptSecureData(TLGen_SecureData data) {
-        return decryptSecureData(data);
+        return decryptData(data.data, decryptValueSecret(data.secret, data.data_hash), data.data_hash);
     }
     private void checkNativeFields(boolean byEdit) {
         if (inputExtraFields == null) {
