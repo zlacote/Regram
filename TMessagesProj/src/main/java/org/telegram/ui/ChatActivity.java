@@ -1055,6 +1055,7 @@ public class ChatActivity extends BaseFragment implements
     private Paint skeletonPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint skeletonServicePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private ColorMatrix skeletonColorMatrix = new ColorMatrix();
+    private ColorMatrixColorFilter skeletonServiceColorFilter;
     private MessageDrawable.PathDrawParams skeletonBackgroundCacheParams = new MessageDrawable.PathDrawParams();
     private MessageDrawable skeletonBackgroundDrawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, false, false, new Theme.ResourcesProvider() {
         @Override
@@ -1769,7 +1770,8 @@ public class ChatActivity extends BaseFragment implements
                 public void setValue(Object object, float value) {
                     SKELETON_SATURATION = value;
                     skeletonColorMatrix.setSaturation(value);
-                    skeletonServicePaint.setColorFilter(new ColorMatrixColorFilter(skeletonColorMatrix));
+                    skeletonServiceColorFilter = new ColorMatrixColorFilter(skeletonColorMatrix);
+                    skeletonServicePaint.setColorFilter(skeletonServiceColorFilter);
                 }
 
                 @Override
@@ -3968,7 +3970,7 @@ public class ChatActivity extends BaseFragment implements
             return !isFactCheck && (
                     chatActivity != null && chatActivity.getCurrentEncryptedChat() == null &&
                             (selectedView == null ||
-                                    (!selectedView.getMessageObject().isVoiceTranscriptionOpen() || chatActivity.chatActivityEnterView != null && chatActivity.chatActivityEnterView.getVisibility() == View.VISIBLE) && !selectedView.getMessageObject().isInvoice() &&
+                                    (!selectedView.getMessageObject().isVoiceTranscriptionOpen() || selectedView.getMessageObject().canQuoteTranscription() || chatActivity.chatActivityEnterView != null && chatActivity.chatActivityEnterView.getVisibility() == View.VISIBLE) && !selectedView.getMessageObject().isInvoice() &&
                                             (selectedView.getMessageObject().richLayout == null || RichQuote.canQuote(selectedView.getMessageObject())) && !chatActivity.textSelectionHelper.isDescription
                             ) &&
                             !chatActivity.getMessagesController().getTranslateController().isTranslatingDialog(chatActivity.dialog_id) &&
@@ -4004,7 +4006,7 @@ public class ChatActivity extends BaseFragment implements
                 if (messageObject == null) {
                     return;
                 }
-                if (chatActivity.chatActivityEnterView != null && chatActivity.chatActivityEnterView.getVisibility() == View.VISIBLE && messageObject.isVoiceTranscriptionOpen()) {
+                if (chatActivity.chatActivityEnterView != null && chatActivity.chatActivityEnterView.getVisibility() == View.VISIBLE && messageObject.isVoiceTranscriptionOpen() && !messageObject.canQuoteTranscription()) {
                     if (chatActivity.actionBar != null && chatActivity.actionBar.isActionModeShowed()) {
                         chatActivity.clearSelectionMode();
                     }
@@ -5928,8 +5930,11 @@ public class ChatActivity extends BaseFragment implements
                             // the wallpaper itself with the skeleton's own saturation, not the service matrix
                             serviceFill.applyRaw(ServiceType.ACTION, skeletonServicePaint, 1f);
                             if (skeletonServicePaint.getColorFilter() == null) {
-                                skeletonColorMatrix.setSaturation(SKELETON_SATURATION);
-                                skeletonServicePaint.setColorFilter(new ColorMatrixColorFilter(skeletonColorMatrix));
+                                if (skeletonServiceColorFilter == null) {
+                                    skeletonColorMatrix.setSaturation(SKELETON_SATURATION);
+                                    skeletonServiceColorFilter = new ColorMatrixColorFilter(skeletonColorMatrix);
+                                }
+                                skeletonServicePaint.setColorFilter(skeletonServiceColorFilter);
                             }
                         }
 
@@ -10651,7 +10656,7 @@ public class ChatActivity extends BaseFragment implements
         translateButton = new TranslateButton(getContext(), this, themeDelegate) {
             @Override
             protected void onButtonClick() {
-                if (TranslationProviders.isChatTranslationUnlocked(currentAccount, getDialogId())) {
+                if (TranslationProviders.isChatTranslationUnlocked(currentAccount, getDialogId()) || getMessagesController().getTranslateController().hasDialogAccess(getDialogId())) {
                     getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId());
                 } else {
                     MessagesController.getNotificationsSettings(currentAccount).edit().putInt("dialog_show_translate_count" + getDialogId(), 14).commit();
@@ -15638,6 +15643,14 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            return;
+        }
+
+        final boolean needLoadBackward = totalItemCount - firstVisibleItemFinal - visibleItemCountFinal <= checkLoadCount && !loading
+            && (!endReached[0] || mergeDialogId != 0 && !endReached[1]);
+        final boolean needLoadForward = visibleItemCountFinal > 0 && !loadingForward && firstVisibleItemFinal <= 10
+            && (mergeDialogId != 0 && !forwardEndReached[1] || !forwardEndReached[0]);
+        if (!needLoadBackward && !needLoadForward) {
             return;
         }
 
@@ -23083,16 +23096,18 @@ public class ChatActivity extends BaseFragment implements
                 if (path == null) {
                     try {
                         final File file = AndroidUtilities.generatePicturePath(isSecretChat, "");
-                        InputStream in = ApplicationLoader.applicationContext.getContentResolver().openInputStream(photoInfo.uri);
-                        FileOutputStream fos = new FileOutputStream(file);
-                        byte[] buffer = new byte[8 * 1024];
-                        int lengthRead;
-                        while ((lengthRead = in.read(buffer)) > 0) {
-                            fos.write(buffer, 0, lengthRead);
-                            fos.flush();
+                        try (InputStream in = ApplicationLoader.applicationContext.getContentResolver().openInputStream(photoInfo.uri)) {
+                            if (in == null) {
+                                continue;
+                            }
+                            try (FileOutputStream fos = new FileOutputStream(file)) {
+                                byte[] buffer = new byte[8 * 1024];
+                                int lengthRead;
+                                while ((lengthRead = in.read(buffer)) > 0) {
+                                    fos.write(buffer, 0, lengthRead);
+                                }
+                            }
                         }
-                        in.close();
-                        fos.close();
                         path = file.getAbsolutePath();
                     } catch (Exception e) {
                         FileLog.e(e);
@@ -33019,7 +33034,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
-        boolean showTranslate = !searching && (TranslationProviders.isChatTranslationUnlocked(currentAccount, getDialogId()) && getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) || DEBUG_TOP_PANELS);
+        boolean showTranslate = !searching && ((TranslationProviders.isChatTranslationUnlocked(currentAccount, getDialogId()) || getMessagesController().getTranslateController().hasDialogAccess(getDialogId())) && getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) && !getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) || DEBUG_TOP_PANELS);
         boolean showAddProfilePicture = UserObject.isBot(currentUser) && currentUser.bot_can_edit && currentUser.photo == null;
         boolean showBizBot = currentEncryptedChat == null && preferences.getLong("dialog_botid" + did, 0) != 0 || DEBUG_TOP_PANELS;
         boolean showBotAd = currentUser != null && currentUser.bot && messages.size() >= 2 && botSponsoredMessage != null;

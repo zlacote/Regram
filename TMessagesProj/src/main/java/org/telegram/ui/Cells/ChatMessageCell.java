@@ -1222,7 +1222,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     int[] pollPhotoImageRadius = new int[4];
     ImageReceiver photoImage;
     ImageReceiver blurredPhotoImage;
-    private ColorMatrixColorFilter fancyBlurFilter;
+    private static ColorMatrixColorFilter fancyBlurFilter;
     private AvatarDrawable contactAvatarDrawable;
     private ChatMessageLinkPreview linkPreview;
     private Paint gradientLoadingPaint;
