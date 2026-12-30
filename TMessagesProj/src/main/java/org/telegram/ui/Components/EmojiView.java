@@ -3191,25 +3191,8 @@ public class EmojiView extends FrameLayout implements
 //            drawDashedOutlines(canvas);
 
             final boolean animatedExpandIn = animateExpandStartTime > 0 && (SystemClock.elapsedRealtime() - animateExpandStartTime) < animateExpandDuration();
-            final boolean drawButton = animatedExpandIn && animateExpandFromButton != null && animateExpandFromPosition >= 0;
-            if (drawButton) {
-                for (int i = 0; i < getChildCount(); ++i) {
-                    View child = getChildAt(i);
-                    int position = getChildAdapterPosition(child);
-                    if (position == animateExpandFromPosition - 1) {
-                        float t = CubicBezierInterpolator.EASE_OUT.getInterpolation(MathUtils.clamp((SystemClock.elapsedRealtime() - animateExpandStartTime) / 140f, 0, 1));
-                        if (t < 1) {
-                            canvas.saveLayerAlpha(child.getLeft(), child.getTop(), child.getRight(), child.getBottom(), (int) (255 * (1f - t)), Canvas.ALL_SAVE_FLAG);
-                            canvas.translate(child.getLeft(), child.getTop());
-                            final float scale = .5f + .5f * (1f - t);
-                            canvas.scale(scale, scale, child.getWidth() / 2f, child.getHeight() / 2f);
-                            animateExpandFromButton.draw(canvas);
-                            canvas.restore();
-                        }
-                    }
-                }
-            }
             if (animatedExpandIn) {
+                drawExpandFromButton(canvas, false);
                 for (int i = 0; i < getChildCount(); ++i) {
                     final View child = getChildAt(i);
                     if (child instanceof ImageViewEmoji) {
@@ -3226,30 +3209,33 @@ public class EmojiView extends FrameLayout implements
 
             canvas.save();
             canvas.clipRect(positionRect);
-
-
-            final boolean animatedExpandIn = animateExpandStartTime > 0 && (SystemClock.elapsedRealtime() - animateExpandStartTime) < animateExpandDuration();
-            final boolean drawButton = animatedExpandIn && animateExpandFromButton != null && animateExpandFromPosition >= 0;
-            if (drawButton) {
-                for (int i = 0; i < getChildCount(); ++i) {
-                    View child = getChildAt(i);
-                    int position = getChildAdapterPosition(child);
-                    if (position == animateExpandFromPosition - 1) {
-                        float t = CubicBezierInterpolator.EASE_OUT.getInterpolation(MathUtils.clamp((SystemClock.elapsedRealtime() - animateExpandStartTime) / 140f, 0, 1));
-                        if (t < 1) {
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !canvas.quickReject(child.getLeft(), child.getTop(), child.getRight(), child.getBottom())) {
-                                canvas.saveLayerAlpha(child.getLeft(), child.getTop(), child.getRight(), child.getBottom(), (int) (255 * (1f - t)), Canvas.ALL_SAVE_FLAG);
-                                canvas.translate(child.getLeft(), child.getTop());
-                                final float scale = .5f + .5f * (1f - t);
-                                canvas.scale(scale, scale, child.getWidth() / 2f, child.getHeight() / 2f);
-                                animateExpandFromButton.draw(canvas);
-                                canvas.restore();
-                            }
-                        }
-                    }
-                }
+            if (animateExpandStartTime > 0 && (SystemClock.elapsedRealtime() - animateExpandStartTime) < animateExpandDuration()) {
+                drawExpandFromButton(canvas, true);
             }
             canvas.restore();
+        }
+
+        // fades out the "expand" button while the emoji pack behind it is appearing
+        private void drawExpandFromButton(Canvas canvas, boolean checkQuickReject) {
+            if (animateExpandFromButton == null || animateExpandFromPosition < 0) {
+                return;
+            }
+            for (int i = 0; i < getChildCount(); ++i) {
+                View child = getChildAt(i);
+                if (getChildAdapterPosition(child) != animateExpandFromPosition - 1) {
+                    continue;
+                }
+                float t = CubicBezierInterpolator.EASE_OUT.getInterpolation(MathUtils.clamp((SystemClock.elapsedRealtime() - animateExpandStartTime) / 140f, 0, 1));
+                if (t >= 1 || checkQuickReject && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && canvas.quickReject(child.getLeft(), child.getTop(), child.getRight(), child.getBottom())) {
+                    continue;
+                }
+                canvas.saveLayerAlpha(child.getLeft(), child.getTop(), child.getRight(), child.getBottom(), (int) (255 * (1f - t)), Canvas.ALL_SAVE_FLAG);
+                canvas.translate(child.getLeft(), child.getTop());
+                final float scale = .5f + .5f * (1f - t);
+                canvas.scale(scale, scale, child.getWidth() / 2f, child.getHeight() / 2f);
+                animateExpandFromButton.draw(canvas);
+                canvas.restore();
+            }
         }
 
         private SparseArray<TouchDownInfo> touches;
