@@ -15,7 +15,6 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
-import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.graphics.Paint;
@@ -57,6 +56,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.camera.InstantCameraZoomSlider;
 import com.exteragram.messenger.camera.RoundVideoUiHelper;
 
@@ -201,7 +201,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
         // the front light: a flat warm white behind the circle and the controls
         frontLight = new View(context);
-        frontLight.setBackgroundColor(0xFFFFF9ED);
+        frontLight.setBackgroundColor(FlashViews.getColor(ExteraConfig.getFlashWarmth()));
         frontLight.setAlpha(0f);
         ChatActivityEnterView.vmIslandFlashK = 0f;
         addView(frontLight, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
@@ -351,9 +351,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         flashButton = new FlashViews.ImageViewInvertable(context);
         flashButton.setScaleType(ImageView.ScaleType.CENTER);
         flashButton.setOnClickListener(view -> toggleFlash());
-        // the flash's level: a long press stretches the island into a slider
-        flashButton.setOnLongClickListener(v -> startFlashLevel());
-        flashButton.setOnTouchListener((v, e) -> handleFlashLevelTouch(e));
+        // screen flash: a long press opens its warmth and intensity
+        flashButton.setOnLongClickListener(v -> showFlashOptions());
         final int island = ISLAND + 6;
         buttonsLayout.addView(flashButton, LayoutHelper.createLinear(island, island));
         buttonsLayout.addView(switchCameraButton, LayoutHelper.createLinear(island, island, ROW_GAP - 6, 0, 0, 0));
@@ -437,6 +436,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 zoomSlider
         ));
 
+        zoomSlider.setOnCameraZoomChangeListener((zoom, fromSlider) -> syncZoomDial(zoom));
         textureView.setOnTouchListener(this::handleZoomTouch);
         super.setVisibility(INVISIBLE);
     }
@@ -459,6 +459,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             @Override public int getOutlineColor() { return dark ? 0x24FFFFFF : 0x17000000; }
             @Override public float getOutlineWidth() { return Math.max(1f, AndroidUtilities.dpf2(.5f)); }
         };
+        zoomGlass = factory.create(zoomSlider, colorProvider);
+        zoomSlider.setBlurBackground(zoomGlass);
         shapeGlass = factory.create(shapeIsland, colorProvider);
         shapeGlass.setPadding(0);
         shapeIsland.setGlass(shapeGlass);
@@ -911,6 +913,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         fade.setDuration(120L);
         fade.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
         fade.start();
+        zoomSlider.setOpenAlpha(0f);
         finishPendingSend();
     }
 
@@ -1181,6 +1184,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         // above the composer
         frontLight.layout(0, 0, right - left, bottom - top);
         placeRow();
+        placeZoomSlider();
         if (pendingGenieOpen) {
             pendingGenieOpen = false;
             post(() -> {
@@ -1190,6 +1194,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                     cameraContainer.setScaleX(1f);
                     cameraContainer.setScaleY(1f);
                     buttonsLayout.setAlpha(1f);
+                    zoomSlider.setOpenAlpha(1f);
                 }
             });
         }
@@ -1706,6 +1711,15 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private float zoomProgress;
     private ValueAnimator zoomDialAnimator;
 
+    /** Zoom set by the slider, a pinch or the volume keys: the dial goes on from there. */
+    private void syncZoomDial(float ratio) {
+        if (capabilities == null) return;
+        final float max = Math.max(1.01f, Math.min(10f, capabilities.getMaximumZoomRatio()));
+        zoomRatioShown = Math.max(1f, Math.min(max, ratio));
+        zoomProgress = (zoomRatioShown - 1f) / (max - 1f);
+        zoomDial.setRatio(zoomRatioShown);
+    }
+
     /** The dial's lens / drag: to that ratio on a short spring in log scale. */
     private void zoomTo(float ratio) {
         if (session == null || capabilities == null) return;
@@ -1717,6 +1731,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             zoomRatioShown = Math.max(1f, Math.min(max, ratio));
             zoomProgress = (zoomRatioShown - 1f) / (max - 1f);
             session.setZoom(zoomProgress);
+            zoomSlider.setZoom(zoomRatioShown);
             return;
         }
         final float from = (float) Math.log(zoomRatioShown), to = (float) Math.log(Math.max(1f, Math.min(max, ratio)));
@@ -1725,6 +1740,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             zoomRatioShown = (float) Math.exp((float) a.getAnimatedValue());
             zoomProgress = (zoomRatioShown - 1f) / (max - 1f);
             session.setZoom(zoomProgress);
+            zoomSlider.setZoom(zoomRatioShown);
         });
         zoomDialAnimator.setDuration(260);
         zoomDialAnimator.addListener(new AnimatorListenerAdapter() {
@@ -1745,6 +1761,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         zoomRatioShown = (float) Math.exp(k * Math.log(max));
         zoomProgress = (zoomRatioShown - 1f) / (max - 1f);
         session.setZoom(zoomProgress);
+        zoomSlider.setZoom(zoomRatioShown);
         if (!dualOn) zoomDial.holdDial(zoomRatioShown);
     }
 
@@ -1967,6 +1984,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                     cameraContainer.animate().cancel();
                     cameraContainer.setAlpha(0f);
                     buttonsLayout.animate().alpha(0f).setDuration(160L).start();
+                    zoomSlider.setOpenAlpha(0f);
                     shapeIsland.animate().alpha(0f).setStartDelay(0).setDuration(160L).start();
                     muteImageView.setAlpha(0f);
                     return true;
@@ -2005,6 +2023,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         visibilityAnimator = new AnimatorSet();
         visibilityAnimator.playTogether(
                 ObjectAnimator.ofFloat(buttonsLayout, View.ALPHA, open ? 1f : 0f),
+                ObjectAnimator.ofFloat(zoomSlider, InstantCameraZoomSlider.OPEN_ALPHA, open ? 1f : 0f),
                 ObjectAnimator.ofFloat(muteImageView, View.ALPHA, muted && open ? 1f : 0f)
         );
         visibilityAnimator.setStartDelay(open ? 120L : 0L);
@@ -2159,6 +2178,20 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     }
 
     /** The row of islands sits on the stop's (lock's) centre line, from the composer's left edge. */
+    /** The slider is laid out in the view's centre and placed from the circle's middle; the circle sits higher here,
+     *  and the slider stays clear of the islands' row. */
+    private void placeZoomSlider() {
+        if (textureViewSize == 0) return;
+        final float circleCenter = ((LayoutParams) cameraContainer.getLayoutParams()).topMargin + dp(CONTAINER_INSET) + textureViewSize / 2f;
+        final float viewCenter = getPaddingTop() + (getMeasuredHeight() - getPaddingTop() - getPaddingBottom()) / 2f;
+        final float sliderBottom = circleCenter + textureViewSize / 2f + dp(80); // the slider's own gap below the circle
+        final float rowTop = buttonsLayout.getTranslationY() + dp(3);
+        zoomSliderOffset = circleCenter - viewCenter + Math.min(0, rowTop - dp(4) - sliderBottom);
+        updateTranslationY();
+    }
+
+    private float zoomSliderOffset;
+
     private void placeRow() {
         if (!delegate.getRecordControlsAnchor(anchorLoc)) {
             buttonsLayout.setTranslationX(dp(16) - dp(3));
@@ -2574,19 +2607,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         }
     }
 
-    // Flash: on, the island's glass turns yellow in step with its press bounce and the bolt turns dark; a long press
-    // stretches the island up into a 160 dp capsule whose glass fills with light up to the level: the finger moves the
-    // level from where it took it (no jump), with a tick every tenth; the screen light follows at once. Let go: the
-    // light drains back and the island settles. The level is remembered.
+    // Flash: on, the island's glass turns yellow in step with its press bounce and the bolt turns dark.
     private float flashTintK;
     private ValueAnimator flashTintAnimator;
     private GradientDrawable flashTint;
-    private View flashLevelView;
-    private boolean flashLevelActive;
-    private float flashLevel = MessagesController.getGlobalMainSettings().getFloat("vm_flash_level", 1f);
-    private float flashLevelStretchK, flashLevelDownY, flashLevelDownLevel;
-    private int flashLevelLastTick = -1;
-
     private final Paint flashTintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private void animateFlashTint(boolean on) {
@@ -2639,109 +2663,32 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         flashTintAnimator.start();
     }
 
-    private boolean startFlashLevel() {
+    private boolean showFlashOptions() {
         if (session == null || stateInfo == null || !stateInfo.canControlCamera() || capabilities == null
-                || capabilities.getFlashType() == RoundVideoSession.FlashType.NONE) return false;
-        if (!stateInfo.isFlashEnabled()) toggleFlash(); // off: the long press turns it on
-        shapeIsland.setOpen(false);
-        flashLevelActive = true;
-        flashLevelLastTick = Math.round(flashLevel * 10);
-        try {
-            flashButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        } catch (Exception ignore) {}
-        if (flashLevelView == null) {
-            flashLevelView = new View(getContext()) {
-                private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-                private final Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG);
-                private final RectF r = new RectF();
-                private final Path clip = new Path(), level = new Path();
-
-                @Override
-                protected void onDraw(@NonNull Canvas canvas) {
-                    if (flashLevelStretchK <= 0.001f) return;
-                    flashButton.getLocationInWindow(pourLoc);
-                    final int bx = pourLoc[0], by = pourLoc[1];
-                    getLocationInWindow(pourLoc);
-                    final float cx = bx - pourLoc[0] + flashButton.getWidth() / 2f;
-                    final float bottom = by - pourLoc[1] + flashButton.getHeight() - dp(3);
-                    final float w = dp(ISLAND);
-                    final float h = w + (dp(160) - w) * flashLevelStretchK;
-                    r.set(cx - w / 2f, bottom - h, cx + w / 2f, bottom);
-                    glass.setColor(0xF2F2F2F0);
-                    glass.setShadowLayer(dp(8), 0, dp(2), 0x29000000);
-                    canvas.drawRoundRect(r, w / 2f, w / 2f, glass);
-                    clip.rewind();
-                    clip.addRoundRect(r, w / 2f, w / 2f, Path.Direction.CW);
-                    level.rewind();
-                    level.addRect(r.left - 1, r.bottom - r.height() * flashLevel, r.right + 1, r.bottom + 1, Path.Direction.CW);
-                    clip.op(level, Path.Op.INTERSECT);
-                    // white up top, a touch warmer low down
-                    fill.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xF5FFFFF7, 0xF5FFF2C7, Shader.TileMode.CLAMP));
-                    canvas.drawPath(clip, fill);
-                    final Drawable icon = flashButton.getDrawable();
-                    if (icon != null) {
-                        final int iw = icon.getIntrinsicWidth(), ih = icon.getIntrinsicHeight();
-                        canvas.save();
-                        canvas.translate(cx - iw / 2f, bottom - w / 2f - ih / 2f);
-                        icon.draw(canvas);
-                        canvas.restore();
-                    }
-                }
-            };
-            addView(flashLevelView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
+                || capabilities.getFlashType() != RoundVideoSession.FlashType.SCREEN) {
+            return false;
         }
-        animateFlashStretch(1f);
+        final boolean wasEnabled = stateInfo.isFlashEnabled();
+        if (!wasEnabled) toggleFlash();
+        shapeIsland.setOpen(false);
+        RoundVideoUiHelper.showFlashOptions(this, resourcesProvider, flashButton, this::onFlashSettingsChanged, () -> {
+            if (!wasEnabled && session != null && session.setFlashEnabled(false)) {
+                updateFlashIcon();
+            }
+        });
         return true;
     }
 
-    private ValueAnimator flashStretchAnimator;
-
-    private void animateFlashStretch(float to) {
-        if (flashStretchAnimator != null) flashStretchAnimator.cancel();
-        flashStretchAnimator = ValueAnimator.ofFloat(flashLevelStretchK, to);
-        flashStretchAnimator.addUpdateListener(a -> {
-            flashLevelStretchK = (float) a.getAnimatedValue();
-            flashButton.setAlpha(flashLevelStretchK > 0.01f ? 0f : 1f);
-            if (flashLevelView != null) flashLevelView.invalidate();
-        });
-        flashStretchAnimator.setDuration(to > 0 ? 380 : 300);
-        flashStretchAnimator.setInterpolator(to > 0 ? CubicBezierInterpolator.EASE_OUT_BACK : CubicBezierInterpolator.EASE_OUT_QUINT);
-        flashStretchAnimator.start();
-    }
-
-    private boolean handleFlashLevelTouch(MotionEvent e) {
-        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            flashLevelDownY = e.getRawY();
-            flashLevelDownLevel = flashLevel;
-            return false; // the click / long click run as usual
+    private void onFlashSettingsChanged() {
+        frontLight.setBackgroundColor(FlashViews.getColor(ExteraConfig.getFlashWarmth()));
+        if (!Float.isNaN(previousWindowBrightness)) {
+            final float intensity = ExteraConfig.getFlashIntensity();
+            frontLightTo(intensity, intensity, intensity);
         }
-        if (!flashLevelActive) return false;
-        if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
-            // the finger moves the level from where it took it (no jump to the finger)
-            final float lv = Utilities.clamp(flashLevelDownLevel + (flashLevelDownY - e.getRawY()) / dp(160 - ISLAND / 2f), 1f, 0.1f);
-            flashLevel = lv;
-            final int tickNow = Math.round(lv * 10);
-            if (tickNow != flashLevelLastTick) {
-                flashLevelLastTick = tickNow;
-                try {
-                    flashButton.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-                } catch (Exception ignore) {}
-            }
-            applyScreenBrightness(lv);
-            if (flashLevelView != null) flashLevelView.invalidate();
-            return true;
-        }
-        if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            flashLevelActive = false;
-            MessagesController.getGlobalMainSettings().edit().putFloat("vm_flash_level", flashLevel).apply();
-            animateFlashStretch(0f);
-            return true;
-        }
-        return false;
     }
 
     private final View frontLight;
-    private BlurredBackgroundDrawable shapeGlass;
+    private BlurredBackgroundDrawable shapeGlass, zoomGlass;
     private ValueAnimator frontLightAnimator;
 
     /** The warm light behind the circle and the window's brightness, together over 0.25 s. */
@@ -2761,6 +2708,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 b.invalidate();
             }
             if (shapeGlass != null) shapeGlass.updateColors();
+            if (zoomGlass != null) zoomGlass.updateColors();
+            zoomSlider.invalidate();
             shapeIsland.invalidate();
             Activity activity = delegate.getParentActivity();
             if (activity == null) return;
@@ -2771,14 +2720,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         frontLightAnimator.setDuration(250);
         frontLightAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
         frontLightAnimator.start();
-    }
-
-    private void applyScreenBrightness(float level) {
-        Activity activity = delegate.getParentActivity();
-        if (activity == null || Float.isNaN(previousWindowBrightness)) return;
-        WindowManager.LayoutParams attributes = activity.getWindow().getAttributes();
-        attributes.screenBrightness = Math.max(0.1f, level);
-        activity.getWindow().setAttributes(attributes);
     }
 
     private void updateFlashIcon() {
@@ -2856,7 +2797,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             }
             float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
             zoomSlider.setCameraXZoomRatio(pinchStartZoomRatio * scale * scale);
-            if (!dualOn) zoomDial.holdDial(1f + zoomProgress * (Math.max(1.01f, capabilities != null ? capabilities.getMaximumZoomRatio() : 1f) - 1f));
+            syncZoomDial(zoomSlider.getZoom());
+            if (!dualOn) zoomDial.holdDial(zoomRatioShown);
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
@@ -2900,7 +2842,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 previousWindowBrightness = attributes.screenBrightness;
             }
             // the light blooms in behind the circle; brightness up over 0.25 s
-            frontLightTo(1f, attributes.screenBrightness < 0 ? 0.5f : attributes.screenBrightness, Math.max(0.1f, flashLevel));
+            frontLight.setBackgroundColor(FlashViews.getColor(ExteraConfig.getFlashWarmth()));
+            frontLightTo(ExteraConfig.getFlashIntensity(), attributes.screenBrightness < 0 ? 0.5f : attributes.screenBrightness, ExteraConfig.getFlashIntensity());
         } else if (!Float.isNaN(previousWindowBrightness)) {
             final float back = previousWindowBrightness;
             previousWindowBrightness = Float.NaN;
@@ -2910,7 +2853,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     private void updateTranslationY() {
         cameraContainer.setTranslationY(animationTranslationY + panTranslationY);
-        zoomSlider.setBaseTranslationY(animationTranslationY + panTranslationY);
+        zoomSlider.setBaseTranslationY(animationTranslationY + panTranslationY + zoomSliderOffset);
     }
 
     private void showInitialPlaceholder() {

@@ -1197,6 +1197,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         return;
                     }
                 }
+                if (ExteraConfig.getVideoMessagesCamera() == VideoMessagesCamera.ASK) {
+                    onAudioLongClick(); // front or rear first, the recording starts with the choice
+                    return;
+                }
                 vmResetStop(false); // a new message starts clean
                 delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
                 if (!recordingAudioVideo) {
@@ -22337,12 +22341,14 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private void openCamera(boolean frontface) {
         delegate.setFrontface(frontface);
+        vmResetStop(false); // a new message starts clean
         delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
         if (!recordingAudioVideo) {
             recordingAudioVideo = true;
+            if (lastRecordState == RECORD_STATE_PREPARING) lastRecordState = RECORD_STATE_CANCEL;
             updateRecordInterface(RECORD_STATE_ENTER, true);
             if (recordCircle != null) {
-                recordCircle.showWaves(false, false);
+                recordCircle.showWaves(vmVideoMode(), false);
                 recordCircle.setLockTranslation(666);
             }
             if (recordTimerView != null) {
