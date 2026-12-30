@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
 
 public class SmsReceiver extends BroadcastReceiver {
 
+    private static final Pattern SMS_CODE_PATTERN = Pattern.compile("[0-9\\-]+");
+
     /** Subscription that received the last retrieved SMS, -1 when the system didn't tell. */
     public static volatile int lastSubscriptionId = -1;
 
@@ -91,8 +93,7 @@ public class SmsReceiver extends BroadcastReceiver {
             if (TextUtils.isEmpty(message)) {
                 return;
             }
-            Pattern pattern = Pattern.compile("[0-9\\-]+");
-            final Matcher matcher = pattern.matcher(message);
+            final Matcher matcher = SMS_CODE_PATTERN.matcher(message);
             if (matcher.find()) {
                 String code = matcher.group(0).replace("-", "");
                 if (code.length() >= 3) {

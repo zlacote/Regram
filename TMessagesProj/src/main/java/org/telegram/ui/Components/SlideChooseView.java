@@ -33,7 +33,7 @@ public class SlideChooseView extends FrameLayout {
     private Paint paint;
     private Paint linePaint;
     private TextPaint textPaint;
-    private int lastDash;
+    private float lastDash;
 
     private int circleSize;
     private int gapSize;
@@ -295,7 +295,7 @@ public class SlideChooseView extends FrameLayout {
                         if (lastDash != dash) {
                             float gap = (width - dash * AndroidUtilities.dpf2(8)) / (dash - 1);
                             linePaint.setPathEffect(new DashPathEffect(new float[]{AndroidUtilities.dpf2(6), gap}, 0));
-                            lastDash = (int) dash;
+                            lastDash = dash;
                         }
                         canvas.drawLine(x + AndroidUtilities.dpf2(1), cy, x + width - AndroidUtilities.dpf2(1), cy, linePaint);
                     } else {
