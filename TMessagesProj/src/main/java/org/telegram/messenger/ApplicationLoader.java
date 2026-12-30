@@ -112,6 +112,28 @@ public class ApplicationLoader extends Application implements Provider {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
+        installCrashReporter();
+    }
+
+    // [Regram] puts the stack trace of a crash on the clipboard and into last_crash.txt
+    private void installCrashReporter() {
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            try {
+                String trace = "Regram crash on thread " + thread.getName() + ":\n" + android.util.Log.getStackTraceString(throwable);
+                android.util.Log.e("Regram", trace);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getExternalFilesDir(null), "last_crash.txt"))) {
+                    out.write(trace.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (Throwable ignore) {
+                }
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Regram crash", trace));
+            } catch (Throwable ignore) {
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, throwable);
+            }
+        });
     }
 
     public static ILocationServiceProvider getLocationServiceProvider() {
