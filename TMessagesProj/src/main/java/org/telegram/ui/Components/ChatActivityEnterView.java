@@ -9767,15 +9767,11 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private boolean shownAiButton;
-    private void showAiButton(boolean show_) {
-        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
-            && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
     private final Runnable aiButtonAnimateRunnable = () -> {
         if (!destroyed && aiButtonIcon != null && shownAiButton) {
             aiButtonIcon.animate();
         }
     };
-
     private void animateComposerTopButton(View button, boolean show, float hiddenScale, long duration) {
         if (button == null) {
             return;
@@ -9797,7 +9793,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private void showAiButton(boolean show_) {
-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
+        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
+            && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
 
         if (shownAiButton == show) return;
         if (show) {
