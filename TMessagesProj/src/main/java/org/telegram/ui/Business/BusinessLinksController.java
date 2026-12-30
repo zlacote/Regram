@@ -256,8 +256,7 @@ public class BusinessLinksController {
                 db.executeFast("DELETE FROM business_links").stepThis().dispose();
                 state = db.executeFast("REPLACE INTO business_links VALUES(?, ?)");
                 for (int i = 0; i < linksCopy.size(); i++) {
-<<<<<<< HEAD
-                    TL_account.TL_businessChatLink link = linksCopy.get(i);
+                    TLGen_BusinessChatLink link = linksCopy.get(i);
                     NativeByteBuffer data = null;
                     try {
                         data = new NativeByteBuffer(link.getObjectSize());
@@ -271,23 +270,6 @@ public class BusinessLinksController {
                             data.reuse();
                         }
                     }
-||||||| 21f7d109
-                    TL_account.TL_businessChatLink link = linksCopy.get(i);
-                    NativeByteBuffer data = new NativeByteBuffer(link.getObjectSize());
-                    link.serializeToStream(data);
-                    state.requery();
-                    state.bindByteBuffer(1, data);
-                    state.bindInteger(2, i);
-                    state.step();
-=======
-                    TLGen_BusinessChatLink link = linksCopy.get(i);
-                    NativeByteBuffer data = new NativeByteBuffer(link.getObjectSize());
-                    link.serializeToStream(data);
-                    state.requery();
-                    state.bindByteBuffer(1, data);
-                    state.bindInteger(2, i);
-                    state.step();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
             } catch (Exception e) {
                 FileLog.e(e);

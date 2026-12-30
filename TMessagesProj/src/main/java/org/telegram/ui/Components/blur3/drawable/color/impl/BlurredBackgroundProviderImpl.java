@@ -256,17 +256,11 @@ public class BlurredBackgroundProviderImpl {
                     }
 
                     final int colorBg = Theme.getColor(Theme.key_chat_topPanelBackground, r);
-<<<<<<< HEAD
                     final boolean liquidGlass = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
                     final float alpha = ChatHeaderUiHelper.isMaterial3ChatHeaderStyle()
                         ? (liquidGlass ? 0.93f : 0.90f)
                         : (liquidGlass ? 0.85f : 0.76f);
-                    return Theme.multAlpha(colorBg, alpha);
-||||||| 21f7d109
-                    return Theme.multAlpha(colorBg, alpha);
-=======
                     return Theme.compactNightLift(Theme.multAlpha(colorBg, alpha), r);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 })
                 .setStrokeColorTop(0xFFFFFFFF, 0x20FFFFFF)
                 .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)

@@ -195,22 +195,10 @@ public class FirebasePhoneNumberVerificationHelper {
             }
         });
 
-<<<<<<< HEAD
-        final TLRPC.TL_auth_initFirebasePnvLogin req =
-                new TLRPC.TL_auth_initFirebasePnvLogin();
-        req.api_id = BuildVars.getExteraAppId();
-        req.api_hash = BuildVars.getExteraAppHash();
-||||||| 21f7d109
-        final TLRPC.TL_auth_initFirebasePnvLogin req =
-                new TLRPC.TL_auth_initFirebasePnvLogin();
-        req.api_id = BuildVars.APP_ID;
-        req.api_hash = BuildVars.APP_HASH;
-=======
         final TLMethod_auth_initFirebasePnvLogin req =
                 new TLMethod_auth_initFirebasePnvLogin();
-        req.api_id = BuildVars.APP_ID;
-        req.api_hash = BuildVars.APP_HASH;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        req.api_id = BuildVars.getExteraAppId();
+        req.api_hash = BuildVars.getExteraAppHash();
         req.except_ids = UserConfig.getLoggedInAccountIds();
 
         final int requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(

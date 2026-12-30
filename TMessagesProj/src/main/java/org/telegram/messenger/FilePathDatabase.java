@@ -624,13 +624,7 @@ public class FilePathDatabase {
             ensureDatabaseCreated();
             SQLiteCursor cursor = null;
             try {
-<<<<<<< HEAD
-                cursor = database.queryFinalized("SELECT flags FROM paths WHERE path = '" + path + "'");
-||||||| 21f7d109
-                SQLiteCursor cursor = database.queryFinalized("SELECT flags FROM paths WHERE path = '" + path + "'");
-=======
                 cursor = database.queryFinalized("SELECT flags FROM paths WHERE path = ?", path);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 if (cursor.next()) {
                     res[0] = (cursor.intValue(0) & FLAG_LOCALLY_CREATED) != 0;
                 }

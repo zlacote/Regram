@@ -852,18 +852,10 @@ public class ItemOptions {
             text = bot.short_name;
         }
 
-<<<<<<< HEAD
-        TLRPC.TL_attachMenuBotIcon botIcon = MediaDataController.getSideAttachMenuBotIcon(bot);
+        TLGen_AttachMenuBotIcon botIcon = MediaDataController.getSideAttachMenuBotIcon(bot);
         if (bot.bot_id == 1985737506) {
             subItem.setTextAndIcon(text, R.drawable.menu_wallet);
         } else if (botIcon != null) {
-||||||| 21f7d109
-        TLRPC.TL_attachMenuBotIcon botIcon = MediaDataController.getSideAttachMenuBotIcon(bot);
-        if (botIcon != null) {
-=======
-        TLGen_AttachMenuBotIcon botIcon = MediaDataController.getSideAttachMenuBotIcon(bot);
-        if (botIcon != null) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             Drawable svgThumb = DocumentObject.getSvgThumb(botIcon.icon,  Theme.key_emptyListPlaceholder, 1);
             if (svgThumb != null) {
                 svgThumb.setColorFilter(new PorterDuffColorFilter(iconColor != null ? iconColor : Theme.getColor(iconColorKey, resourcesProvider), PorterDuff.Mode.SRC_IN));

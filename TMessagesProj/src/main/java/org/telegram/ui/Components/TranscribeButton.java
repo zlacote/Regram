@@ -815,20 +815,14 @@ public class TranscribeButton {
                 if (!UserConfig.getInstance(account).isPremium()) {
                     flags |= ConnectionsManager.RequestFlagDoNotWaitFloodWait;
                 }
-<<<<<<< HEAD
 
                 RequestDelegate requestDelegate = (response, err) -> {
-||||||| 21f7d109
-                ConnectionsManager.getInstance(account).sendRequest(req, (res, err) -> {
-=======
-                ConnectionsManager.getInstance(account).sendRequest(req, (res, err) -> {
                     if (cloudAbandoned.remove(cloudKey)) { // [DICTATION] switched to on-device meanwhile: that one's in charge now
                         if (BuildVars.LOGS_ENABLED) {
                             FileLog.d("Transcription reply for msg_id=" + messageId + " dropped: on-device now");
                         }
                         return;
                     }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     String text;
                     long id = 0;
 <<<<<<< HEAD
@@ -1450,16 +1444,10 @@ public class TranscribeButton {
         if (messageObject == null || messageObject.messageOwner == null) {
             return false;
         }
-<<<<<<< HEAD
         if (VoiceRecognitionController.isCustomRecognitionEnabled()) {
             return false;
         }
-        if (isFreeTranscribeInChat(messageObject)) {
-||||||| 21f7d109
-        if (isFreeTranscribeInChat(messageObject)) {
-=======
         if (isFreeTranscribeInChat(messageObject) || useLocal(messageObject)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return false;
         }
         if (!TextUtils.isEmpty(messageObject.messageOwner.voiceTranscription)) {

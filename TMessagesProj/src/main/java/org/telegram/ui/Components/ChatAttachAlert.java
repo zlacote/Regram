@@ -8164,19 +8164,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             selectedId = 1;
         }
         buttonsRecyclerViewWrapper.setVisibility(typeButtonsAvailable ? View.VISIBLE : View.GONE);
-<<<<<<< HEAD
         if (typeButtonsAvailable) {
             buttonsRecyclerViewWrapper.setAlpha(1.0f);
             buttonsRecyclerViewWrapper.setTranslationY(0);
         }
-        if (currentAttachLayout != layoutToSet) {
-            if (actionBar.isSearchFieldVisible()) {
-                actionBar.closeSearchField();
-||||||| 21f7d109
-        if (currentAttachLayout != layoutToSet) {
-            if (actionBar.isSearchFieldVisible()) {
-                actionBar.closeSearchField();
-=======
         if (currentAttachLayout != layoutToSet || reshowCurrentOnInit) {
             closeHeaderSearch();
             if (currentAttachLayout != layoutToSet) {
@@ -8184,7 +8175,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 currentAttachLayout.onHide();
                 currentAttachLayout.setVisibility(View.GONE);
                 currentAttachLayout.onHidden();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             reshowCurrentOnInit = false;
             currentAttachLayout = layoutToSet;

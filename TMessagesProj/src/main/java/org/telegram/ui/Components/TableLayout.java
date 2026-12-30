@@ -446,19 +446,7 @@ public class TableLayout extends View {
         invalidateStructure();
     }
 
-<<<<<<< HEAD
-    public void addChild(TL_iv.pageTableCell cell, int x, int y, int colspan, int rowspan) {
-||||||| 21f7d109
-    public void addChild(TL_iv.pageTableCell cell, int x, int y, int colspan) {
-        if (colspan == 0) {
-            colspan = 1;
-        }
-=======
-    public void addChild(TLGen_PageTableCell cell, int x, int y, int colspan) {
-        if (colspan == 0) {
-            colspan = 1;
-        }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void addChild(TLGen_PageTableCell cell, int x, int y, int colspan, int rowspan) {
         Child child = new Child(childrens.size());
         child.cell = cell;
         LayoutParams layoutParams = new LayoutParams();

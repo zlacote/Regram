@@ -3318,16 +3318,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             } else if (position == scheduleHeaderRow || position == automaticHeaderRow || position == preferedHeaderRow ||
                     position == settingsRow || position == themeHeaderRow || position == textSizeHeaderRow ||
                     position == chatListHeaderRow || position == bubbleRadiusHeaderRow || position == swipeGestureHeaderRow ||
-<<<<<<< HEAD
                     position == selectThemeHeaderRow || position == mediaSoundHeaderRow ||
-                    position == otherHeaderRow) {
-||||||| 21f7d109
-                    position == selectThemeHeaderRow || position == appIconHeaderRow || position == mediaSoundHeaderRow ||
-                    position == otherHeaderRow) {
-=======
-                    position == selectThemeHeaderRow || position == appIconHeaderRow || position == mediaSoundHeaderRow ||
                     position == otherHeaderRow || position == messageStyleHeaderRow) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 return TYPE_HEADER;
             } else if (position == automaticBrightnessRow) {
                 return TYPE_BRIGHTNESS;

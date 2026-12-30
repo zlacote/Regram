@@ -997,13 +997,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         long fileSize = cursor.getLong(3);
                         String mimeType = cursor.getString(4);
 
-<<<<<<< HEAD
-                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneDurationMax * 1000L || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneSizeMax || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
-||||||| 21f7d109
-                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneDurationMax * 1000 || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).ringtoneSizeMax || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
-=======
-                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneDurationMax.get() * 1000 || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneSizeMax.get() || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        if (duration > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneDurationMax.get() * 1000L || fileSize > MessagesController.getInstance(UserConfig.selectedAccount).config.ringtoneSizeMax.get() || (!TextUtils.isEmpty(mimeType) && !("audio/mpeg".equals(mimeType) || !"audio/mpeg4".equals(mimeType)))) {
                             continue;
                         }
                         

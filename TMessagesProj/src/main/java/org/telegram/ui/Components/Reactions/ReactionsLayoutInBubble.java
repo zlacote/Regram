@@ -208,16 +208,8 @@ public class ReactionsLayoutInBubble {
                 boolean includeEmptyLikeButton = forceLikeDislikeReactions;
                 boolean includeEmptyDislikeButton = forceLikeDislikeReactions;
 
-<<<<<<< HEAD
-                final TLRPC.ChatFull chatInfo = MessagesController.getInstance(currentAccount).getChatFull(-messageObject.getDialogId());
-                if (!isSmall && !messageObject.messageOwner.reactions.results.isEmpty() && chatInfo != null && chatInfo.paid_reactions_available && false) {
-||||||| 21f7d109
-                final TLRPC.ChatFull chatInfo = MessagesController.getInstance(currentAccount).getChatFull(-messageObject.getDialogId());
-                if (!isSmall && !messageObject.messageOwner.reactions.results.isEmpty() && chatInfo != null && chatInfo.paid_reactions_available) {
-=======
                 final TLGen_ChatFull chatInfo = MessagesController.getInstance(currentAccount).getChatFull(-messageObject.getDialogId());
-                if (!isSmall && !messageObject.messageOwner.reactions.results.isEmpty() && chatInfo != null && chatInfo.paid_reactions_available) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                if (!isSmall && !messageObject.messageOwner.reactions.results.isEmpty() && chatInfo != null && chatInfo.paid_reactions_available && false) {
                     boolean hasPaidReaction = false;
                     for (int i = 0; i < messageObject.messageOwner.reactions.results.size(); i++) {
                         TLRPC.ReactionCount reactionCount = messageObject.messageOwner.reactions.results.get(i);
@@ -1163,42 +1155,10 @@ public class ReactionsLayoutInBubble {
                 canvas.save();
                 canvas.scale(bounceScale, bounceScale, x + w / 2f, y + height / 2f);
             }
-<<<<<<< HEAD
             float rad = ExteraConfig.getAvatarCorners(height, true);
-            if (getDrawServiceShaderBackground() > 0 && !drawBgOnlyIfChosen) {
-                Paint paint1 = Theme.getThemePaint(Theme.key_paint_chatActionBackground, resourcesProvider);
-                Paint paint2 = Theme.getThemePaint(Theme.key_paint_chatActionBackgroundDarken, resourcesProvider);
-                int oldAlpha = paint1.getAlpha();
-                int oldAlpha2 = paint2.getAlpha();
-                paint1.setAlpha((int) (oldAlpha * alpha * getDrawServiceShaderBackground()));
-                paint2.setAlpha((int) (oldAlpha2 * alpha * getDrawServiceShaderBackground()));
-                drawRoundRect(canvas, AndroidUtilities.rectTmp, rad, paint1);
-                if (resourcesProvider != null ? resourcesProvider.hasGradientService() : Theme.hasGradientService()) {
-                    drawRoundRect(canvas, AndroidUtilities.rectTmp, rad, paint2);
-                }
-                paint1.setAlpha(oldAlpha);
-                paint2.setAlpha(oldAlpha2);
-||||||| 21f7d109
-            float rad = height / 2f;
-            if (getDrawServiceShaderBackground() > 0 && !drawBgOnlyIfChosen) {
-                Paint paint1 = Theme.getThemePaint(Theme.key_paint_chatActionBackground, resourcesProvider);
-                Paint paint2 = Theme.getThemePaint(Theme.key_paint_chatActionBackgroundDarken, resourcesProvider);
-                int oldAlpha = paint1.getAlpha();
-                int oldAlpha2 = paint2.getAlpha();
-                paint1.setAlpha((int) (oldAlpha * alpha * getDrawServiceShaderBackground()));
-                paint2.setAlpha((int) (oldAlpha2 * alpha * getDrawServiceShaderBackground()));
-                drawRoundRect(canvas, AndroidUtilities.rectTmp, rad, paint1);
-                if (resourcesProvider != null ? resourcesProvider.hasGradientService() : Theme.hasGradientService()) {
-                    drawRoundRect(canvas, AndroidUtilities.rectTmp, rad, paint2);
-                }
-                paint1.setAlpha(oldAlpha);
-                paint2.setAlpha(oldAlpha2);
-=======
-            float rad = height / 2f;
             final ServiceFill serviceFill = getServiceFill();
             if (getDrawServiceShaderBackground() > 0 && serviceFill != null && !drawBgOnlyIfChosen) {
                 drawRoundRect(canvas, AndroidUtilities.rectTmp, rad, serviceFill.getPaint(ServiceType.ACTION, alpha * getDrawServiceShaderBackground()));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             if (drawOverlayScrim && getDrawServiceShaderBackground() < 1 && parentView instanceof ChatMessageCell) {
                 MessageDrawable messageBackground = ((ChatMessageCell) parentView).getCurrentBackgroundDrawable(false);

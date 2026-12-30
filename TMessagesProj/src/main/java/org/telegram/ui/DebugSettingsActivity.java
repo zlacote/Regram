@@ -231,15 +231,7 @@ public class DebugSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader("Camera and media"));
-<<<<<<< HEAD
         items.add(UItem.asCheck(ID_INAPP_CAMERA, getString(R.string.DebugMenuEnableCamera)).setChecked(SharedConfig.inAppCamera));
-        items.add(UItem.asCheck(ID_CAMERA2, "Use Camera 2 API").setChecked(SharedConfig.isUsingCamera2(currentAccount)));
-||||||| 21f7d109
-        items.add(UItem.asCheck(ID_INAPP_CAMERA, getString(R.string.DebugMenuEnableCamera)).setChecked(SharedConfig.inappCamera));
-        items.add(UItem.asCheck(ID_CAMERA2, "Use Camera 2 API").setChecked(SharedConfig.isUsingCamera2(currentAccount)));
-=======
-        items.add(UItem.asCheck(ID_INAPP_CAMERA, getString(R.string.DebugMenuEnableCamera)).setChecked(SharedConfig.inappCamera));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         items.add(UItem.asCheck(ID_DUAL_CAMERA, getString(R.string.DebugMenuDualOn)).setChecked(DualCameraView.dualAvailableStatic(getContext())));
         if (BuildVars.DEBUG_VERSION) {
             items.add(UItem.asCheck(ID_SURFACE_IN_STORIES, "SurfaceView in stories").setChecked(SharedConfig.useSurfaceInStories));

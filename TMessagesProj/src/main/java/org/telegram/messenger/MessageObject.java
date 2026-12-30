@@ -11488,16 +11488,8 @@ public class MessageObject {
         if (covered != null && covered.set != null && !covered.set.emojis) {
             return false;
         }
-<<<<<<< HEAD
-        ArrayList<TLRPC.Document> documents = covered instanceof TLRPC.TL_stickerSetFullCovered ? ((TLRPC.TL_stickerSetFullCovered) covered).documents : covered.covers;
-        if (documents != null) {
-||||||| 21f7d109
-        ArrayList<TLRPC.Document> documents = covered instanceof TLRPC.TL_stickerSetFullCovered ? ((TLRPC.TL_stickerSetFullCovered) covered).documents : covered.covers;
-        if (covered != null && documents != null) {
-=======
         ArrayList<TLRPC.Document> documents = covered instanceof TLGen_StickerSetCovered_stickerSetFullCovered ? ((TLGen_StickerSetCovered_stickerSetFullCovered) covered).documents : covered.covers;
-        if (covered != null && documents != null) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        if (documents != null) {
             for (int i = 0; i < documents.size(); ++i) {
                 if (!MessageObject.isFreeEmoji(documents.get(i))) {
                     return true;

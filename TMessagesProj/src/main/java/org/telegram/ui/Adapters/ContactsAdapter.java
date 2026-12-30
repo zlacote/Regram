@@ -568,14 +568,8 @@ public class ContactsAdapter extends RecyclerListView.SectionsAdapter {
                     ArrayList<String> sortedUsersSectionsArray = onlyUsers == 2 ? ContactsController.getInstance(currentAccount).sortedUsersMutualSectionsArray : ContactsController.getInstance(currentAccount).sortedUsersSectionsArray;
                     arr = usersSectionsDict.get(sortedUsersSectionsArray.get(section - (onlyUsers != 0 && !isAdmin ? 0 : 1)));
                 }
-<<<<<<< HEAD
-                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(arr.get(position).user_id);
-                userCell.setMutual(user.mutual_contact);
-||||||| 21f7d109
-                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(arr.get(position).user_id);
-=======
                 TLGen_User user = MessagesController.getInstance(currentAccount).getUser(arr.get(position).user_id);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                userCell.setMutual(user.mutual_contact);
                 userCell.setData(user, null, null, 0);
                 userCell.setChecked(selectedContacts.indexOfKey(user.id) >= 0, false);
                 if (ignoreUsers != null) {

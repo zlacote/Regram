@@ -1589,7 +1589,6 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
-<<<<<<< HEAD
     public int queueUnreadSnapshot() {
         return queuedUnreadSnapshot.incrementAndGet();
     }
@@ -1598,12 +1597,7 @@ public class NotificationsController extends BaseController implements Notificat
         return a.getDialogId() == b.getDialogId() && (a.getId() != 0 ? a.getId() == b.getId() : a.messageOwner.random_id == b.messageOwner.random_id);
     }
 
-    public void processLoadedUnreadMessages(LongSparseArray<Integer> dialogs, ArrayList<TLRPC.Message> messages, ArrayList<MessageObject> push, ArrayList<TLRPC.User> users, ArrayList<TLRPC.Chat> chats, ArrayList<TLRPC.EncryptedChat> encryptedChats, Collection<StoryNotification> storyPushes, int unreadSnapshot) {
-||||||| 21f7d109
-    public void processLoadedUnreadMessages(LongSparseArray<Integer> dialogs, ArrayList<TLRPC.Message> messages, ArrayList<MessageObject> push, ArrayList<TLRPC.User> users, ArrayList<TLRPC.Chat> chats, ArrayList<TLRPC.EncryptedChat> encryptedChats, Collection<StoryNotification> storyPushes) {
-=======
-    public void processLoadedUnreadMessages(LongSparseArray<Integer> dialogs, ArrayList<TLRPC.Message> messages, ArrayList<MessageObject> push, ArrayList<TLGen_User> users, ArrayList<TLGen_Chat> chats, ArrayList<TLRPC.EncryptedChat> encryptedChats, Collection<StoryNotification> storyPushes) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void processLoadedUnreadMessages(LongSparseArray<Integer> dialogs, ArrayList<TLRPC.Message> messages, ArrayList<MessageObject> push, ArrayList<TLGen_User> users, ArrayList<TLGen_Chat> chats, ArrayList<TLRPC.EncryptedChat> encryptedChats, Collection<StoryNotification> storyPushes, int unreadSnapshot) {
         getMessagesController().putUsers(users, true);
         getMessagesController().putChats(chats, true);
         getMessagesController().putEncryptedChats(encryptedChats, true);

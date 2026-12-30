@@ -597,13 +597,7 @@ public class MentionsContainerView extends FrameLayout implements NotificationCe
             if (index < 0 || index >= botContextResults.size() || delegate == null || delegate.get() == null) {
                 return;
             }
-<<<<<<< HEAD
-            delegate.get().sendBotInlineResult((TLRPC.BotInlineResult) botContextResults.get(index), notify, scheduleDate);
-||||||| 21f7d109
-            delegate.sendBotInlineResult((TLRPC.BotInlineResult) botContextResults.get(index), notify, scheduleDate);
-=======
-            delegate.sendBotInlineResult((TLGen_BotInlineResult) botContextResults.get(index), notify, scheduleDate);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            delegate.get().sendBotInlineResult((TLGen_BotInlineResult) botContextResults.get(index), notify, scheduleDate);
         }
     };
 
@@ -632,19 +626,9 @@ public class MentionsContainerView extends FrameLayout implements NotificationCe
                 TLRPC.TL_document document = (TLRPC.TL_document) object;
                 Object parent = getAdapter().getItemParent(position);
                 String query = MessageObject.findAnimatedEmojiEmoticon(document);
-<<<<<<< HEAD
                 this.delegate.get().onStickerSelected(document, query, parent);
-            } else if (object instanceof TLRPC.Chat) {
-                TLRPC.Chat chat = (TLRPC.Chat) object;
-||||||| 21f7d109
-                delegate.onStickerSelected(document, query, parent);
-            } else if (object instanceof TLRPC.Chat) {
-                TLRPC.Chat chat = (TLRPC.Chat) object;
-=======
-                delegate.onStickerSelected(document, query, parent);
             } else if (object instanceof TLGen_Chat) {
                 TLGen_Chat chat = (TLGen_Chat) object;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 String username = ChatObject.getPublicUsername(chat);
                 if (username != null) {
                     this.delegate.get().replaceText(start, len, "@" + username + (ExteraConfig.getAddCommaAfterMention() ? ", " : " "), false);

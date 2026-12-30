@@ -445,14 +445,8 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     }
 
     private MediaSource mediaSourceFromUri(VideoUri videoUri, String type) {
-<<<<<<< HEAD
-        return mediaSourceFromUri(videoUri.uri, videoUri.fileVideoOffset, type, true);
-||||||| 21f7d109
-        return mediaSourceFromUri(videoUri.uri, videoUri.fileVideoOffset, type);
-=======
         currentQualityUri = videoUri;
-        return mediaSourceFromUri(videoUri.uri, videoUri.fileVideoOffset, type);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        return mediaSourceFromUri(videoUri.uri, videoUri.fileVideoOffset, type, true);
     }
 
     private MediaSource mediaSourceFromUri(Uri uri, long videoByteOffset, String type) {

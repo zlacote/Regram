@@ -685,14 +685,8 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             }
             filtersSectionEnd = items.size();
 
-<<<<<<< HEAD
             int sectionStart = ExteraConfig.getSectionsSeparatedHeaders() ? filtersStartPosition : filtersSectionStart;
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(sectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().dialogFiltersLimitPremium ? 1 : 0)));
-||||||| 21f7d109
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().dialogFiltersLimitPremium ? 1 : 0)));
-=======
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get() ? 1 : 0)));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(sectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get() ? 1 : 0)));
         } else {
             filtersSectionStart = filtersSectionEnd = -1;
         }

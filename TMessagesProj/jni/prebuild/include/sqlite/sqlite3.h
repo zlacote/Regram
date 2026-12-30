@@ -146,25 +146,12 @@ extern "C" {
 ** [sqlite3_libversion_number()], [sqlite3_sourceid()],
 ** [sqlite_version()] and [sqlite_source_id()].
 */
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_VERSION        "3.51.1"
-#define SQLITE_VERSION_NUMBER 3051001
-#define SQLITE_SOURCE_ID      "2025-11-28 17:28:25 281fc0e9afc38674b9b0991943b9e9d1e64c6cbdb133d35f6f5c87ff6af38a88"
-#define SQLITE_SCM_BRANCH     "branch-3.51"
-#define SQLITE_SCM_TAGS       "release version-3.51.1"
-#define SQLITE_SCM_DATETIME   "2025-11-28T17:28:25.933Z"
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_VERSION        "3.39.3"
-#define SQLITE_VERSION_NUMBER 3039003
-#define SQLITE_SOURCE_ID      "2022-09-05 11:02:23 4635f4a69c8c2a8df242b384a992aea71224e39a2ccab42d8c0b0602f1e826e8"
-=======
 #define SQLITE_VERSION        "3.54.1"
 #define SQLITE_VERSION_NUMBER 3054001
 #define SQLITE_SOURCE_ID      "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76"
 #define SQLITE_SCM_BRANCH     "branch-3.54"
 #define SQLITE_SCM_TAGS       "release version-3.54.1"
 #define SQLITE_SCM_DATETIME   "2026-10-16T14:45:20.546Z"
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: Run-Time Library Version Numbers
@@ -1723,20 +1710,6 @@ SQLITE_API int sqlite3_os_end(void);
 ** vary depending on the [configuration option]
 ** in the first argument.
 **
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** For most configuration options, the sqlite3_config() interface
-** may only be invoked prior to library initialization using
-** [sqlite3_initialize()] or after shutdown by [sqlite3_shutdown()].
-** The exceptional configuration options that may be invoked at any time
-** are called "anytime configuration options".
-** ^If sqlite3_config() is called after [sqlite3_initialize()] and before
-** [sqlite3_shutdown()] with a first argument that is not an anytime
-** configuration option, then the sqlite3_config() call will return SQLITE_MISUSE.
-** Note, however, that ^sqlite3_config() can be called as part of the
-** implementation of an application-defined [sqlite3_os_init()].
-**
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** For most configuration options, the sqlite3_config() interface
 ** may only be invoked prior to library initialization using
 ** [sqlite3_initialize()] or after shutdown by [sqlite3_shutdown()].
@@ -1749,7 +1722,6 @@ SQLITE_API int sqlite3_os_end(void);
 ** Note, however, that ^sqlite3_config() can be called as part of the
 ** implementation of an application-defined [sqlite3_os_init()].
 **
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** ^When a configuration option is set, sqlite3_config() returns [SQLITE_OK].
 ** ^If the option is unknown or SQLite is unable to set the option
 ** then this routine returns a non-zero [error code].
@@ -2305,36 +2277,6 @@ struct sqlite3_mem_methods {
 ** <ol>
 ** <li><p>The first argument ("buf") is a
 ** pointer to a memory buffer to use for lookaside memory.
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** The first argument may be NULL in which case SQLite will allocate the
-** lookaside buffer itself using [sqlite3_malloc()].
-** <li><P>The second argument ("sz") is the
-** size of each lookaside buffer slot.  Lookaside is disabled if "sz"
-** is less than 8.  The "sz" argument should be a multiple of 8 less than
-** 65536.  If "sz" does not meet this constraint, it is reduced in size until
-** it does.
-** <li><p>The third argument ("cnt") is the number of slots. Lookaside is disabled
-** if "cnt"is less than 1.  The "cnt" value will be reduced, if necessary, so
-** that the product of "sz" and "cnt" does not exceed 2,147,418,112.  The "cnt"
-** parameter is usually chosen so that the product of "sz" and "cnt" is less
-** than 1,000,000.
-** </ol>
-** <p>If the "buf" argument is not NULL, then it must
-** point to a memory buffer with a size that is greater than
-** or equal to the product of "sz" and "cnt".
-** The buffer must be aligned to an 8-byte boundary.
-** The lookaside memory
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** ^The first argument after the SQLITE_DBCONFIG_LOOKASIDE verb
-** may be NULL in which case SQLite will allocate the
-** lookaside buffer itself using [sqlite3_malloc()]. ^The second argument is the
-** size of each lookaside buffer slot.  ^The third argument is the number of
-** slots.  The size of the buffer in the first argument must be greater than
-** or equal to the product of the second and third arguments.  The buffer
-** must be aligned to an 8-byte boundary.  ^If the second argument to
-** SQLITE_DBCONFIG_LOOKASIDE is not a multiple of 8, it is internally
-** rounded down to the next smaller multiple of 8.  ^(The lookaside memory
-=======
 ** The first argument may be NULL in which case SQLite will allocate the
 ** lookaside buffer itself using [sqlite3_malloc()].
 ** <li><P>The second argument ("sz") is the
@@ -2354,7 +2296,6 @@ struct sqlite3_mem_methods {
 ** or equal to the product of "sz" and "cnt".
 ** The buffer must be aligned to an 8-byte boundary.
 ** The lookaside memory
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** configuration for a database connection can only be changed when that
 ** connection is not currently using lookaside memory, or in other words
 ** when the value returned by [SQLITE_DBSTATUS_LOOKASIDE_USED] is zero.
@@ -2630,91 +2571,6 @@ struct sqlite3_mem_methods {
 ** not considered a bug since SQLite versions 3.3.0 and earlier do not support
 ** either generated columns or descending indexes.
 ** </dd>
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-**
-** [[SQLITE_DBCONFIG_STMT_SCANSTATUS]]
-** <dt>SQLITE_DBCONFIG_STMT_SCANSTATUS</dt>
-** <dd>The SQLITE_DBCONFIG_STMT_SCANSTATUS option is only useful in
-** SQLITE_ENABLE_STMT_SCANSTATUS builds. In this case, it sets or clears
-** a flag that enables collection of the sqlite3_stmt_scanstatus_v2()
-** statistics. For statistics to be collected, the flag must be set on
-** the database handle both when the SQL statement is prepared and when it
-** is stepped. The flag is set (collection of statistics is enabled)
-** by default. <p>This option takes two arguments: an integer and a pointer to
-** an integer.  The first argument is 1, 0, or -1 to enable, disable, or
-** leave unchanged the statement scanstatus option.  If the second argument
-** is not NULL, then the value of the statement scanstatus setting after
-** processing the first argument is written into the integer that the second
-** argument points to.
-** </dd>
-**
-** [[SQLITE_DBCONFIG_REVERSE_SCANORDER]]
-** <dt>SQLITE_DBCONFIG_REVERSE_SCANORDER</dt>
-** <dd>The SQLITE_DBCONFIG_REVERSE_SCANORDER option changes the default order
-** in which tables and indexes are scanned so that the scans start at the end
-** and work toward the beginning rather than starting at the beginning and
-** working toward the end. Setting SQLITE_DBCONFIG_REVERSE_SCANORDER is the
-** same as setting [PRAGMA reverse_unordered_selects]. <p>This option takes
-** two arguments which are an integer and a pointer to an integer.  The first
-** argument is 1, 0, or -1 to enable, disable, or leave unchanged the
-** reverse scan order flag, respectively.  If the second argument is not NULL,
-** then 0 or 1 is written into the integer that the second argument points to
-** depending on if the reverse scan order flag is set after processing the
-** first argument.
-** </dd>
-**
-** [[SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE]]
-** <dt>SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE</dt>
-** <dd>The SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE option enables or disables
-** the ability of the [ATTACH DATABASE] SQL command to create a new database
-** file if the database filed named in the ATTACH command does not already
-** exist.  This ability of ATTACH to create a new database is enabled by
-** default.  Applications can disable or reenable the ability for ATTACH to
-** create new database files using this DBCONFIG option.<p>
-** This option takes two arguments which are an integer and a pointer
-** to an integer.  The first argument is 1, 0, or -1 to enable, disable, or
-** leave unchanged the attach-create flag, respectively.  If the second
-** argument is not NULL, then 0 or 1 is written into the integer that the
-** second argument points to depending on if the attach-create flag is set
-** after processing the first argument.
-** </dd>
-**
-** [[SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE]]
-** <dt>SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE</dt>
-** <dd>The SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE option enables or disables the
-** ability of the [ATTACH DATABASE] SQL command to open a database for writing.
-** This capability is enabled by default.  Applications can disable or
-** reenable this capability using the current DBCONFIG option.  If
-** this capability is disabled, the [ATTACH] command will still work,
-** but the database will be opened read-only.  If this option is disabled,
-** then the ability to create a new database using [ATTACH] is also disabled,
-** regardless of the value of the [SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE]
-** option.<p>
-** This option takes two arguments which are an integer and a pointer
-** to an integer.  The first argument is 1, 0, or -1 to enable, disable, or
-** leave unchanged the ability to ATTACH another database for writing,
-** respectively.  If the second argument is not NULL, then 0 or 1 is written
-** into the integer to which the second argument points, depending on whether
-** the ability to ATTACH a read/write database is enabled or disabled
-** after processing the first argument.
-** </dd>
-**
-** [[SQLITE_DBCONFIG_ENABLE_COMMENTS]]
-** <dt>SQLITE_DBCONFIG_ENABLE_COMMENTS</dt>
-** <dd>The SQLITE_DBCONFIG_ENABLE_COMMENTS option enables or disables the
-** ability to include comments in SQL text.  Comments are enabled by default.
-** An application can disable or reenable comments in SQL text using this
-** DBCONFIG option.<p>
-** This option takes two arguments which are an integer and a pointer
-** to an integer.  The first argument is 1, 0, or -1 to enable, disable, or
-** leave unchanged the ability to use comments in SQL text,
-** respectively.  If the second argument is not NULL, then 0 or 1 is written
-** into the integer that the second argument points to depending on if
-** comments are allowed in SQL text after processing the first argument.
-** </dd>
-**
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 **
 ** [[SQLITE_DBCONFIG_STMT_SCANSTATUS]]
 ** <dt>SQLITE_DBCONFIG_STMT_SCANSTATUS</dt>
@@ -2816,30 +2672,7 @@ struct sqlite3_mem_methods {
 ** arguments, is written into the integer to which the second argument points.
 ** </dd>
 **
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** </dl>
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-**
-** [[DBCONFIG arguments]] <h3>Arguments To SQLITE_DBCONFIG Options</h3>
-**
-** <p>Most of the SQLITE_DBCONFIG options take two arguments, so that the
-** overall call to [sqlite3_db_config()] has a total of four parameters.
-** The first argument (the third parameter to sqlite3_db_config()) is an integer.
-** The second argument is a pointer to an integer.  If the first argument is 1,
-** then the option becomes enabled.  If the first integer argument is 0, then the
-** option is disabled.  If the first argument is -1, then the option setting
-** is unchanged.  The second argument, the pointer to an integer, may be NULL.
-** If the second argument is not NULL, then a value of 0 or 1 is written into
-** the integer to which the second argument points, depending on whether the
-** setting is disabled or enabled after applying any changes specified by
-** the first argument.
-**
-** <p>While most SQLITE_DBCONFIG options use the argument format
-** described in the previous paragraph, the [SQLITE_DBCONFIG_MAINDBNAME]
-** and [SQLITE_DBCONFIG_LOOKASIDE] options are different.  See the
-** documentation of those exceptional options for details.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 **
 ** [[DBCONFIG arguments]] <h3>Arguments To SQLITE_DBCONFIG Options</h3>
 **
@@ -2862,7 +2695,6 @@ struct sqlite3_mem_methods {
 ** [SQLITE_DBCONFIG_LOOKASIDE], and [SQLITE_DBCONFIG_FP_DIGITS] options
 ** are different.  See the documentation of those exceptional options for
 ** details.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 */
 #define SQLITE_DBCONFIG_MAINDBNAME            1000 /* const char* */
 #define SQLITE_DBCONFIG_LOOKASIDE             1001 /* void* int int */
@@ -2882,16 +2714,6 @@ struct sqlite3_mem_methods {
 #define SQLITE_DBCONFIG_ENABLE_VIEW           1015 /* int int* */
 #define SQLITE_DBCONFIG_LEGACY_FILE_FORMAT    1016 /* int int* */
 #define SQLITE_DBCONFIG_TRUSTED_SCHEMA        1017 /* int int* */
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_DBCONFIG_STMT_SCANSTATUS       1018 /* int int* */
-#define SQLITE_DBCONFIG_REVERSE_SCANORDER     1019 /* int int* */
-#define SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE  1020 /* int int* */
-#define SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE   1021 /* int int* */
-#define SQLITE_DBCONFIG_ENABLE_COMMENTS       1022 /* int int* */
-#define SQLITE_DBCONFIG_MAX                   1022 /* Largest DBCONFIG */
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_DBCONFIG_MAX                   1017 /* Largest DBCONFIG */
-=======
 #define SQLITE_DBCONFIG_STMT_SCANSTATUS       1018 /* int int* */
 #define SQLITE_DBCONFIG_REVERSE_SCANORDER     1019 /* int int* */
 #define SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE  1020 /* int int* */
@@ -2899,7 +2721,6 @@ struct sqlite3_mem_methods {
 #define SQLITE_DBCONFIG_ENABLE_COMMENTS       1022 /* int int* */
 #define SQLITE_DBCONFIG_FP_DIGITS             1023 /* int int* */
 #define SQLITE_DBCONFIG_MAX                   1023 /* Largest DBCONFIG */
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: Enable Or Disable Extended Result Codes
@@ -3153,13 +2974,6 @@ SQLITE_API int sqlite3_is_interrupted(sqlite3*);
 ** if the statement is incomplete.  ^If a memory allocation fails, then
 ** SQLITE_NOMEM is returned.
 **
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** ^These routines do not parse the SQL statements and thus
-** will not detect syntactically incorrect SQL.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** ^These routines do not parse the SQL statements thus
-** will not detect syntactically incorrect SQL.
-=======
 ** The [sqlite3_incomplete(X)] routine is similar to [sqlite3_complete(X)]
 ** except that sqlite3_incomplete(X) returns SQLITE_OK if the input X is
 ** complete, SQLITE_EMPTY if input X consists entirely of whitespace and/or
@@ -3175,7 +2989,6 @@ SQLITE_API int sqlite3_is_interrupted(sqlite3*);
 ** will not detect syntactically incorrect SQL.  They only determine if
 ** input text has properly terminated comments, string literals, and
 ** quoted identifiers, and if the statement ends with a semicolon.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** ^(If SQLite has not been initialized using [sqlite3_initialize()] prior
 ** to invoking sqlite3_complete16() then sqlite3_initialize() is invoked
@@ -3756,13 +3569,6 @@ SQLITE_API int sqlite3_set_authorizer(
 #define SQLITE_RECURSIVE            33   /* NULL            NULL            */
 
 /*
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** CAPI3REF: Deprecated Tracing And Profiling Functions
-** DEPRECATED
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** CAPI3REF: Tracing And Profiling Functions
-** METHOD: sqlite3
-=======
 ** Note:  The SQLITE_COPY macro (with value 0) used to be one of the
 ** action codes above.  That macro has now been repurposed as a possible
 ** value to the 3rd argument to sqlite3_result_str().
@@ -3771,7 +3577,6 @@ SQLITE_API int sqlite3_set_authorizer(
 /*
 ** CAPI3REF: Deprecated Tracing And Profiling Functions
 ** DEPRECATED
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** These routines are deprecated. Use the [sqlite3_trace_v2()] interface
 ** instead of the routines described here.
@@ -4481,37 +4286,6 @@ SQLITE_API const char *sqlite3_errstr(int);
 SQLITE_API int sqlite3_error_offset(sqlite3 *db);
 
 /*
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** CAPI3REF: Set Error Codes And Message
-** METHOD: sqlite3
-**
-** Set the error code of the database handle passed as the first argument
-** to errcode, and the error message to a copy of nul-terminated string
-** zErrMsg. If zErrMsg is passed NULL, then the error message is set to
-** the default message associated with the supplied error code.  Subsequent
-** calls to [sqlite3_errcode()] and [sqlite3_errmsg()] and similar will
-** return the values set by this routine in place of what was previously
-** set by SQLite itself.
-**
-** This function returns SQLITE_OK if the error code and error message are
-** successfully set, SQLITE_NOMEM if an OOM occurs, and SQLITE_MISUSE if
-** the database handle is NULL or invalid.
-**
-** The error code and message set by this routine remains in effect until
-** they are changed, either by another call to this routine or until they are
-** changed to by SQLite itself to reflect the result of some subsquent
-** API call.
-**
-** This function is intended for use by SQLite extensions or wrappers.  The
-** idea is that an extension or wrapper can use this routine to set error
-** messages and error codes and thus behave more like a core SQLite
-** feature from the point of view of an application.
-*/
-SQLITE_API int sqlite3_set_errmsg(sqlite3 *db, int errcode, const char *zErrMsg);
-
-/*
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** CAPI3REF: Set Error Code And Message
 ** METHOD: sqlite3
 **
@@ -4540,7 +4314,6 @@ SQLITE_API int sqlite3_set_errmsg(sqlite3 *db, int errcode, const char *zErrMsg)
 SQLITE_API int sqlite3_set_errmsg(sqlite3 *db, int errcode, const char *zErrMsg);
 
 /*
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** CAPI3REF: Prepared Statement Object
 ** KEYWORDS: {prepared statement} {prepared statements}
 **
@@ -4727,19 +4500,6 @@ SQLITE_API int sqlite3_limit(sqlite3*, int id, int newVal);
 ** <dd>The SQLITE_PREPARE_NO_VTAB flag causes the SQL compiler
 ** to return an error (error code SQLITE_ERROR) if the statement uses
 ** any virtual tables.
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-**
-** [[SQLITE_PREPARE_DONT_LOG]] <dt>SQLITE_PREPARE_DONT_LOG</dt>
-** <dd>The SQLITE_PREPARE_DONT_LOG flag prevents SQL compiler
-** errors from being sent to the error log defined by
-** [SQLITE_CONFIG_LOG].  This can be used, for example, to do test
-** compiles to see if some SQL syntax is well-formed, without generating
-** messages on the global error log when it is not.  If the test compile
-** fails, the sqlite3_prepare_v3() call returns the same error indications
-** with or without this flag; it just omits the call to [sqlite3_log()] that
-** logs the error.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 **
 ** [[SQLITE_PREPARE_DONT_LOG]] <dt>SQLITE_PREPARE_DONT_LOG</dt>
 ** <dd>The SQLITE_PREPARE_DONT_LOG flag prevents SQL compiler
@@ -4766,19 +4526,13 @@ SQLITE_API int sqlite3_limit(sqlite3*, int id, int newVal);
 ** arguments to their CREATE VIRTUAL TABLE statement should always use
 ** [sqlite3_prepare_v3()] and set the SQLITE_PREPARE_FROM_DDL flag to
 ** prevent bypass of the [SQLITE_DBCONFIG_TRUSTED_SCHEMA] security checks.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** </dl>
 */
 #define SQLITE_PREPARE_PERSISTENT              0x01
 #define SQLITE_PREPARE_NORMALIZE               0x02
 #define SQLITE_PREPARE_NO_VTAB                 0x04
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_PREPARE_DONT_LOG                0x10
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 #define SQLITE_PREPARE_DONT_LOG                0x10
 #define SQLITE_PREPARE_FROM_DDL                0x20
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: Compiling An SQL Statement
@@ -4821,16 +4575,10 @@ SQLITE_API int sqlite3_limit(sqlite3*, int id, int newVal);
 ** there is a small performance advantage to passing an nByte parameter that
 ** is the number of bytes in the input string <i>including</i>
 ** the nul-terminator.
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** Note that nByte measures the length of the input in bytes, not
-** characters, even for the UTF-16 interfaces.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** Note that nByte measures the length of the input in bytes, not
 ** characters, even for the UTF-16 interfaces.
 ** For the sqlite3_prepare16() and sqlite3_prepare16_v2() interfaces,
 ** the nByte value must be even or undefined behavior can result.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** ^If pzTail is not NULL then *pzTail is made to point to the first byte
 ** past the end of the first SQL statement in zSql.  These routines only
@@ -6451,31 +6199,6 @@ SQLITE_API int sqlite3_value_nochange(sqlite3_value*);
 SQLITE_API int sqlite3_value_frombind(sqlite3_value*);
 
 /*
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** CAPI3REF: Report the internal text encoding state of an sqlite3_value object
-** METHOD: sqlite3_value
-**
-** ^(The sqlite3_value_encoding(X) interface returns one of [SQLITE_UTF8],
-** [SQLITE_UTF16BE], or [SQLITE_UTF16LE] according to the current text encoding
-** of the value X, assuming that X has type TEXT.)^  If sqlite3_value_type(X)
-** returns something other than SQLITE_TEXT, then the return value from
-** sqlite3_value_encoding(X) is meaningless.  ^Calls to
-** [sqlite3_value_text(X)], [sqlite3_value_text16(X)], [sqlite3_value_text16be(X)],
-** [sqlite3_value_text16le(X)], [sqlite3_value_bytes(X)], or
-** [sqlite3_value_bytes16(X)] might change the encoding of the value X and
-** thus change the return from subsequent calls to sqlite3_value_encoding(X).
-**
-** This routine is intended for used by applications that test and validate
-** the SQLite implementation.  This routine is inquiring about the opaque
-** internal state of an [sqlite3_value] object.  Ordinary applications should
-** not need to know what the internal state of an sqlite3_value object is and
-** hence should not need to use this interface.
-*/
-SQLITE_API int sqlite3_value_encoding(sqlite3_value*);
-
-/*
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** CAPI3REF: Report the internal text encoding state of an sqlite3_value object
 ** METHOD: sqlite3_value
 **
@@ -6499,7 +6222,6 @@ SQLITE_API int sqlite3_value_encoding(sqlite3_value*);
 SQLITE_API int sqlite3_value_encoding(sqlite3_value*);
 
 /*
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** CAPI3REF: Finding The Subtype Of SQL Values
 ** METHOD: sqlite3_value
 **
@@ -6612,23 +6334,6 @@ SQLITE_API sqlite3 *sqlite3_context_db_handle(sqlite3_context*);
 ** METHOD: sqlite3_context
 **
 ** These functions may be used by (non-aggregate) SQL functions to
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** associate auxiliary data with argument values. If the same argument
-** value is passed to multiple invocations of the same SQL function during
-** query execution, under some circumstances the associated auxiliary data
-** might be preserved.  An example of where this might be useful is in a
-** regular-expression matching function. The compiled version of the regular
-** expression can be stored as auxiliary data associated with the pattern string.
-** Then as long as the pattern string remains the same,
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** associate metadata with argument values. If the same value is passed to
-** multiple invocations of the same SQL function during query execution, under
-** some circumstances the associated metadata may be preserved.  An example
-** of where this might be useful is in a regular-expression matching
-** function. The compiled version of the regular expression can be stored as
-** metadata associated with the pattern string.
-** Then as long as the pattern string remains the same,
-=======
 ** associate auxiliary data with argument values. If the same argument
 ** value is passed to multiple invocations of the same SQL function during
 ** query execution, under some circumstances the associated auxiliary data
@@ -6636,32 +6341,15 @@ SQLITE_API sqlite3 *sqlite3_context_db_handle(sqlite3_context*);
 ** regular-expression matching function. The compiled version of the regular
 ** expression can be stored as auxiliary data associated with the pattern
 ** string. Then as long as the pattern string remains the same,
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** the compiled regular expression can be reused on multiple
 ** invocations of the same function.
 **
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** ^The sqlite3_get_auxdata(C,N) interface returns a pointer to the auxiliary data
-** associated by the sqlite3_set_auxdata(C,N,P,X) function with the Nth argument
-** value to the application-defined function.  ^N is zero for the left-most
-** function argument.  ^If there is no auxiliary data
-** associated with the function argument, the sqlite3_get_auxdata(C,N) interface
-** returns a NULL pointer.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** ^The sqlite3_get_auxdata(C,N) interface returns a pointer to the metadata
-** associated by the sqlite3_set_auxdata(C,N,P,X) function with the Nth argument
-** value to the application-defined function.  ^N is zero for the left-most
-** function argument.  ^If there is no metadata
-** associated with the function argument, the sqlite3_get_auxdata(C,N) interface
-** returns a NULL pointer.
-=======
 ** ^The sqlite3_get_auxdata(C,N) interface returns a pointer to the auxiliary
 ** data associated by the sqlite3_set_auxdata(C,N,P,X) function with the
 ** Nth argument value to the application-defined function.  ^N is zero
 ** for the left-most function argument.  ^If there is no auxiliary data
 ** associated with the function argument, the sqlite3_get_auxdata(C,N)
 ** interface returns a NULL pointer.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** ^The sqlite3_set_auxdata(C,N,P,X) interface saves P as auxiliary data for the
 ** N-th argument of the application-defined function.  ^Subsequent
@@ -6711,65 +6399,6 @@ SQLITE_API sqlite3 *sqlite3_context_db_handle(sqlite3_context*);
 SQLITE_API void *sqlite3_get_auxdata(sqlite3_context*, int N);
 SQLITE_API void sqlite3_set_auxdata(sqlite3_context*, int N, void*, void (*)(void*));
 
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-/*
-** CAPI3REF: Database Connection Client Data
-** METHOD: sqlite3
-**
-** These functions are used to associate one or more named pointers
-** with a [database connection].
-** A call to sqlite3_set_clientdata(D,N,P,X) causes the pointer P
-** to be attached to [database connection] D using name N.  Subsequent
-** calls to sqlite3_get_clientdata(D,N) will return a copy of pointer P
-** or a NULL pointer if there were no prior calls to
-** sqlite3_set_clientdata() with the same values of D and N.
-** Names are compared using strcmp() and are thus case sensitive.
-** It returns 0 on success and SQLITE_NOMEM on allocation failure.
-**
-** If P and X are both non-NULL, then the destructor X is invoked with
-** argument P on the first of the following occurrences:
-** <ul>
-** <li> An out-of-memory error occurs during the call to
-**      sqlite3_set_clientdata() which attempts to register pointer P.
-** <li> A subsequent call to sqlite3_set_clientdata(D,N,P,X) is made
-**      with the same D and N parameters.
-** <li> The database connection closes.  SQLite does not make any guarantees
-**      about the order in which destructors are called, only that all
-**      destructors will be called exactly once at some point during the
-**      database connection closing process.
-** </ul>
-**
-** SQLite does not do anything with client data other than invoke
-** destructors on the client data at the appropriate time.  The intended
-** use for client data is to provide a mechanism for wrapper libraries
-** to store additional information about an SQLite database connection.
-**
-** There is no limit (other than available memory) on the number of different
-** client data pointers (with different names) that can be attached to a
-** single database connection.  However, the implementation is optimized
-** for the case of having only one or two different client data names.
-** Applications and wrapper libraries are discouraged from using more than
-** one client data name each.
-**
-** There is no way to enumerate the client data pointers
-** associated with a database connection.  The N parameter can be thought
-** of as a secret key such that only code that knows the secret key is able
-** to access the associated data.
-**
-** Security Warning:  These interfaces should not be exposed in scripting
-** languages or in other circumstances where it might be possible for an
-** attacker to invoke them.  Any agent that can invoke these interfaces
-** can probably also take control of the process.
-**
-** Database connection client data is only available for SQLite
-** version 3.44.0 ([dateof:3.44.0]) and later.
-**
-** See also: [sqlite3_set_auxdata()] and [sqlite3_get_auxdata()].
-*/
-SQLITE_API void *sqlite3_get_clientdata(sqlite3*,const char*);
-SQLITE_API int sqlite3_set_clientdata(sqlite3*, const char*, void*, void(*)(void*));
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 /*
 ** CAPI3REF: Database Connection Client Data
 ** METHOD: sqlite3
@@ -6830,7 +6459,6 @@ SQLITE_API int sqlite3_set_clientdata(sqlite3*, const char*, void*, void(*)(void
 */
 SQLITE_API void *sqlite3_get_clientdata(sqlite3*,const char*);
 SQLITE_API int sqlite3_set_clientdata(sqlite3*, const char*, void*, void(*)(void*));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: Constants Defining Special Destructor Behavior
@@ -7965,22 +7593,10 @@ SQLITE_API int sqlite3_table_column_metadata(
 ** ^The entry point is zProc.
 ** ^(zProc may be 0, in which case SQLite will try to come up with an
 ** entry point name on its own.  It first tries "sqlite3_extension_init".
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** If that does not work, it constructs a name "sqlite3_X_init" where
-** X consists of the lower-case equivalent of all ASCII alphabetic
-** characters in the filename from the last "/" to the first following
-** "." and omitting any initial "lib".)^
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** If that does not work, it constructs a name "sqlite3_X_init" where the
-** X is consists of the lower-case equivalent of all ASCII alphabetic
-** characters in the filename from the last "/" to the first following
-** "." and omitting any initial "lib".)^
-=======
 ** If that does not work, it tries names of the form "sqlite3_X_init"
 ** where X consists of the lower-case equivalent of all ASCII alphabetic
 ** characters or all ASCII alphanumeric characters in the filename from
 ** the last "/" to the first following "." and omitting any initial "lib".)^
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** ^The sqlite3_load_extension() interface returns
 ** [SQLITE_OK] on success and [SQLITE_ERROR] if something goes wrong.
 ** ^If an error occurs and pzErrMsg is not 0, then the
@@ -9157,16 +8773,9 @@ SQLITE_API int sqlite3_test_control(int op, ...);
 #define SQLITE_TESTCTRL_TRACEFLAGS              31
 #define SQLITE_TESTCTRL_TUNE                    32
 #define SQLITE_TESTCTRL_LOGEST                  33
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_TESTCTRL_USELONGDOUBLE           34  /* NOT USED */
-#define SQLITE_TESTCTRL_LAST                    34  /* Largest TESTCTRL */
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_TESTCTRL_LAST                    33  /* Largest TESTCTRL */
-=======
 #define SQLITE_TESTCTRL_USELONGDOUBLE           34  /* NOT USED */
 #define SQLITE_TESTCTRL_ATOF                    34
 #define SQLITE_TESTCTRL_LAST                    34  /* Largest TESTCTRL */
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: SQL Keyword Checking
@@ -10882,26 +10491,6 @@ SQLITE_API const char *sqlite3_vtab_collation(sqlite3_index_info*,int);
 ** that have both DISTINCT and ORDER BY clauses.
 ** </ol>
 **
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** <p>The following table summarizes the conditions under which the
-** virtual table is allowed to set the "orderByConsumed" flag based on
-** the value returned by sqlite3_vtab_distinct().  This table is a
-** restatement of the previous four paragraphs:
-**
-** <table border=1 cellspacing=0 cellpadding=10 width="90%">
-** <tr>
-** <td valign="top">sqlite3_vtab_distinct() return value
-** <td valign="top">Rows are returned in aOrderBy order
-** <td valign="top">Rows with the same value in all aOrderBy columns are adjacent
-** <td valign="top">Duplicates over all colUsed columns may be omitted
-** <tr><td>0<td>yes<td>yes<td>no
-** <tr><td>1<td>no<td>yes<td>no
-** <tr><td>2<td>no<td>yes<td>yes
-** <tr><td>3<td>yes<td>yes<td>yes
-** </table>
-**
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** <p>The following table summarizes the conditions under which the
 ** virtual table is allowed to set the "orderByConsumed" flag based on
 ** the value returned by sqlite3_vtab_distinct().  This table is a
@@ -10920,18 +10509,9 @@ SQLITE_API const char *sqlite3_vtab_collation(sqlite3_index_info*,int);
 ** <tr><td>3<td>yes<td>yes<td>yes
 ** </table>
 **
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** ^For the purposes of comparing virtual table output values to see if the
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** values are the same value for sorting purposes, two NULL values are considered
-** to be the same.  In other words, the comparison operator is "IS"
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** values are same value for sorting purposes, two NULL values are considered
-** to be the same.  In other words, the comparison operator is "IS"
-=======
 ** values are the same value for sorting purposes, two NULL values are
 ** considered to be the same.  In other words, the comparison operator is "IS"
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** (or "IS NOT DISTINCT FROM") and not "==".
 **
 ** If a virtual table implementation is unable to meet the requirements
@@ -11223,29 +10803,6 @@ SQLITE_API int sqlite3_vtab_rhs_value(sqlite3_index_info*, int, sqlite3_value **
 ** of this interface is undefined. ^The requested measurement is written into
 ** a variable pointed to by the "pOut" parameter.
 **
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** The "flags" parameter must be passed a mask of flags. At present only
-** one flag is defined - SQLITE_SCANSTAT_COMPLEX. If SQLITE_SCANSTAT_COMPLEX
-** is specified, then status information is available for all elements
-** of a query plan that are reported by "EXPLAIN QUERY PLAN" output. If
-** SQLITE_SCANSTAT_COMPLEX is not specified, then only query plan elements
-** that correspond to query loops (the "SCAN..." and "SEARCH..." elements of
-** the EXPLAIN QUERY PLAN output) are available. Invoking API
-** sqlite3_stmt_scanstatus() is equivalent to calling
-** sqlite3_stmt_scanstatus_v2() with a zeroed flags parameter.
-**
-** Parameter "idx" identifies the specific query element to retrieve statistics
-** for. Query elements are numbered starting from zero. A value of -1 may
-** retrieve statistics for the entire query. ^If idx is out of range
-** - less than -1 or greater than or equal to the total number of query
-** elements used to implement the statement - a non-zero value is returned and
-** the variable that pOut points to is unchanged.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** ^Statistics might not be available for all loops in all statements. ^In cases
-** where there exist loops with no available statistics, this function behaves
-** as if the loop did not exist - it returns non-zero and leave the variable
-** that pOut points to unchanged.
-=======
 ** The "flags" parameter must be passed a mask of flags. At present only
 ** one flag is defined - [SQLITE_SCANSTAT_COMPLEX]. If SQLITE_SCANSTAT_COMPLEX
 ** is specified, then status information is available for all elements
@@ -11255,7 +10812,6 @@ SQLITE_API int sqlite3_vtab_rhs_value(sqlite3_index_info*, int, sqlite3_value **
 ** the EXPLAIN QUERY PLAN output) are available. Invoking API
 ** sqlite3_stmt_scanstatus() is equivalent to calling
 ** sqlite3_stmt_scanstatus_v2() with a zeroed flags parameter.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** Parameter "idx" identifies the specific query element to retrieve statistics
 ** for. Query elements are numbered starting from zero. A value of -1 may
@@ -11731,22 +11287,6 @@ SQLITE_API unsigned char *sqlite3_serialize(
 **
 ** The sqlite3_deserialize(D,S,P,N,M,F) interface causes the
 ** [database connection] D to disconnect from database S and then
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** reopen S as an in-memory database based on the serialization
-** contained in P.  If S is a NULL pointer, the main database is
-** used. The serialized database P is N bytes in size.  M is the size
-** of the buffer P, which might be larger than N.  If M is larger than
-** N, and the SQLITE_DESERIALIZE_READONLY bit is not set in F, then
-** SQLite is permitted to add content to the in-memory database as
-** long as the total size does not exceed M bytes.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-** reopen S as an in-memory database based on the serialization contained
-** in P.  The serialized database P is N bytes in size.  M is the size of
-** the buffer P, which might be larger than N.  If M is larger than N, and
-** the SQLITE_DESERIALIZE_READONLY bit is not set in F, then SQLite is
-** permitted to add content to the in-memory database as long as the total
-** size does not exceed M bytes.
-=======
 ** reopen S as an in-memory database based on the serialization
 ** contained in P.  If S is a NULL pointer, the main database is
 ** used. The serialized database P is N bytes in size.  M is the size
@@ -11765,7 +11305,6 @@ SQLITE_API unsigned char *sqlite3_serialize(
 ** from P.  If the veracity of the database content P is uncertain,
 ** then applications are advised to allocate about 20 extra bytes on
 ** the end of the P buffer to avoid a memory error.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 **
 ** If the SQLITE_DESERIALIZE_FREEONCLOSE bit is set in F, then SQLite will
 ** invoke sqlite3_free() on the serialization buffer when the database
@@ -11833,57 +11372,6 @@ SQLITE_API int sqlite3_deserialize(
 #define SQLITE_DESERIALIZE_READONLY    4 /* Database is read-only */
 
 /*
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-** CAPI3REF: Bind array values to the CARRAY table-valued function
-**
-** The sqlite3_carray_bind(S,I,P,N,F,X) interface binds an array value to
-** one of the first argument of the [carray() table-valued function].  The
-** S parameter is a pointer to the [prepared statement] that uses the carray()
-** functions.  I is the parameter index to be bound.  P is a pointer to the
-** array to be bound, and N is the number of eements in the array.  The
-** F argument is one of constants [SQLITE_CARRAY_INT32], [SQLITE_CARRAY_INT64],
-** [SQLITE_CARRAY_DOUBLE], [SQLITE_CARRAY_TEXT], or [SQLITE_CARRAY_BLOB] to
-** indicate the datatype of the array being bound.  The X argument is not a
-** NULL pointer, then SQLite will invoke the function X on the P parameter
-** after it has finished using P, even if the call to
-** sqlite3_carray_bind() fails. The special-case finalizer
-** SQLITE_TRANSIENT has no effect here.
-*/
-SQLITE_API int sqlite3_carray_bind(
-  sqlite3_stmt *pStmt,        /* Statement to be bound */
-  int i,                      /* Parameter index */
-  void *aData,                /* Pointer to array data */
-  int nData,                  /* Number of data elements */
-  int mFlags,                 /* CARRAY flags */
-  void (*xDel)(void*)         /* Destructor for aData */
-);
-
-/*
-** CAPI3REF: Datatypes for the CARRAY table-valued function
-**
-** The fifth argument to the [sqlite3_carray_bind()] interface musts be
-** one of the following constants, to specify the datatype of the array
-** that is being bound into the [carray table-valued function].
-*/
-#define SQLITE_CARRAY_INT32     0    /* Data is 32-bit signed integers */
-#define SQLITE_CARRAY_INT64     1    /* Data is 64-bit signed integers */
-#define SQLITE_CARRAY_DOUBLE    2    /* Data is doubles */
-#define SQLITE_CARRAY_TEXT      3    /* Data is char* */
-#define SQLITE_CARRAY_BLOB      4    /* Data is struct iovec */
-
-/*
-** Versions of the above #defines that omit the initial SQLITE_, for
-** legacy compatibility.
-*/
-#define CARRAY_INT32     0    /* Data is 32-bit signed integers */
-#define CARRAY_INT64     1    /* Data is 64-bit signed integers */
-#define CARRAY_DOUBLE    2    /* Data is doubles */
-#define CARRAY_TEXT      3    /* Data is char* */
-#define CARRAY_BLOB      4    /* Data is struct iovec */
-
-/*
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 ** CAPI3REF: Bind array values to the CARRAY table-valued function
 **
 ** The sqlite3_carray_bind_v2(S,I,P,N,F,X,D) interface binds an array value to
@@ -11955,7 +11443,6 @@ SQLITE_API int sqlite3_carray_bind(
 #define CARRAY_BLOB      4    /* Data is struct iovec */
 
 /*
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 ** Undo the hack that converts floating point types to integer for
 ** builds on processors without floating point support.
 */
@@ -13447,28 +12934,6 @@ SQLITE_API int sqlite3changeset_apply_v3(
 **   Invert the changeset before applying it. This is equivalent to inverting
 **   a changeset using sqlite3changeset_invert() before applying it. It is
 **   an error to specify this flag with a patchset.
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-**
-** <dt>SQLITE_CHANGESETAPPLY_IGNORENOOP <dd>
-**   Do not invoke the conflict handler callback for any changes that
-**   would not actually modify the database even if they were applied.
-**   Specifically, this means that the conflict handler is not invoked
-**   for:
-**    <ul>
-**    <li>a delete change if the row being deleted cannot be found,
-**    <li>an update change if the modified fields are already set to
-**        their new values in the conflicting row, or
-**    <li>an insert change if all fields of the conflicting row match
-**        the row being inserted.
-**    </ul>
-**
-** <dt>SQLITE_CHANGESETAPPLY_FKNOACTION <dd>
-**   If this flag it set, then all foreign key constraints in the target
-**   database behave as if they were declared with "ON UPDATE NO ACTION ON
-**   DELETE NO ACTION", even if they are actually CASCADE, RESTRICT, SET NULL
-**   or SET DEFAULT.
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 **
 ** <dt>SQLITE_CHANGESETAPPLY_IGNORENOOP <dd>
 **   Do not invoke the conflict handler callback for any changes that
@@ -13499,19 +12964,12 @@ SQLITE_API int sqlite3changeset_apply_v3(
 **   Usually, sqlite3changeset_apply() and similar functions work hard to try
 **   to find a way to apply such a changeset. However, if this flag is set,
 **   then all such updates are considered CONSTRAINT conflicts.
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 */
 #define SQLITE_CHANGESETAPPLY_NOSAVEPOINT   0x0001
 #define SQLITE_CHANGESETAPPLY_INVERT        0x0002
-<<<<<<< HEAD:TMessagesProj/jni/sqlite/sqlite3.h
-#define SQLITE_CHANGESETAPPLY_IGNORENOOP    0x0004
-#define SQLITE_CHANGESETAPPLY_FKNOACTION    0x0008
-||||||| 21f7d109:TMessagesProj/jni/sqlite/sqlite3.h
-=======
 #define SQLITE_CHANGESETAPPLY_IGNORENOOP    0x0004
 #define SQLITE_CHANGESETAPPLY_FKNOACTION    0x0008
 #define SQLITE_CHANGESETAPPLY_NOUPDATELOOP  0x0010
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj/jni/prebuild/include/sqlite/sqlite3.h
 
 /*
 ** CAPI3REF: Constants Passed To The Conflict Handler

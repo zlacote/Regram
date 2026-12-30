@@ -18594,16 +18594,8 @@ public class TLRPC {
         public void serializeToStream(OutputSerializedData stream) {
             if (ephemeralReceiverBotId != 0) {
                 // safety: send ephemeral message to nobody and crash for debug builds
-<<<<<<< HEAD
-                peer = new TL_inputPeerEmpty();
-                if (BuildVars.DEBUG_PRIVATE_VERSION) {
-||||||| 21f7d109
-                peer = new TL_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
-=======
                 peer = new TLGen_InputPeer_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                if (BuildVars.DEBUG_PRIVATE_VERSION) {
                     throw new IllegalStateException("ephemeral unsupported");
                 }
             }
@@ -18701,16 +18693,8 @@ public class TLRPC {
         public void serializeToStream(OutputSerializedData stream) {
             if (ephemeralReceiverBotId != 0) {
                 // safety: send ephemeral message to nobody and crash for debug builds
-<<<<<<< HEAD
-                peer = new TL_inputPeerEmpty();
-                if (BuildVars.DEBUG_PRIVATE_VERSION) {
-||||||| 21f7d109
-                peer = new TL_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
-=======
                 peer = new TLGen_InputPeer_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                if (BuildVars.DEBUG_PRIVATE_VERSION) {
                     throw new IllegalStateException("ephemeral unsupported");
                 }
             }

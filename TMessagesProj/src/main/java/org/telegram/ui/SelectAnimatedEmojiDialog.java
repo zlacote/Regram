@@ -3716,15 +3716,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             MediaDataController.getInstance(account).getStickerSet(new TLGen_InputStickerSet_inputStickerSetEmojiChannelDefaultStatuses(), false);
         } else if (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP) {
             MediaDataController.getInstance(account).fetchEmojiStatuses(0, true);
-<<<<<<< HEAD
-            MediaDataController.getInstance(account).getStickerSet(new TLRPC.TL_inputStickerSetEmojiDefaultStatuses(), false);
+            MediaDataController.getInstance(account).getStickerSet(new TLGen_InputStickerSet_inputStickerSetEmojiDefaultStatuses(), false);
         } else if (type == TYPE_AI_STYLE_ICON) {
             MediaDataController.getInstance(account).getStickerSet(new TLRPC.TL_inputStickerSetEmojiDefaultStatuses(), false);
-||||||| 21f7d109
-            MediaDataController.getInstance(account).getStickerSet(new TLRPC.TL_inputStickerSetEmojiDefaultStatuses(), false);
-=======
-            MediaDataController.getInstance(account).getStickerSet(new TLGen_InputStickerSet_inputStickerSetEmojiDefaultStatuses(), false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         } else if (type == TYPE_TOPIC_ICON) {
             MediaDataController.getInstance(account).checkDefaultTopicIcons();
         } else if (type == TYPE_AVATAR_CONSTRUCTOR) {
@@ -3768,13 +3762,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             frozenEmojiPacks = new ArrayList<>(mediaDataController.getStickerSets(showStickers ? MediaDataController.TYPE_IMAGE : MediaDataController.TYPE_EMOJIPACKS));
         }
         ArrayList<TLRPC.TL_messages_stickerSet> installedEmojipacks = frozenEmojiPacks;
-<<<<<<< HEAD
-        ArrayList<TLRPC.StickerSetCovered> featuredEmojiPacks = UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || type == TYPE_AVATAR_CONSTRUCTOR ? new ArrayList<>(mediaDataController.getFeaturedEmojiSets()) : null;
-||||||| 21f7d109
-        ArrayList<TLRPC.StickerSetCovered> featuredEmojiPacks = new ArrayList<>(mediaDataController.getFeaturedEmojiSets());
-=======
-        ArrayList<TLGen_StickerSetCovered> featuredEmojiPacks = new ArrayList<>(mediaDataController.getFeaturedEmojiSets());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        ArrayList<TLGen_StickerSetCovered> featuredEmojiPacks = UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || type == TYPE_AVATAR_CONSTRUCTOR ? new ArrayList<>(mediaDataController.getFeaturedEmojiSets()) : null;
 
         ArrayList<Long> prevRowHashCodes = new ArrayList<>(rowHashCodes);
         totalCount = 0;

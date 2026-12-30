@@ -472,23 +472,13 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 nameLeft = dp(11);
             }
             nameLockTop = dp(21);
-<<<<<<< HEAD
-            drawCheck = user.verified;
-            drawPremium = !savedMessages && MessagesController.getInstance(currentAccount).isPremiumUser(user);
-            updateStatus(drawCheck, BadgesController.INSTANCE.getBadge(user), user, null, false);
-||||||| 21f7d109
-            drawCheck = user.verified;
-            drawPremium = !savedMessages && MessagesController.getInstance(currentAccount).isPremiumUser(user);
-            updateStatus(drawCheck, user, null, false);
-=======
             drawSpam = isSpamMarked(user);
             drawCheck = !drawSpam && user.verified;
             drawPremium = !drawSpam && !savedMessages && MessagesController.getInstance(currentAccount).isPremiumUser(user);
-            updateStatus(drawCheck, user, null, false);
+            updateStatus(drawCheck, BadgesController.INSTANCE.getBadge(user), user, null, false);
             if (drawSpam) {
                 Theme.dialogs_spamDrawable.checkText();
             }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         } else if (contact != null) {
             dialog_id = 0;
             if (!LocaleController.isRTL) {

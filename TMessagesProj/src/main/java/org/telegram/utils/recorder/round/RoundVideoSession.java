@@ -597,16 +597,10 @@ public final class RoundVideoSession {
     private final ExecutorService outputExecutor = Executors.newSingleThreadExecutor(
             runnable -> new Thread(runnable, "RoundVideoOutput")
     );
-<<<<<<< HEAD
     private final RoundVideoCamera cameraController;
-||||||| 21f7d109
-    private final RoundVideoCameraController cameraController;
-=======
-    private final RoundVideoCameraController cameraController;
     private final RoundVideoDisplayState displayState = new RoundVideoDisplayState();
     @Nullable
     private final RoundVideoDisplayLog displayLog;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private final RoundVideoDiagnostics diagnostics;
     private final OutputResolution outputResolution;
     private final int outputSize;
@@ -713,7 +707,6 @@ public final class RoundVideoSession {
                 + ", appendOnlyOutput=" + appendOnlyOutput
                 + ", facing=" + requestedFacing
                 + ", maxDurationMs=" + maximumDurationMs);
-<<<<<<< HEAD
         cameraController = builder.cameraXEnabled
                 ? new RoundVideoCameraXController(
                         this.context,
@@ -741,35 +734,10 @@ public final class RoundVideoSession {
                         diagnostics,
                         cameraCallback
                 );
-||||||| 21f7d109
-        cameraController = new RoundVideoCameraController(
-                this.context,
-                previewView,
-                outputResolution,
-                videoBitrate,
-                requestedCameraResolution,
-                requestedFrameRate,
-                compositionEnabled,
-                diagnostics,
-                cameraCallback
-        );
-=======
-        cameraController = new RoundVideoCameraController(
-                this.context,
-                previewView,
-                outputResolution,
-                videoBitrate,
-                requestedCameraResolution,
-                requestedFrameRate,
-                compositionEnabled,
-                diagnostics,
-                cameraCallback
-        );
         displayLog = builder.displayMetadata ? new RoundVideoDisplayLog() : null;
         if (displayLog != null) {
             cameraController.setDisplay(displayState, displayLog);
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     /** Opens the requested camera and starts recording after its first frame arrives. */
@@ -1009,7 +977,6 @@ public final class RoundVideoSession {
         return cameraController.setZoom(zoomProgress);
     }
 
-<<<<<<< HEAD
     @MainThread
     public boolean setZoomRatio(float ratio) {
         requireMainThread();
@@ -1026,12 +993,7 @@ public final class RoundVideoSession {
         return cameraController.setFocusPoint(x, y);
     }
 
-    /** Enables the rear torch or requests front-camera screen flash. */
-||||||| 21f7d109
-    /** Enables the rear torch or requests front-camera screen flash. */
-=======
     /** Enables the torch of the camera drawn large, or the screen flash when that one is the front camera. */
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     @MainThread
     public boolean setFlashEnabled(boolean enabled) {
         requireMainThread();

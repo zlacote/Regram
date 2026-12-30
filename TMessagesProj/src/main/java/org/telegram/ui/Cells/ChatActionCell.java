@@ -1561,7 +1561,6 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
 
     @Override
     protected boolean onLongPress() {
-<<<<<<< HEAD
         if (actionPressed && onActionLongClick != null) {
             if (onActionLongClick.onLongClick(this)) {
                 actionPressed = false;
@@ -1569,15 +1568,8 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
             }
         }
 
-        if (delegate != null) {
-            return delegate.didLongPress(this, lastTouchX, lastTouchY);
-||||||| 21f7d109
-        if (delegate != null) {
-            return delegate.didLongPress(this, lastTouchX, lastTouchY);
-=======
         if (delegate == null) {
             return false;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
         if (delegate.didLongPress(this, lastTouchX, lastTouchY)) {
             return true;

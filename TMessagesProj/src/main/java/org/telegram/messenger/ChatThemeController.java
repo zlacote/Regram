@@ -361,17 +361,11 @@ public class ChatThemeController extends BaseController {
         }
     }
 
-<<<<<<< HEAD
-    public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
+    public TLGen_WallPaper getDialogWallpaper(long dialogId) {
         if (!ExteraConfig.getCustomThemes()) {
             return null;
         }
 
-||||||| 21f7d109
-    public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
-=======
-    public TLGen_WallPaper getDialogWallpaper(long dialogId) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (dialogId >= 0) {
             TLGen_UserFull userFull = getMessagesController().getUserFull(dialogId);
             if (userFull != null) {

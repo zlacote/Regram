@@ -10404,19 +10404,13 @@ public class RichMessageLayout {
             this.textSelectionHelper = textSelectionHelper;
         }
 
-<<<<<<< HEAD
         private Utilities.Callback<URLSpan> onLinkPress;
         public void setOnLinkPress(Utilities.Callback<URLSpan> onLinkPress) {
             this.onLinkPress = onLinkPress;
             if (layout != null) layout.onLinkPress = onLinkPress;
         }
 
-        public void set(TL_iv.RichMessage rich_message) {
-||||||| 21f7d109
-        public void set(TL_iv.RichMessage rich_message) {
-=======
         public void set(TLGen_RichMessage rich_message) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             if (richMessage == rich_message) return;
             richMessage = rich_message;
             if (messageObject == null) {

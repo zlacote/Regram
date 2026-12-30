@@ -6507,16 +6507,10 @@ public class MessagesStorage extends BaseController {
             SQLitePreparedStatement state = null;
             try {
                 database.beginTransaction();
-<<<<<<< HEAD
                 TLRPC.Message message = getMessageWithCustomParamsOnlyInternal(realMessageId, dialogId);
-||||||| 21f7d109
-                TLRPC.Message message = getMessageWithCustomParamsOnlyInternal(messageId, dialogId);
-=======
-                TLRPC.Message message = getMessageWithCustomParamsOnlyInternal(messageId, dialogId);
                 if (message.voiceTranscriptionLocal && message.voiceTranscriptionFinal && message.voiceTranscriptionId != transcriptionId) {
                     return; // [DICTATION] a server transcription given up on (on-device now) that came late: the device's stays
                 }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 message.voiceTranscriptionFinal = isFinal;
                 message.voiceTranscriptionId = transcriptionId;
                 message.voiceTranscription = text;
@@ -9255,19 +9249,9 @@ public class MessagesStorage extends BaseController {
         return loadChatInfo(chatId, isChannel, countDownLatch, force, byChannelUsers, 0);
     }
 
-<<<<<<< HEAD
-    public TLRPC.ChatFull loadChatInfo(long chatId, boolean isChannel, CountDownLatch countDownLatch, boolean force, boolean byChannelUsers, int fromMessageId) {
-        TLRPC.ChatFull[] result = new TLRPC.ChatFull[1];
-        postOrRunOnStorageQueue(() -> {
-||||||| 21f7d109
-    public TLRPC.ChatFull loadChatInfo(long chatId, boolean isChannel, CountDownLatch countDownLatch, boolean force, boolean byChannelUsers, int fromMessageId) {
-        TLRPC.ChatFull[] result = new TLRPC.ChatFull[1];
-        storageQueue.postRunnable(() -> {
-=======
     public TLGen_ChatFull loadChatInfo(long chatId, boolean isChannel, CountDownLatch countDownLatch, boolean force, boolean byChannelUsers, int fromMessageId) {
         TLGen_ChatFull[] result = new TLGen_ChatFull[1];
-        storageQueue.postRunnable(() -> {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        postOrRunOnStorageQueue(() -> {
             result[0] = loadChatInfoInternal(chatId, isChannel, force, byChannelUsers, fromMessageId);
             if (countDownLatch != null) {
                 countDownLatch.countDown();
@@ -12659,7 +12643,6 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-<<<<<<< HEAD
     private void deleteDialogRowsChunked(String table, long did) throws SQLiteException {
         database.executeFast("PRAGMA secure_delete = OFF").stepThis().dispose();
         SQLitePreparedStatement state = null;
@@ -12711,12 +12694,7 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
-||||||| 21f7d109
-    public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
-=======
     public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLGen_MessageReplies>> channelReplies, boolean addReply) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (isEmpty(channelViews) && isEmpty(channelForwards) && isEmpty(channelReplies)) {
             return;
         }
@@ -17514,17 +17492,11 @@ public class MessagesStorage extends BaseController {
     }
 
     // put messages in data base while load history
-<<<<<<< HEAD
-    public void putMessages(TLRPC.messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId) {
+    public void putMessages(TLGen_messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId) {
         putMessages(messages, dialogId, load_type, max_id, createDialog, mode, threadMessageId, null);
     }
 
     public void putMessages(TLRPC.messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId, Runnable done) {
-||||||| 21f7d109
-    public void putMessages(TLRPC.messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId) {
-=======
-    public void putMessages(TLGen_messages_Messages messages, long dialogId, int load_type, int max_id, boolean createDialog, int mode, long threadMessageId) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         storageQueue.postRunnable(() -> {
             SQLitePreparedStatement state_messages = null;
             SQLitePreparedStatement state_messages_topics = null;
@@ -19860,16 +19832,8 @@ public class MessagesStorage extends BaseController {
 
     public TLGen_User getUserSync(long userId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
-<<<<<<< HEAD
-        TLRPC.User[] user = new TLRPC.User[1];
-        postOrRunOnStorageQueue(() -> {
-||||||| 21f7d109
-        TLRPC.User[] user = new TLRPC.User[1];
-        storageQueue.postRunnable(() -> {
-=======
         TLGen_User[] user = new TLGen_User[1];
-        storageQueue.postRunnable(() -> {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        postOrRunOnStorageQueue(() -> {
             user[0] = getUser(userId);
             countDownLatch.countDown();
         });
@@ -19883,16 +19847,8 @@ public class MessagesStorage extends BaseController {
 
     public TLGen_Chat getChatSync(long chatId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
-<<<<<<< HEAD
-        TLRPC.Chat[] chat = new TLRPC.Chat[1];
-        postOrRunOnStorageQueue(() -> {
-||||||| 21f7d109
-        TLRPC.Chat[] chat = new TLRPC.Chat[1];
-        storageQueue.postRunnable(() -> {
-=======
         TLGen_Chat[] chat = new TLGen_Chat[1];
-        storageQueue.postRunnable(() -> {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        postOrRunOnStorageQueue(() -> {
             chat[0] = getChat(chatId);
             countDownLatch.countDown();
         });

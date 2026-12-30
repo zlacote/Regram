@@ -38,16 +38,8 @@ import java.util.ArrayList;
 public class MessageContainsEmojiButton extends FrameLayout implements NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
 
     private int currentAccount;
-<<<<<<< HEAD
     private final Theme.ResourcesProvider resourcesProvider;
-    private TLRPC.InputStickerSet inputStickerSet;
-||||||| 21f7d109
-    private Theme.ResourcesProvider resourcesProvider;
-    private TLRPC.InputStickerSet inputStickerSet;
-=======
-    private Theme.ResourcesProvider resourcesProvider;
     private TLGen_InputStickerSet inputStickerSet;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private Rect emojiDrawableBounds = new Rect();
     private AnimatedEmojiDrawable emojiDrawable;

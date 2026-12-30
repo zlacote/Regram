@@ -1021,17 +1021,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         setTitle(value, false, false, false, false, null, null, false);
     }
 
-<<<<<<< HEAD
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
-||||||| 21f7d109
-    public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, TLRPC.EmojiStatus emojiStatus, boolean animated) {
-=======
-    public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, TLRPC.EmojiStatus emojiStatus, boolean animated) {
         setTitle(value, scam, fake, false, verified, premium, emojiStatus, animated);
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean spam, boolean verified, boolean premium, TLRPC.EmojiStatus emojiStatus, boolean animated) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
@@ -1592,7 +1586,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         setUserAvatar(user, false);
     }
 
-<<<<<<< HEAD
     public void setFeedAvatar() {
         avatarDrawable.setInfo(UserConfig.getInstance(currentAccount).getClientUserId());
         avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
@@ -1602,12 +1595,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         }
     }
 
-    public void setUserAvatar(TLRPC.User user, boolean showSelf) {
-||||||| 21f7d109
-    public void setUserAvatar(TLRPC.User user, boolean showSelf) {
-=======
     public void setUserAvatar(TLGen_User user, boolean showSelf) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         avatarDrawable.setInfo(currentAccount, user);
         if (UserObject.isReplyUser(user)) {
             avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_REPLIES);

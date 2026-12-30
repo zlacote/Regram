@@ -3557,19 +3557,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             } else {
                 ConnectionsManager.getInstance(currentAccount).cleanup(false);
 
-<<<<<<< HEAD
-                TLRPC.TL_auth_sendCode sendCode = new TLRPC.TL_auth_sendCode();
+                TLMethod_auth_sendCode sendCode = new TLMethod_auth_sendCode();
                 sendCode.api_hash = BuildVars.getExteraAppHash();
                 sendCode.api_id = BuildVars.getExteraAppId();
-||||||| 21f7d109
-                TLRPC.TL_auth_sendCode sendCode = new TLRPC.TL_auth_sendCode();
-                sendCode.api_hash = BuildVars.APP_HASH;
-                sendCode.api_id = BuildVars.APP_ID;
-=======
-                TLMethod_auth_sendCode sendCode = new TLMethod_auth_sendCode();
-                sendCode.api_hash = BuildVars.APP_HASH;
-                sendCode.api_id = BuildVars.APP_ID;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 sendCode.phone_number = phone;
                 final SimBindController simBind = SimBindController.getInstance(currentAccount);
                 if (phone.equals(simStatusPhone) || simBind.isLoginStatusNeeded(phone)) {

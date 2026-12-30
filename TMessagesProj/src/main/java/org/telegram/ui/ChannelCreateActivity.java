@@ -813,15 +813,6 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
                 }
                 return false;
             });
-<<<<<<< HEAD
-            frameLayout.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 24 : 96, 0, LocaleController.isRTL ? 96 : 24, 0));
-
-            descriptionFieldContainer = new OutlineTextContainerView(context);
-            descriptionFieldContainer.setText(LocaleController.getString(R.string.DescriptionPlaceholder));
-            linearLayout.addView(descriptionFieldContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 14, 24, 0));
-||||||| 21f7d109
-            frameLayout.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 5 : 96, 0, LocaleController.isRTL ? 96 : 5, 0));
-=======
             nameTextView.getEditText().addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -838,8 +829,11 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
                     updateDoneActive(true);
                 }
             });
-            frameLayout.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 5 : 96, 0, LocaleController.isRTL ? 96 : 5, 0));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            frameLayout.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 24 : 96, 0, LocaleController.isRTL ? 96 : 24, 0));
+
+            descriptionFieldContainer = new OutlineTextContainerView(context);
+            descriptionFieldContainer.setText(LocaleController.getString(R.string.DescriptionPlaceholder));
+            linearLayout.addView(descriptionFieldContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 24, 14, 24, 0));
 
             linearLayout.addView(new ShadowSectionCell(context), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
@@ -848,15 +842,7 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
             linearLayout.addView(descriptionContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
             descriptionTextView = new EditTextBoldCursor(context);
-<<<<<<< HEAD
-            descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-||||||| 21f7d109
-            descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-            ThemeBind.hintTextColor(descriptionTextView, Theme.key_windowBackgroundWhiteHintText);
-=======
             descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-            ThemeBind.hintTextColor(descriptionTextView, Theme.key_windowBackgroundWhiteHintText);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             ThemeBind.textColor(descriptionTextView, Theme.key_windowBackgroundWhiteBlackText);
 <<<<<<< HEAD
             descriptionTextView.setBackground(null);

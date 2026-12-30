@@ -3948,14 +3948,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return getConnectionsManager().sendRequest(req, (response, error) -> {
             if (error == null) {
                 voteSendTime.put(messageObject.getPollId(), 0L);
-<<<<<<< HEAD
                 if (processUpdates)
-                    getMessagesController().processUpdates((TLRPC.Updates) response, false);
-||||||| 21f7d109
-                getMessagesController().processUpdates((TLRPC.Updates) response, false);
-=======
-                getMessagesController().processUpdates((TLGen_Updates) response, false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                    getMessagesController().processUpdates((TLGen_Updates) response, false);
                 voteSendTime.put(messageObject.getPollId(), SystemClock.elapsedRealtime());
             }
             AndroidUtilities.runOnUIThread(() -> {

@@ -1322,7 +1322,6 @@ public class MediaDataController extends BaseController {
         });
     }
 
-<<<<<<< HEAD
     public void setPlaceholderImageByIndex(BackupImageView imageView, String setName, int index, String filter) {
         setPlaceholderImageByIndex(imageView, setName, index, filter, null);
     }
@@ -1366,15 +1365,8 @@ public class MediaDataController extends BaseController {
         });
     }
 
-    public static String inputSetKey(TLRPC.InputStickerSet i) {
-        if (i instanceof TLRPC.TL_inputStickerSetID)
-||||||| 21f7d109
-    public static String inputSetKey(TLRPC.InputStickerSet i) {
-        if (i instanceof TLRPC.TL_inputStickerSetID)
-=======
     public static String inputSetKey(TLGen_InputStickerSet i) {
         if (i instanceof TLGen_InputStickerSet_inputStickerSetID)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return "id" + i.id + "access_hash" + i.access_hash;
         if (i instanceof TLGen_InputStickerSet_inputStickerSetShortName)
             return "short" + i.short_name;
@@ -3897,16 +3889,8 @@ public class MediaDataController extends BaseController {
         return searchServerResultMessagesMap[mergeDialog ? 1 : 0].indexOfKey(messageId) >= 0;
     }
 
-<<<<<<< HEAD
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLRPC.User user, TLRPC.Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
+    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLGen_User user, TLGen_Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
         searchMessagesInChat(query, dialogId, mergeDialogId, guid, direction, replyMessageId, false, user, chat, true, reaction, filter);
-||||||| 21f7d109
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLRPC.User user, TLRPC.Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction) {
-        searchMessagesInChat(query, dialogId, mergeDialogId, guid, direction, replyMessageId, false, user, chat, true, reaction);
-=======
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, TLGen_User user, TLGen_Chat chat, ReactionsLayoutInBubble.VisibleReaction reaction) {
-        searchMessagesInChat(query, dialogId, mergeDialogId, guid, direction, replyMessageId, false, user, chat, true, reaction);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public void jumpToSearchedMessage(int guid, int index) {
@@ -3959,13 +3943,7 @@ public class MediaDataController extends BaseController {
         return reqId != 0;
     }
 
-<<<<<<< HEAD
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLRPC.User user, TLRPC.Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
-||||||| 21f7d109
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLRPC.User user, TLRPC.Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction) {
-=======
-    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLGen_User user, TLGen_Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLGen_User user, TLGen_Chat chat, boolean jumpToMessage, ReactionsLayoutInBubble.VisibleReaction reaction, TLRPC.MessagesFilter filter) {
         int max_id = 0;
         long queryWithDialog = dialogId;
         boolean firstQuery = !internal;
@@ -4084,21 +4062,14 @@ public class MediaDataController extends BaseController {
                     req.saved_reaction.add(reaction.toTLReaction());
                     req.flags |= 8;
                 }
-<<<<<<< HEAD
-                req.filter = filter != null ? filter : new TLRPC.TL_inputMessagesFilterEmpty();
+                req.filter = filter != null ? filter : new TLGen_MessagesFilter_inputMessagesFilterEmpty();
                 searchLocalFilter.applyTo(req, false);
-||||||| 21f7d109
-                req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
-=======
-                req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 mergeReqId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                     if (lastMergeDialogId == mergeDialogId) {
                         mergeReqId = 0;
                         if (response != null) {
                             TLGen_messages_Messages res = (TLGen_messages_Messages) response;
                             messagesSearchEndReached[1] = res.messages.isEmpty();
-<<<<<<< HEAD
                             int filteredCount = 0;
                             for (int i = 0; i < res.messages.size(); ++i) {
                                 if (ChatUtils.hasRestrictionReason(res.messages.get(i).restriction_reason, "terms")) {
@@ -4106,16 +4077,9 @@ public class MediaDataController extends BaseController {
                                 }
                             }
                             filteredMessagesSearchCount[1] = filteredCount;
-                            int rawCount = res instanceof TLRPC.TL_messages_messagesSlice ? res.count : res.messages.size();
+                            int rawCount = res instanceof TLGen_messages_Messages_messagesSlice ? res.count : res.messages.size();
                             messagesSearchCount[1] = Math.max(rawCount - filteredMessagesSearchCount[1], 0);
                             searchMessagesInChat(req.q, dialogId, mergeDialogId, guid, direction, replyMessageId, true, user, chat, jumpToMessage, reaction, filter);
-||||||| 21f7d109
-                            messagesSearchCount[1] = res instanceof TLRPC.TL_messages_messagesSlice ? res.count : res.messages.size();
-                            searchMessagesInChat(req.q, dialogId, mergeDialogId, guid, direction, replyMessageId, true, user, chat, jumpToMessage, reaction);
-=======
-                            messagesSearchCount[1] = res instanceof TLGen_messages_Messages_messagesSlice ? res.count : res.messages.size();
-                            searchMessagesInChat(req.q, dialogId, mergeDialogId, guid, direction, replyMessageId, true, user, chat, jumpToMessage, reaction);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         } else {
                             messagesSearchEndReached[1] = true;
                             messagesSearchCount[1] = 0;
@@ -4194,14 +4158,8 @@ public class MediaDataController extends BaseController {
             req.saved_reaction.add(reaction.toTLReaction());
             req.flags |= 8;
         }
-<<<<<<< HEAD
-        req.filter = filter != null ? filter : new TLRPC.TL_inputMessagesFilterEmpty();
+        req.filter = filter != null ? filter : new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         searchLocalFilter.applyTo(req, true);
-||||||| 21f7d109
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
-=======
-        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         lastSearchQuery = query;
         long queryWithDialogFinal = queryWithDialog;
         String finalQuery = query;
@@ -4267,17 +4225,9 @@ public class MediaDataController extends BaseController {
                                 searchServerResultMessagesMap[sourceIndex].put(messageObject.getId(), messageObject);
                             }
                             updateSearchResults();
-<<<<<<< HEAD
                             messagesSearchEndReached[sourceIndex] = searchLocalFilter.isEndReached(sourceIndex, res.messages.size() < req.limit);
-                            int rawCount = res instanceof TLRPC.TL_messages_messagesSlice || res instanceof TLRPC.TL_messages_channelMessages ? res.count : res.messages.size();
+                            int rawCount = res instanceof TLGen_messages_Messages_messagesSlice || res instanceof TLGen_messages_Messages_channelMessages ? res.count : res.messages.size();
                             messagesSearchCount[sourceIndex] = Math.max(rawCount - filteredMessagesSearchCount[sourceIndex], searchServerResultMessagesMap[sourceIndex].size());
-||||||| 21f7d109
-                            messagesSearchEndReached[queryWithDialogFinal == dialogId ? 0 : 1] = res.messages.size() < req.limit;
-                            messagesSearchCount[queryWithDialogFinal == dialogId ? 0 : 1] = res instanceof TLRPC.TL_messages_messagesSlice || res instanceof TLRPC.TL_messages_channelMessages ? res.count : res.messages.size();
-=======
-                            messagesSearchEndReached[queryWithDialogFinal == dialogId ? 0 : 1] = res.messages.size() < req.limit;
-                            messagesSearchCount[queryWithDialogFinal == dialogId ? 0 : 1] = res instanceof TLGen_messages_Messages_messagesSlice || res instanceof TLGen_messages_Messages_channelMessages ? res.count : res.messages.size();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                             if (searchServerResultMessages.isEmpty()) {
                                 getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, 0, getMask(), (long) 0, 0, 0, jumpToMessage);
                             } else {

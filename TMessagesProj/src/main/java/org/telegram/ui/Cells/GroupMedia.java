@@ -113,16 +113,10 @@ public class GroupMedia {
                 ? 1000f / layout.width
                 : 1f;
         for (int i = 0; i < paidMedia.extended_media.size(); ++i) {
-<<<<<<< HEAD
-            final TLRPC.MessageExtendedMedia media = paidMedia.extended_media.get(i);
+            final TLGen_MessageExtendedMedia media = paidMedia.extended_media.get(i);
             final GroupedMessagePosition pos = layout.getPosition(media);
             final int holderWidth = (int) (pos.pw / 1000f * widthScale * maxWidth);
             final int holderHeight = (int) (pos.ph * layout.maxSizeHeight);
-||||||| 21f7d109
-            final TLRPC.MessageExtendedMedia media = paidMedia.extended_media.get(i);
-=======
-            final TLGen_MessageExtendedMedia media = paidMedia.extended_media.get(i);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             MediaHolder holder = i >= holders.size() ? null : holders.get(i);
             if (holder == null) {
                 holder = new MediaHolder(cell, messageObject, media, paidMedia.extended_media.size() != 1, holderWidth, holderHeight);
@@ -724,8 +718,7 @@ public class GroupMedia {
             this.radialProgress.setIcon(icon = getDefaultIcon(), false, false);
         }
 
-<<<<<<< HEAD
-        public void updateMedia(TLRPC.MessageExtendedMedia media, MessageObject msg) {
+        public void updateMedia(TLGen_MessageExtendedMedia media, MessageObject msg) {
             updateMedia(media, msg, w, h);
         }
 
@@ -734,13 +727,6 @@ public class GroupMedia {
             this.w = w;
             this.h = h;
             if (this.media == media && !sizeChanged)
-||||||| 21f7d109
-        public void updateMedia(TLRPC.MessageExtendedMedia media, MessageObject msg) {
-            if (this.media == media)
-=======
-        public void updateMedia(TLGen_MessageExtendedMedia media, MessageObject msg) {
-            if (this.media == media)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 return;
             this.media = media;
 

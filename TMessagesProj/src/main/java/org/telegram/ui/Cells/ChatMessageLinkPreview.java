@@ -810,16 +810,8 @@ class ChatMessageLinkPreview {
                 }
                 if (cell.instantViewLayout != null) {
                     canvas.save();
-<<<<<<< HEAD
                     canvas.translate(instantX + cell.instantTextX, instantY + dp(10.5f));
-                    SpoilerEffect.layoutDrawMaybe(cell.instantViewLayout, canvas);
-||||||| 21f7d109
-                    canvas.translate(linkX + cell.instantTextX, instantY + dp(10.5f));
-                    SpoilerEffect.layoutDrawMaybe(cell.instantViewLayout, canvas);
-=======
-                    canvas.translate(linkX + cell.instantTextX, instantY + dp(10.5f));
                     cell.instantViewLayout.draw(canvas);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     canvas.restore();
                 }
                 if (scaleRestore) {

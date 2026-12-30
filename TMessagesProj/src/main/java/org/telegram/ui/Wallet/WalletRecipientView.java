@@ -193,7 +193,6 @@ public class WalletRecipientView extends FrameLayout implements Theme.Colorable 
         return Theme.getColor(key, resourcesProvider);
     }
 
-<<<<<<< HEAD
     @Override
     public void updateColors() {
         if (gramAvatarDrawable != null) {
@@ -227,12 +226,7 @@ public class WalletRecipientView extends FrameLayout implements Theme.Colorable 
         avatar.getIcon().setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
     }
 
-    public void setRecipient(TLRPC.User user, String address) {
-||||||| 21f7d109
-    public void setRecipient(TLRPC.User user, String address) {
-=======
     public void setRecipient(TLGen_User user, String address) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         final boolean recipientChanged = (recipientUser == null ? 0 : recipientUser.id) != (user == null ? 0 : user.id);
         this.recipientUser = user;
         this.address = address;

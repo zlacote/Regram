@@ -3889,28 +3889,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
     }
 
-<<<<<<< HEAD
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, TLRPC.Chat chat, AtomicBoolean requestCancelled) {
+    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, TLGen_Chat chat, AtomicBoolean requestCancelled) {
         return runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, taskId, null, chat, null, null, 0, -1, requestCancelled);
-||||||| 21f7d109
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, TLRPC.Chat chat) {
-        return runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, taskId, null, chat, null, null, 0, -1);
-=======
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, TLGen_Chat chat) {
-        return runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, taskId, null, chat, null, null, 0, -1);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
-<<<<<<< HEAD
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, byte[] pollOptionId, TLRPC.Chat chat, Runnable onOpened, String quote, int fromMessageId, int quoteOffset, AtomicBoolean requestCancelled) {
+    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, byte[] pollOptionId, TLGen_Chat chat, Runnable onOpened, String quote, int fromMessageId, int quoteOffset, AtomicBoolean requestCancelled) {
         if (chat == null || (requestCancelled != null && requestCancelled.get())) {
-||||||| 21f7d109
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, byte[] pollOptionId, TLRPC.Chat chat, Runnable onOpened, String quote, int fromMessageId, int quoteOffset) {
-        if (chat == null) {
-=======
-    private int runCommentRequest(int intentAccount, Runnable dismissLoading, Integer messageId, Integer commentId, Long threadId, Integer taskId, byte[] pollOptionId, TLGen_Chat chat, Runnable onOpened, String quote, int fromMessageId, int quoteOffset) {
-        if (chat == null) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return 0;
         }
         TLMethod_messages_getDiscussionMessage req = new TLMethod_messages_getDiscussionMessage();
@@ -4924,16 +4908,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 BulletinFactory.of(mainFragmentsStack.get(mainFragmentsStack.size() - 1)).createErrorBulletin(LocaleController.getString(R.string.BotSetAttachLinkNotBot)).show();
                             }
                         } else if (messageId != null && (commentId != null || threadId != null) && peerId < 0) {
-<<<<<<< HEAD
-                            TLRPC.Chat chat = MessagesController.getInstance(intentAccount).getChat(-peerId);
-                            requestId[0] = runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, null, chat, requestCancelled);
-||||||| 21f7d109
-                            TLRPC.Chat chat = MessagesController.getInstance(intentAccount).getChat(-peerId);
-                            requestId[0] = runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, null, chat);
-=======
                             TLGen_Chat chat = MessagesController.getInstance(intentAccount).getChat(-peerId);
-                            requestId[0] = runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, null, chat);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            requestId[0] = runCommentRequest(intentAccount, dismissLoading, messageId, commentId, threadId, null, chat, requestCancelled);
                             if (requestId[0] != 0) {
                                 hideProgressDialog = false;
                             }
@@ -5576,16 +5552,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         } else if (sticker != null) {
             if (!mainFragmentsStack.isEmpty()) {
-<<<<<<< HEAD
-                TLRPC.TL_inputStickerSetShortName stickerset = new TLRPC.TL_inputStickerSetShortName();
-                stickerset.short_name = sticker;
-||||||| 21f7d109
-                TLRPC.TL_inputStickerSetShortName stickerset = new TLRPC.TL_inputStickerSetShortName();
-                stickerset.short_name = sticker != null ? sticker : emoji;
-=======
                 TLGen_InputStickerSet_inputStickerSetShortName stickerset = new TLGen_InputStickerSet_inputStickerSetShortName();
-                stickerset.short_name = sticker != null ? sticker : emoji;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                stickerset.short_name = sticker;
                 BaseFragment fragment = mainFragmentsStack.get(mainFragmentsStack.size() - 1);
                 StickersAlert alert;
                 if (fragment instanceof ChatActivity) {
@@ -5601,19 +5569,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             return;
         } else if (emoji != null) {
             if (!mainFragmentsStack.isEmpty()) {
-<<<<<<< HEAD
-                TLRPC.TL_inputStickerSetShortName stickerset = new TLRPC.TL_inputStickerSetShortName();
-                stickerset.short_name = emoji;
-                ArrayList<TLRPC.InputStickerSet> sets = new ArrayList<>(1);
-||||||| 21f7d109
-                TLRPC.TL_inputStickerSetShortName stickerset = new TLRPC.TL_inputStickerSetShortName();
-                stickerset.short_name = sticker != null ? sticker : emoji;
-                ArrayList<TLRPC.InputStickerSet> sets = new ArrayList<>(1);
-=======
                 TLGen_InputStickerSet_inputStickerSetShortName stickerset = new TLGen_InputStickerSet_inputStickerSetShortName();
-                stickerset.short_name = sticker != null ? sticker : emoji;
+                stickerset.short_name = emoji;
                 ArrayList<TLGen_InputStickerSet> sets = new ArrayList<>(1);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 sets.add(stickerset);
                 BaseFragment fragment = mainFragmentsStack.get(mainFragmentsStack.size() - 1);
                 EmojiPacksAlert alert;

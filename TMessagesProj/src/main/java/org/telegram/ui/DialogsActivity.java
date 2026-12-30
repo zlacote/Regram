@@ -3120,19 +3120,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private Drawable premiumStar;
 
-<<<<<<< HEAD
-    public void updateStatus(TLRPC.User user, boolean animated) {
-||||||| 21f7d109
-    public void updateStatus(TLRPC.User user, boolean animated) {
-        if (dialogStoriesCell != null) {
-            dialogStoriesCell.updateStatus(user, animated);
-        }
-=======
     public void updateStatus(TLGen_User user, boolean animated) {
-        if (dialogStoriesCell != null) {
-            dialogStoriesCell.updateStatus(user, animated);
-        }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (statusDrawable == null || actionBar == null) {
             return;
         }
@@ -14684,16 +14672,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (searchViewPager != null && actionBar != null) {
             final int bottom = AndroidUtilities.navigationBarHeight;
             final int top = dp(ADDITIONAL_LIST_HEIGHT_DP)
-<<<<<<< HEAD
-                + actionBar.getMeasuredHeight()
-                + (searchTabsView != null ? dp(50) : dp(6))
-||||||| 21f7d109
-                + actionBar.getMeasuredHeight()
-                + (searchTabsView != null ? dp(50) : 0)
-=======
                 + (searchPagesHeaderHeight >= 0 ? searchPagesHeaderHeight : actionBar.getMeasuredHeight())
-                + (searchTabsView != null ? dp(50) : 0)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                + (searchTabsView != null ? dp(50) : dp(6))
                 + (topPanelLayout != null ? (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)) : 0);
 
             searchViewPager.setPagesPadding(top, bottom, doNotRequestLayout);

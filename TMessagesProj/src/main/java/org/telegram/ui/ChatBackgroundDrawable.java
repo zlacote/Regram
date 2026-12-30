@@ -109,31 +109,15 @@ public class ChatBackgroundDrawable extends Drawable {
                     wallPaper.settings.third_background_color,
                     wallPaper.settings.fourth_background_color
             );
-<<<<<<< HEAD
-            EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
-                motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
-                if (parent != null && parent.get() != null) {
-                    parent.get().invalidate();
-                }
-            });
-||||||| 21f7d109
-            EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
-                motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
-                if (parent != null) {
-                    parent.invalidate();
-                }
-            });
-=======
             if (wallPaper.document != null) {
                 EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
                     motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
                     motionBackgroundDrawable.setPatternColorFilter(motionBackgroundDrawable.getPatternColor());
-                    if (parent != null) {
-                        parent.invalidate();
+                    if (parent != null && parent.get() != null) {
+                        parent.get().invalidate();
                     }
                 });
             }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         } else {
             String imageFilter;
             int w = Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);

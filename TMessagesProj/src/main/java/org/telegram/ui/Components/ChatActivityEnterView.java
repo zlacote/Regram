@@ -5388,17 +5388,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, 24, ChatInputIconUiHelper.getStaticIcons()) {
             @Override
             public void draw(@NonNull Canvas canvas) {
-<<<<<<< HEAD
-                if (audioVideoButtonContainerForbidden) {
-                    drawAudioVideoOutline(canvas, getCurrentState() == State.VIDEO ? cameraOutline : micOutline, getMeasuredWidth(), getMeasuredHeight());
-||||||| 21f7d109
-                if (audioVideoButtonContainerForbidden) {
-                    tmpRectF.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
-                    tmpRectF.inset(dp(7.5f), dp(7.5f));
-                    Drawable d = getCurrentState() == State.VIDEO ? cameraOutline : micOutline;
-                    d.setBounds(tmpRectF);
-                    d.draw(canvas);
-=======
                 if (dictHold()) { // [DICT-HOLD] the dictation button's own glyph (round video, where allowed: the camera)
                     if (dictHoldIcon == null) {
                         dictHoldIcon = getResources().getDrawable(R.drawable.input_dictation).mutate();
@@ -5408,12 +5397,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     dictHoldIcon.setBounds(cx - h, cy - h, cx + h, cy + h);
                     dictHoldIcon.draw(canvas);
                 } else if (audioVideoButtonContainerForbidden) {
-                    tmpRectF.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
-                    tmpRectF.inset(dp(7.5f), dp(7.5f));
-                    Drawable d = getCurrentState() == State.VIDEO ? cameraOutline : micOutline;
-                    d.setBounds(tmpRectF);
-                    d.draw(canvas);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                    drawAudioVideoOutline(canvas, getCurrentState() == State.VIDEO ? cameraOutline : micOutline, getMeasuredWidth(), getMeasuredHeight());
                 } else {
                     super.draw(canvas);
                 }
@@ -9814,14 +9798,8 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-<<<<<<< HEAD
-        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
-||||||| 21f7d109
-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
-=======
-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
+        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
             && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (shownAiButton == show) return;
         if (show) {
@@ -12008,7 +11986,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateRecordButton(parentFragment.getCurrentChat(), parentFragment.getCurrentUserInfo());
     }
 
-<<<<<<< HEAD
     private void drawAudioVideoOutline(Canvas canvas, Drawable d, int width, int height) {
         if (d == null) {
             return;
@@ -12031,12 +12008,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
-    public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
-||||||| 21f7d109
-    public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
-=======
     public void updateRecordButton(TLGen_Chat chat, TLGen_UserFull userFull) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         emojiButtonRestricted = false;
         stickersEnabled = true;
         sendPlainEnabled = true;
@@ -18257,15 +18229,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (notifyButton != null) {
                 notifyVisible = canWriteToChannel;
                 if (notifySilentDrawable == null) {
-<<<<<<< HEAD
-                    notifySilentDrawable = new CrossOutDrawable(getContext(), R.drawable.input_notify_on, Theme.key_glass_defaultIcon);
+                    notifySilentDrawable = new CrossOutDrawable(getContext(), R.drawable.input_notify_on, -1);
                     if (!IconManager.INSTANCE.isBasePackOnly(IconPackType.DEFAULT))
                         notifySilentDrawable.setPaddings(0, -AndroidUtilities.dp(0.5f), 0, -AndroidUtilities.dp(0.5f));
-||||||| 21f7d109
-                    notifySilentDrawable = new CrossOutDrawable(getContext(), R.drawable.input_notify_on, Theme.key_glass_defaultIcon);
-=======
-                    notifySilentDrawable = new CrossOutDrawable(getContext(), R.drawable.input_notify_on, -1);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
                 notifySilentDrawable.setCrossOut(silent, false);
                 notifyButton.setImageDrawable(notifySilentDrawable);
@@ -18342,15 +18308,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateSendAsButton(true);
     }
 
-<<<<<<< HEAD
-    public void updateSendAsButton (boolean animated){
-        if (!ignoreSendAsButtonUpdates) {
-            updateSendAsButton(false, animated);
-        }
-||||||| 21f7d109
-    public void updateSendAsButton(boolean animated) {
-        updateSendAsButton(false, animated);
-=======
     /**
      * [DICT-VOICE] The send-as avatar goes for the recording UI while the field stays seen (the text is dictated into it).
      * The stock hide slides the text and the smiley by the avatar's width and lays them out without it only at its end,
@@ -18395,9 +18352,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         });
     }
 
-    public void updateSendAsButton(boolean animated) {
-        updateSendAsButton(false, animated);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void updateSendAsButton (boolean animated){
+        if (!ignoreSendAsButtonUpdates) {
+            updateSendAsButton(false, animated);
+        }
     }
 
     public void updateSendAsButton(boolean forceHide, boolean animated) {
@@ -22180,17 +22138,11 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
-<<<<<<< HEAD
     public int getThemedColor(int key) {
-||||||| 21f7d109
-    private int getThemedColor(int key) {
-=======
-    private int getThemedColor(int key) {
         // [VOICE-ONE-ACCENT] user 11-24: the record circle / its waves / the drop / the recorded strip use the send button's
         // colour, as in the default theme (where the two keys are equal) — emoji themes set a paler voice background, so the
         // mic, the big circle, send and the strip read as four different tones
         if (key == Theme.key_chat_messagePanelVoiceBackground) key = Theme.key_chat_messagePanelSend;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (resourcesProvider != null) {
             return resourcesProvider.getColor(key);
         }
@@ -22883,14 +22835,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 drawable.draw(canvas);
                 canvas.restore();
             }
-<<<<<<< HEAD
-            final float cy, h;
-||||||| 21f7d109
-            final float right, cy, h;
-=======
             if (aiFxOn && openProgress < 1) aiFx.drawOver(canvas, backgroundRect, drawableColor, backgroundPaint.getColor()); // [AI-ALWAYS]
-            final float right, cy, h;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            final float cy, h;
             if (newCounterPos) {
                 h = getCircleHeight() * openProgress;
                 cy = getMeasuredHeight() - circlePadY - dp(4) - h / 2f;

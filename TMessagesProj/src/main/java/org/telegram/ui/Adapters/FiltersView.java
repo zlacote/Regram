@@ -762,20 +762,10 @@ public class FiltersView extends RecyclerListView implements Theme.Colorable {
                         avatarImageView.getImageReceiver().setRoundRadius(ExteraConfig.getAvatarCorners(32));
                         avatarImageView.getImageReceiver().setForUserOrChat(user, thumbDrawable);
                     }
-<<<<<<< HEAD
-                } else if (data.chat instanceof TLRPC.Chat) {
-                    TLRPC.Chat chat = (TLRPC.Chat) data.chat;
-                    avatarImageView.getImageReceiver().setRoundRadius(ExteraConfig.getAvatarCorners(
-                            32, false, ChatObject.isCommunity(chat) ? AvatarCornerType.COMMUNITY : AvatarCornerType.DEFAULT));
-||||||| 21f7d109
-                } else if (data.chat instanceof TLRPC.Chat) {
-                    TLRPC.Chat chat = (TLRPC.Chat) data.chat;
-                    avatarImageView.getImageReceiver().setRoundRadius(AndroidUtilities.dp(ChatObject.isCommunity(chat) ? 10 : 16));
-=======
                 } else if (data.chat instanceof TLGen_Chat) {
                     TLGen_Chat chat = (TLGen_Chat) data.chat;
-                    avatarImageView.getImageReceiver().setRoundRadius(AndroidUtilities.dp(ChatObject.isCommunity(chat) ? 10 : 16));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                    avatarImageView.getImageReceiver().setRoundRadius(ExteraConfig.getAvatarCorners(
+                            32, false, ChatObject.isCommunity(chat) ? AvatarCornerType.COMMUNITY : AvatarCornerType.DEFAULT));
                     avatarImageView.getImageReceiver().setForUserOrChat(chat, thumbDrawable);
                 }
             } else {

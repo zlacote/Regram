@@ -2781,7 +2781,6 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         });
     }
 
-<<<<<<< HEAD
     protected boolean sendFileWithCaption() {
         return false;
     }
@@ -2798,12 +2797,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         return false;
     }
 
-    protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
-||||||| 21f7d109
-    protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
-=======
     protected void onSend(LongSparseArray<TLGen_Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     }
 

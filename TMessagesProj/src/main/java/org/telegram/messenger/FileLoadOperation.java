@@ -303,16 +303,10 @@ public class FileLoadOperation {
     }
 
     private void updateParams() {
-<<<<<<< HEAD
         if (ExteraConfig.getDownloadSpeedBoost() == 2) {
             downloadChunkSizeBig = 1024 * 1024;
             maxDownloadRequests = maxDownloadRequestsBig = 12;
-        } else if ((preloadPrefixSize > 0 || ExteraConfig.getDownloadSpeedBoost() == 1 || MessagesController.getInstance(currentAccount).getfileExperimentalParams) && !forceSmallChunk) {
-||||||| 21f7d109
-        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).getfileExperimentalParams) && !forceSmallChunk) {
-=======
-        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        } else if ((preloadPrefixSize > 0 || ExteraConfig.getDownloadSpeedBoost() == 1 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
             downloadChunkSizeBig = 1024 * 512;
             maxDownloadRequests = maxDownloadRequestsBig = 8;
         } else {

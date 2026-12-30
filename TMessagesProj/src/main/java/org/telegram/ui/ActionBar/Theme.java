@@ -1662,19 +1662,9 @@ public class Theme {
         private void delete() {
             String key = getKey();
             SharedPreferences themeConfig = ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", Activity.MODE_PRIVATE);
-<<<<<<< HEAD
             themeConfig.edit().remove(key).apply();
-            new File(ApplicationLoader.getFilesDirFixed(), fileName).delete();
-            new File(ApplicationLoader.getFilesDirFixed(), originalFileName).delete();
-||||||| 21f7d109
-            themeConfig.edit().remove(key).commit();
-            new File(ApplicationLoader.getFilesDirFixed(), fileName).delete();
-            new File(ApplicationLoader.getFilesDirFixed(), originalFileName).delete();
-=======
-            themeConfig.edit().remove(key).commit();
             WallpaperFiles.userPicture(fileName).delete();
             WallpaperFiles.userPicture(originalFileName).delete();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 
@@ -2296,14 +2286,8 @@ public class Theme {
             return createNewAccent(info.id, settings, info, account, ignoreThemeInfoId);
         }
 
-<<<<<<< HEAD
-        public ThemeAccent createNewAccent(long themeId, TLRPC.ThemeSettings settings, TLRPC.TL_theme info, int account, boolean ignoreThemeInfoId) {
-            ThemeAccent themeAccent;
-||||||| 21f7d109
-        public ThemeAccent createNewAccent(long themeId, TLRPC.ThemeSettings settings, TLRPC.TL_theme info, int account, boolean ignoreThemeInfoId) {
-=======
         public ThemeAccent createNewAccent(long themeId, TLGen_ThemeSettings settings, TLRPC.TL_theme info, int account, boolean ignoreThemeInfoId) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            ThemeAccent themeAccent;
             if (ignoreThemeInfoId) {
                 themeAccent = chatAccentsByThemeId.get(themeId);
                 if (themeAccent != null) {
@@ -7575,19 +7559,9 @@ public class Theme {
                     if (t.isDefault) {
                         emojiPreviewThemes.add(t);
                     }
-<<<<<<< HEAD
                     if (t.settings != null && t.settings.size() > 0) {
                         for (int i = 0; i < t.settings.size(); i++) {
-                            TLRPC.ThemeSettings settings = t.settings.get(i);
-||||||| 21f7d109
-                    if (theme.settings != null && theme.settings.size() > 0) {
-                        for (int i = 0; i < theme.settings.size(); i++) {
-                            TLRPC.ThemeSettings settings = theme.settings.get(i);
-=======
-                    if (theme.settings != null && theme.settings.size() > 0) {
-                        for (int i = 0; i < theme.settings.size(); i++) {
-                            TLGen_ThemeSettings settings = theme.settings.get(i);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            TLGen_ThemeSettings settings = t.settings.get(i);
                             if (settings != null) {
                                 String key = getBaseThemeKey(settings);
                                 if (key == null) {

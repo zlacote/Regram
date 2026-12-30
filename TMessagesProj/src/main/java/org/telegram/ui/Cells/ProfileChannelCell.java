@@ -356,18 +356,10 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
                             req.id.add(MessagesController.getInputMessage(id));
                     }
                     ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, err) -> AndroidUtilities.runOnUIThread(() -> {
-<<<<<<< HEAD
                         if (thisSearchId != searchId) return;
 
-                        if (response instanceof TLRPC.messages_Messages) {
-                            final TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
-||||||| 21f7d109
-                        if (response instanceof TLRPC.messages_Messages) {
-                            final TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
-=======
                         if (response instanceof TLGen_messages_Messages) {
                             final TLGen_messages_Messages res = (TLGen_messages_Messages) response;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                             MessagesController.getInstance(currentAccount).putUsers(res.users, false);
                             MessagesController.getInstance(currentAccount).putChats(res.chats, false);
                             storage.putUsersAndChats(res.users, res.chats, true, true);

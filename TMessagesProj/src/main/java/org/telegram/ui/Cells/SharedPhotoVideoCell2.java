@@ -920,16 +920,8 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
                 x = width + dp(2) - dp(22 + 5 * checkBoxProgress);
                 y = dp(-2) + dp(5) * checkBoxProgress;
             } else {
-<<<<<<< HEAD
-                x = imageWidth + dp(2) - dp(29);
+                x = width + dp(2) - dp(29);
                 y = dp(5);
-||||||| 21f7d109
-                x = imageWidth + dp(2) - dp(25);
-                y = 0;
-=======
-                x = width + dp(2) - dp(25);
-                y = 0;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             if (markScale != 1f) {
                 canvas.scale(markScale, markScale, x + checkBoxBase.bounds.width(), y);

@@ -2998,13 +2998,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                             final TLRPC.User controllerUser = getMessagesController().getUser(user.id);
                             final TLRPC.User previewUser = controllerUser != null ? controllerUser : user;
                             final AvatarPreviewer.MenuItem[] menuItems = {AvatarPreviewer.MenuItem.OPEN_PROFILE, AvatarPreviewer.MenuItem.SEND_MESSAGE};
-<<<<<<< HEAD
-                            final TLRPC.UserFull userFull = getMessagesController().getUserFull(previewUser.id);
-||||||| 21f7d109
-                            final TLRPC.UserFull userFull = getMessagesController().getUserFull(user.id);
-=======
-                            final TLGen_UserFull userFull = getMessagesController().getUserFull(user.id);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            final TLGen_UserFull userFull = getMessagesController().getUserFull(previewUser.id);
                             final AvatarPreviewer.Data data;
                             if (userFull != null) {
                                 data = AvatarPreviewer.Data.of(previewUser, userFull, menuItems);

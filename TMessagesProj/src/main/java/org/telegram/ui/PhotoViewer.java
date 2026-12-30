@@ -10238,15 +10238,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         } else {
             pipVideoOverlayAnimateFlag = false;
 
-<<<<<<< HEAD
             if (!ExteraConfig.getPauseOnMinimizeVideo()) {
-                switchToPip(false);
+                switchToPip();
             }
-||||||| 21f7d109
-            switchToPip(false);
-=======
-            switchToPip();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 
@@ -18783,7 +18777,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
     private NotificationCenter.ObserversGroup observersGroup;
 
-<<<<<<< HEAD
     @RequiresApi(api = 34)
     private OnBackInvokedCallback createPredictiveBackCallback(OnBackInvokedCallback onBack) {
         return new OnBackAnimationCallback() {
@@ -18884,15 +18877,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         return 1f - Math.min(1f, predictiveBackProgress * 2f);
     }
 
-    public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLocation fileLocation, final ImageLocation imageLocation, final ImageLocation videoLocation, final ArrayList<MessageObject> messages, final ArrayList<SecureDocument> documents, final ArrayList<Object> photos, final int index, final PhotoViewerProvider provider, ChatActivity chatActivity, long dialogId, long mDialogId, long topicId, boolean fullScreenVideo, PageBlocksAdapter pageBlocksAdapter, Integer embedSeekTime) {
+    public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLocation fileLocation, final ImageLocation imageLocation, final ImageLocation videoLocation, final ArrayList<MessageObject> messages, final ArrayList<SecureDocument> documents, final List<Object> photos, final int index, final PhotoViewerProvider provider, ChatActivity chatActivity, long dialogId, long mDialogId, long topicId, boolean fullScreenVideo, PageBlocksAdapter pageBlocksAdapter, Integer embedSeekTime) {
         if (dialogId == 0 && messageObject != null) {
             dialogId = messageObject.getDialogId();
         }
-||||||| 21f7d109
-    public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLocation fileLocation, final ImageLocation imageLocation, final ImageLocation videoLocation, final ArrayList<MessageObject> messages, final ArrayList<SecureDocument> documents, final ArrayList<Object> photos, final int index, final PhotoViewerProvider provider, ChatActivity chatActivity, long dialogId, long mDialogId, long topicId, boolean fullScreenVideo, PageBlocksAdapter pageBlocksAdapter, Integer embedSeekTime) {
-=======
-    public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLocation fileLocation, final ImageLocation imageLocation, final ImageLocation videoLocation, final ArrayList<MessageObject> messages, final ArrayList<SecureDocument> documents, final List<Object> photos, final int index, final PhotoViewerProvider provider, ChatActivity chatActivity, long dialogId, long mDialogId, long topicId, boolean fullScreenVideo, PageBlocksAdapter pageBlocksAdapter, Integer embedSeekTime) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (parentActivity == null || isVisible || provider == null && checkAnimation() || messageObject == null && fileLocation == null && messages == null && photos == null && documents == null && imageLocation == null && pageBlocksAdapter == null) {
             return false;
         }
@@ -20869,7 +20857,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 zooming = false;
                 moving = false;
             } else if (draggingDown) {
-<<<<<<< HEAD
                 if (velocityTracker == null) {
                     velocityTracker = VelocityTracker.obtain();
                 }
@@ -20880,22 +20867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 float dy = Math.abs(dragY - ev.getY());
 
                 if (!cancelled && (dy > getContainerViewHeight() / 6.0f || dy > AndroidUtilities.getPixelsInCM(0.4f, false) && Math.abs(velY) >= AppUtils.getSwipeVelocity())) {
-                    if (enableSwipeToPiP() && (dragY - ev.getY() > 0)) {
-                        switchToPip(true);
-                    } else {
-                        closePhoto(true, false);
-                    }
-||||||| 21f7d109
-                if (Math.abs(dragY - ev.getY()) > getContainerViewHeight() / 6.0f) {
-                    if (enableSwipeToPiP() && (dragY - ev.getY() > 0)) {
-                        switchToPip(true);
-                    } else {
-                        closePhoto(true, false);
-                    }
-=======
-                if (Math.abs(dragY - ev.getY()) > getContainerViewHeight() / 6.0f) {
                     closePhoto(true, false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 } else {
                     if (pickerView.getVisibility() == View.VISIBLE) {
                         toggleActionBar(true, true);

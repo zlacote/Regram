@@ -6356,20 +6356,12 @@ public class MessagesController extends BaseController implements NotificationCe
         } else {
             editor.remove("dialog_botid" + dialogId).remove("dialog_boturl" + dialogId).remove("dialog_botflags" + dialogId);
         }
-<<<<<<< HEAD
         PeerSettingsPrefs.putPaidMessageStars(editor, dialogId, settings.charge_paid_message_stars);
-        if (notificationsPreferences.getInt("dialog_bar_vis3" + dialogId, 0) == 3) {
-||||||| 21f7d109
-        editor.putLong("dialog_bar_paying_" + dialogId, settings.charge_paid_message_stars);
-        if (notificationsPreferences.getInt("dialog_bar_vis3" + dialogId, 0) == 3) {
-=======
-        editor.putLong("dialog_bar_paying_" + dialogId, settings.charge_paid_message_stars);
         // the spam mark outlives a hidden bar: only Not Spam or the server removes it
         final boolean spamMarked = settings.spam && dialogId > 0 && !isDialogSpam(dialogId);
         final boolean spamChanged = putDialogSpam(editor, dialogId, settings.spam);
         // a new spam mark brings a new bar with Not Spam, even if an earlier bar was closed
         if (!spamMarked && notificationsPreferences.getInt("dialog_bar_vis3" + dialogId, 0) == 3) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             editor.apply();
             if (spamChanged) {
                 getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
@@ -8276,21 +8268,13 @@ public class MessagesController extends BaseController implements NotificationCe
 
 
 
-<<<<<<< HEAD
-    public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
+    public ArrayList<TLGen_Dialog> getDialogs(int folderId) {
         if (ExteraConfig.getHideArchiveFolder() && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) != null) {
             removeFolder(1);
         } else if (!ExteraConfig.getHideArchiveFolder() && folderId == 0 && dialogs_dict.get(DialogObject.makeFolderDialogId(1)) == null && (hasArchivedChats || getStoriesController().hasHiddenStories())) {
             checkArchiveFolder();
         }
-        ArrayList<TLRPC.Dialog> dialogs = dialogsByFolder.get(folderId);
-||||||| 21f7d109
-    public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
-        ArrayList<TLRPC.Dialog> dialogs = dialogsByFolder.get(folderId);
-=======
-    public ArrayList<TLGen_Dialog> getDialogs(int folderId) {
         ArrayList<TLGen_Dialog> dialogs = dialogsByFolder.get(folderId);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (dialogs == null) {
             return new ArrayList<>();
         }
@@ -13196,18 +13180,10 @@ public class MessagesController extends BaseController implements NotificationCe
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
-<<<<<<< HEAD
-                    TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+                    TLGen_messages_AffectedMessages res = (TLGen_messages_AffectedMessages) response;
                     if (res != null) {
                         processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                     }
-||||||| 21f7d109
-                    TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-                    processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
-=======
-                    TLGen_messages_AffectedMessages res = (TLGen_messages_AffectedMessages) response;
-                    processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
                 if (newTaskId != 0) {
                     getMessagesStorage().removePendingTask(newTaskId);
@@ -16598,7 +16574,6 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     // must be run from Utilities.stageQueue
-<<<<<<< HEAD
     public void processUpdates(TLRPC.Updates updates, boolean fromQueue) {
         final TLRPC.Updates modifiedUpdates = hooks.executeUpdatesHook(
                 updates.getClass().getSimpleName(),
@@ -16612,15 +16587,8 @@ public class MessagesController extends BaseController implements NotificationCe
         processUpdatesInternal(modifiedUpdates, fromQueue);
     }
 
-    private void processUpdatesInternal(final TLRPC.Updates updates, boolean fromQueue) {
-        if (updates instanceof TLRPC.TL_updates || updates instanceof TLRPC.TL_updatesCombined) {
-||||||| 21f7d109
-    public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {
-        if (updates instanceof TLRPC.TL_updates || updates instanceof TLRPC.TL_updatesCombined) {
-=======
-    public void processUpdates(final TLGen_Updates updates, boolean fromQueue) {
+    private void processUpdatesInternal(final TLGen_Updates updates, boolean fromQueue) {
         if (updates instanceof TLGen_Updates_updates || updates instanceof TLGen_Updates_updatesCombined) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             boolean hasMessageIdUpdates = false;
             for (int i = 0; i < updates.updates.size(); i++) {
                 TLGen_Update update = updates.updates.get(i);
@@ -16643,20 +16611,10 @@ public class MessagesController extends BaseController implements NotificationCe
         boolean needGetDiff = false;
         boolean needReceivedQueue = false;
         boolean updateStatus = false;
-<<<<<<< HEAD
-        if (updates instanceof TLRPC.TL_updateShort) {
-            TLRPC.Update update = updates.update;
-            ArrayList<TLRPC.Update> arr = new ArrayList<>();
-            arr.add(update);
-||||||| 21f7d109
-        if (updates instanceof TLRPC.TL_updateShort) {
-            ArrayList<TLRPC.Update> arr = new ArrayList<>();
-            arr.add(updates.update);
-=======
         if (updates instanceof TLGen_Updates_updateShort) {
+            TLRPC.Update update = updates.update;
             ArrayList<TLGen_Update> arr = new ArrayList<>();
-            arr.add(updates.update);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            arr.add(update);
             processUpdateArray(arr, null, null, false, updates.date);
         } else if (updates instanceof TLGen_Updates_updateShortChatMessage || updates instanceof TLGen_Updates_updateShortMessage) {
             long userId = updates instanceof TLGen_Updates_updateShortChatMessage ? updates.from_id : updates.user_id;
@@ -17274,8 +17232,7 @@ public class MessagesController extends BaseController implements NotificationCe
         long clientUserId = getUserConfig().getClientUserId();
 
         for (int c = 0, size3 = updates.size(); c < size3; c++) {
-<<<<<<< HEAD
-            TLRPC.Update baseUpdate = updates.get(c);
+            TLGen_Update baseUpdate = updates.get(c);
 
             // exteraGram
             TLRPC.Update hookedUpdate = hooks.executeUpdateHook(baseUpdate.getClass().getSimpleName(), currentAccount, baseUpdate);
@@ -17285,11 +17242,6 @@ public class MessagesController extends BaseController implements NotificationCe
             baseUpdate = hookedUpdate;
             // exteraGram
 
-||||||| 21f7d109
-            TLRPC.Update baseUpdate = updates.get(c);
-=======
-            TLGen_Update baseUpdate = updates.get(c);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
                 FileLog.d("process update " + baseUpdate.getName());
             }
@@ -19170,30 +19122,12 @@ public class MessagesController extends BaseController implements NotificationCe
                         getMediaDataController().addNewStickerSet(update.stickerset);
                     } else if (baseUpdate instanceof TLGen_Update_updateSavedGifs) {
                         SharedPreferences.Editor editor2 = emojiPreferences.edit();
-<<<<<<< HEAD
                         editor2.putLong("lastGifLoadTime", 0).apply();
-                    } else if (baseUpdate instanceof TL_update.TL_updateRecentStickers) {
-||||||| 21f7d109
-                        editor2.putLong("lastGifLoadTime", 0).commit();
-                    } else if (baseUpdate instanceof TL_update.TL_updateRecentStickers) {
-=======
-                        editor2.putLong("lastGifLoadTime", 0).commit();
                     } else if (baseUpdate instanceof TLGen_Update_updateRecentStickers) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         SharedPreferences.Editor editor2 = emojiPreferences.edit();
-<<<<<<< HEAD
                         editor2.putLong("lastStickersLoadTime", 0).apply();
-                    } else if (baseUpdate instanceof TL_update.TL_updateDraftMessage) {
-                        TL_update.TL_updateDraftMessage update = (TL_update.TL_updateDraftMessage) baseUpdate;
-||||||| 21f7d109
-                        editor2.putLong("lastStickersLoadTime", 0).commit();
-                    } else if (baseUpdate instanceof TL_update.TL_updateDraftMessage) {
-                        TL_update.TL_updateDraftMessage update = (TL_update.TL_updateDraftMessage) baseUpdate;
-=======
-                        editor2.putLong("lastStickersLoadTime", 0).commit();
                     } else if (baseUpdate instanceof TLGen_Update_updateDraftMessage) {
                         TLGen_Update_updateDraftMessage update = (TLGen_Update_updateDraftMessage) baseUpdate;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         forceDialogsUpdate = true;
                         long did;
                         TLGen_Peer peer = ((TLGen_Update_updateDraftMessage) baseUpdate).peer;
@@ -20573,9 +20507,8 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (response, error) -> {
             ArrayList<MessageObject> result;
             Integer posts_between;
-<<<<<<< HEAD
-            if (response instanceof TLRPC.messages_SponsoredMessages) {
-                TLRPC.messages_SponsoredMessages res = (TLRPC.messages_SponsoredMessages) response;
+            if (response instanceof TLGen_messages_SponsoredMessages) {
+                TLGen_messages_SponsoredMessages res = (TLGen_messages_SponsoredMessages) response;
 
                 if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
                     for (var msg : res.messages) {
@@ -20586,13 +20519,6 @@ public class MessagesController extends BaseController implements NotificationCe
                     res.messages.clear();
                 }
 
-||||||| 21f7d109
-            if (response instanceof TLRPC.messages_SponsoredMessages) {
-                TLRPC.messages_SponsoredMessages res = (TLRPC.messages_SponsoredMessages) response;
-=======
-            if (response instanceof TLGen_messages_SponsoredMessages) {
-                TLGen_messages_SponsoredMessages res = (TLGen_messages_SponsoredMessages) response;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 if (res.messages.isEmpty()) {
                     result = null;
                     posts_between = null;
@@ -21297,22 +21223,10 @@ public class MessagesController extends BaseController implements NotificationCe
             getMessagesStorage().putDialogs(dialogsToPut, 2);
         }
     }
-<<<<<<< HEAD
 
 
-    public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
-        if (chatsDict == null && ApplicationLoader.mainInterfacePaused && dialogsByFolder.size() > 0) { // fix preview load
-||||||| 21f7d109
-    
-    
-    public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
-        if (chatsDict == null && ApplicationLoader.mainInterfacePaused) {
-=======
-    
-    
     public void sortDialogs(LongSparseArray<TLGen_Chat> chatsDict) {
-        if (chatsDict == null && ApplicationLoader.mainInterfacePaused) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        if (chatsDict == null && ApplicationLoader.mainInterfacePaused && dialogsByFolder.size() > 0) { // fix preview load
             return;
         }
         dialogsServerOnly.clear();
@@ -21617,16 +21531,8 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
-<<<<<<< HEAD
-    public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
-        if (reasons.isEmpty() || true) { // because extera not in gp rn
-||||||| 21f7d109
-    public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
-        if (reasons.isEmpty()) {
-=======
     public String getRestrictionReason(ArrayList<TLGen_RestrictionReason> reasons) {
-        if (reasons.isEmpty()) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        if (reasons.isEmpty() || true) { // because extera not in gp rn
             return null;
         }
         for (int a = 0, N = reasons.size(); a < N; a++) {

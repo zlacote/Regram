@@ -1455,19 +1455,9 @@ public class LinkManager {
     }
 
     private boolean handleAiStyle(String slug) {
-<<<<<<< HEAD
         if (TextUtils.isEmpty(slug) || !ExteraConfig.getTelegramAiEditor()) return false;
-        final TL_aicompose.getTone req = new TL_aicompose.getTone();
-        final TL_aicompose.inputAiComposeToneSlug input = new TL_aicompose.inputAiComposeToneSlug();
-||||||| 21f7d109
-        if (TextUtils.isEmpty(slug)) return false;
-        final TL_aicompose.getTone req = new TL_aicompose.getTone();
-        final TL_aicompose.inputAiComposeToneSlug input = new TL_aicompose.inputAiComposeToneSlug();
-=======
-        if (TextUtils.isEmpty(slug)) return false;
         final TLMethod_aicompose_getTone req = new TLMethod_aicompose_getTone();
         final TLGen_InputAiComposeTone_inputAiComposeToneSlug input = new TLGen_InputAiComposeTone_inputAiComposeToneSlug();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         input.slug = slug;
         req.tone = input;
         init();

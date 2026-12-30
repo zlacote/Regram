@@ -600,14 +600,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         restoreWindow();
         setRecordingUiFrameClockActive(false);
         cancelCameraFlipAnimation();
-<<<<<<< HEAD
         zoomSlider.unbindSession();
-||||||| 21f7d109
-        if (zoomResetAnimator != null) zoomResetAnimator.cancel();
-=======
-        if (zoomResetAnimator != null) zoomResetAnimator.cancel();
         if (zoomDialAnimator != null) zoomDialAnimator.cancel();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (session != null && isSendFinishing()) {
             // The output is still being produced: the session keeps finishing on its own and
             // the message is sent from onCompleted, so neither the session nor the upload goes.
@@ -747,17 +741,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         updatePlainRound();
         upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
         activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
-<<<<<<< HEAD
         RoundVideoSession.Builder builder = new RoundVideoSession.Builder(getContext(), textureView)
-                .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
-||||||| 21f7d109
-        session = new RoundVideoSession.Builder(getContext(), textureView)
-                .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
-=======
-        session = new RoundVideoSession.Builder(getContext(), textureView)
                 // the media cache: a sent file is moved from it to the document's place, and clearing the cache reaches what a crash left
                 .setOutputDirectory(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE))
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 .setInitialFacing(SharedSettings.roundVideoLastCamera.get())
                 .setOutputResolution(activeOutputResolution)
                 .setVideoBitrate(SharedSettings.roundVideoVideoBitrate.get())
@@ -1239,19 +1225,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         ((LayoutParams) muteImageView.getLayoutParams()).topMargin = top + newSize / 2 - dp(24);
         if (textureViewSize != newSize) {
             textureViewSize = newSize;
-<<<<<<< HEAD
-            cameraContainer.getLayoutParams().width = newSize + dp(28);
-            cameraContainer.getLayoutParams().height = newSize + dp(28);
-            ((LayoutParams) muteImageView.getLayoutParams()).topMargin = newSize / 2 - dp(24);
-            zoomSlider.setTextureViewSize(newSize);
-||||||| 21f7d109
-            cameraContainer.getLayoutParams().width = newSize + dp(28);
-            cameraContainer.getLayoutParams().height = newSize + dp(28);
-            ((LayoutParams) muteImageView.getLayoutParams()).topMargin = newSize / 2 - dp(24);
-=======
             cameraContainer.getLayoutParams().width = newSize + inset * 2;
             cameraContainer.getLayoutParams().height = newSize + inset * 2;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            zoomSlider.setTextureViewSize(newSize);
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
@@ -2430,14 +2406,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
         @Override
         public void onPreviewReady(long durationMs, long trimStartMs, long trimEndMs) {
-<<<<<<< HEAD
-            progressView.setProgress(durationMs / (float) stateInfo.getMaximumDurationMs());
-||||||| 21f7d109
-            progressView.setProgress(durationMs / 60_000f);
-=======
             previewFrameShown = previewFrameReported = previewTextureUpdated = false;
-            progressView.setProgress(durationMs / 60_000f);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            progressView.setProgress(durationMs / (float) stateInfo.getMaximumDurationMs());
             muted = false;
             muteImageView.setAlpha(0f);
             // A send deferred while pausing finishes right away; the host already left the
@@ -2658,17 +2628,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         session.armFlip();
 >>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (session.setCameraFacing(facing)) {
-<<<<<<< HEAD
-            switchCameraDrawable.setCurrentFrame(0);
-            switchCameraDrawable.start();
+            flipGlyph.spin();
         } else {
             pendingSwitchSnapshot = null;
-||||||| 21f7d109
-            switchCameraDrawable.setCurrentFrame(0);
-            switchCameraDrawable.start();
-=======
-            flipGlyph.spin();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 
@@ -2960,38 +2922,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 return true;
             }
             float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
-<<<<<<< HEAD
             zoomSlider.setCameraXZoomRatio(pinchStartZoomRatio * scale * scale);
-||||||| 21f7d109
-            float maximumZoomRatio = capabilities == null
-                    ? 1f
-                    : capabilities.getMaximumZoomRatio();
-            float requestedZoomRatio = 1f
-                    + Math.max(0f, scale - 1f) / ZOOM_GESTURE_EFFORT;
-            zoomProgress = maximumZoomRatio <= 1f
-                    ? 0f
-                    : clamp(
-                            (requestedZoomRatio - 1f) / (maximumZoomRatio - 1f),
-                            0f,
-                            1f
-                    );
-            session.setZoom(zoomProgress);
-=======
-            float maximumZoomRatio = capabilities == null
-                    ? 1f
-                    : capabilities.getMaximumZoomRatio();
-            float requestedZoomRatio = 1f
-                    + Math.max(0f, scale - 1f) / ZOOM_GESTURE_EFFORT;
-            zoomProgress = maximumZoomRatio <= 1f
-                    ? 0f
-                    : clamp(
-                            (requestedZoomRatio - 1f) / (maximumZoomRatio - 1f),
-                            0f,
-                            1f
-                    );
-            session.setZoom(zoomProgress);
             if (!dualOn) zoomDial.holdDial(1f + zoomProgress * (Math.max(1.01f, maximumZoomRatio) - 1f));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {

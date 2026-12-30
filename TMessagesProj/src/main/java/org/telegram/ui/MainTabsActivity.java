@@ -1659,24 +1659,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             Bundle args = new Bundle();
             args.putBoolean("needPhonebook", true);
             args.putBoolean("needFinishFragment", false);
-<<<<<<< HEAD
             args.putBoolean("hasMainTabs", isBottomTabsEnabled());
             ContactsActivity activity = prepareTabFragment(new ContactsActivity(args));
             activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
             return activity;
         } else if (position == getPositionCallsOrSettings()) {
-            if (getUserConfig().showCallsTab) {
-||||||| 21f7d109
-            args.putBoolean("hasMainTabs", true);
-            return new ContactsActivity(args);
-        } else if (position == POSITION_CALLS_OR_SETTINGS) {
-            if (getUserConfig().showCallsTab) {
-=======
-            args.putBoolean("hasMainTabs", true);
-            return new ContactsActivity(args);
-        } else if (position == POSITION_CALLS_OR_SETTINGS) {
             if (callsTabShown) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 Bundle args = new Bundle();
                 args.putBoolean("needFinishFragment", false);
                 args.putBoolean("hasMainTabs", isBottomTabsEnabled());
@@ -2378,15 +2366,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean accountSwitchHintShown;
 
     private void showAccountChangeHint() {
-<<<<<<< HEAD
-        if (accountSwitchHintShown) return;
+        if (accountSwitchHintShown || UserConfig.getActivatedAccountsCount() < 2) return;
         if (isDrawerAccountPreview()) return;
         if (!isBottomTabsEnabled()) return;
-||||||| 21f7d109
-        if (accountSwitchHintShown) return;
-=======
-        if (accountSwitchHintShown || UserConfig.getActivatedAccountsCount() < 2) return;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {
             AndroidUtilities.runOnUIThread(() -> {

@@ -165,16 +165,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     private final FrameLayout bulletinContainer;
 
     public AIEditorAlert(Context context, Theme.ResourcesProvider resourcesProvider) {
-<<<<<<< HEAD
-        super(context, null, true, false, false, false, ActionBarType.SLIDING, resourcesProvider);
-        fixNavigationBar(getThemedColor(Theme.key_windowBackgroundGray));
-||||||| 21f7d109
-        super(context, null, true, false, false, false, ActionBarType.SLIDING, resourcesProvider);
-=======
         // [AI-ALWAYS] stackFromEnd: the sheet's bottom (Apply row) stays put; content changes (loading -> result, the
         // 50/60dp Always cell) grow / shrink the sheet upward, the item animator moves the top edge smoothly
         super(context, null, true, false, false, true, ActionBarType.SLIDING, resourcesProvider);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        fixNavigationBar(getThemedColor(Theme.key_windowBackgroundGray));
 
         tonesController = MessagesController.getInstance(currentAccount).getTonesController();
         tonesController.load();
@@ -1637,14 +1631,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         final ArrayList<String> recentLanguages = TranslatorUtils.getRecentSendTargetLanguages();
         final ArrayList<TranslateController.Language> allLanguages = TranslateController.getLanguages();
 
-<<<<<<< HEAD
-        if (!followsAppLanguage && !TextUtils.isEmpty(to_lang)) {
-||||||| 21f7d109
-        if (!TextUtils.isEmpty(to_lang)) {
-=======
         final int topRows = list.getChildCount(); // the empty view
-        if (!TextUtils.isEmpty(to_lang)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        if (!followsAppLanguage && !TextUtils.isEmpty(to_lang)) {
             addChecked(o, list, true, TranslateAlert2.capitalFirst(TranslateAlert2.languageName(to_lang)), null);
         }
 <<<<<<< HEAD
@@ -2891,7 +2879,6 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             return this;
         }
 
-<<<<<<< HEAD
         public CreateAiStyleAlert setLocalStyle(
             String title,
             String prompt,
@@ -2954,15 +2941,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             return this;
         }
 
-        private Utilities.Callback<TL_aicompose.AiComposeTone> onToneCreated;
-        public CreateAiStyleAlert setOnToneCreated(Utilities.Callback<TL_aicompose.AiComposeTone> listener) {
-||||||| 21f7d109
-        private Utilities.Callback<TL_aicompose.AiComposeTone> onToneCreated;
-        public CreateAiStyleAlert setOnToneCreated(Utilities.Callback<TL_aicompose.AiComposeTone> listener) {
-=======
         private Utilities.Callback<TLGen_AiComposeTone> onToneCreated;
         public CreateAiStyleAlert setOnToneCreated(Utilities.Callback<TLGen_AiComposeTone> listener) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             this.onToneCreated = listener;
             return this;
         }

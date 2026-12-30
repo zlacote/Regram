@@ -2649,16 +2649,8 @@ public class ContactsController extends BaseController {
         getMessagesController().clearFullUsers();
         SharedPreferences preferences = MessagesController.getMainSettings(currentAccount);
         final SharedPreferences.Editor editor = preferences.edit();
-<<<<<<< HEAD
         editor.putBoolean("needGetStatuses", true).apply();
-        TLRPC.TL_contacts_getStatuses req = new TLRPC.TL_contacts_getStatuses();
-||||||| 21f7d109
-        editor.putBoolean("needGetStatuses", true).commit();
-        TLRPC.TL_contacts_getStatuses req = new TLRPC.TL_contacts_getStatuses();
-=======
-        editor.putBoolean("needGetStatuses", true).commit();
         TLMethod_contacts_getStatuses req = new TLMethod_contacts_getStatuses();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         getConnectionsManager().sendRequest(req, (response, error) -> {
             if (response instanceof Vector) {
                 AndroidUtilities.runOnUIThread(() -> {

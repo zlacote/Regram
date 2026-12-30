@@ -442,7 +442,6 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
 //            req.from_lang = fromLanguage;
 //        }
         req.to_lang = normalizeLanguage(lang);
-<<<<<<< HEAD
 
         String finalLang = lang;
         if (TranslationProviders.isTelegram()) {
@@ -450,13 +449,13 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                 @Override
                 public void onSuccess(TLObject object, TLRPC.TL_error error) {
                     reqId = null;
-                    if (object instanceof TLRPC.TL_messages_translateResult &&
-                            !((TLRPC.TL_messages_translateResult) object).result.isEmpty() &&
-                            ((TLRPC.TL_messages_translateResult) object).result.get(0) != null &&
-                            ((TLRPC.TL_messages_translateResult) object).result.get(0).text != null
+                    if (object instanceof TLGen_messages_TranslatedText &&
+                            !((TLGen_messages_TranslatedText) object).result.isEmpty() &&
+                            ((TLGen_messages_TranslatedText) object).result.get(0) != null &&
+                            ((TLGen_messages_TranslatedText) object).result.get(0).text != null
                     ) {
                         firstTranslation = false;
-                        TLRPC.TL_textWithEntities text = preprocess(textWithEntities, ((TLRPC.TL_messages_translateResult) object).result.get(0));
+                        TLRPC.TL_textWithEntities text = preprocess(textWithEntities, ((TLGen_messages_TranslatedText) object).result.get(0));
                         CharSequence translated = SpannableStringBuilder.valueOf(text.text);
                         MessageObject.addEntitiesToText(translated, text.entities, false, true, false, false);
                         translated = preprocessText(translated);
@@ -472,51 +471,6 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
 
                 @Override
                 public void onFailed() {
-||||||| 21f7d109
-        reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                reqId = null;
-                if (err != null && "TRANSLATIONS_DISABLED_ALT".equalsIgnoreCase(err.text)) {
-                    translateAlt();
-                } else if (res instanceof TLRPC.TL_messages_translateResult &&
-                    !((TLRPC.TL_messages_translateResult) res).result.isEmpty() &&
-                    ((TLRPC.TL_messages_translateResult) res).result.get(0) != null &&
-                    ((TLRPC.TL_messages_translateResult) res).result.get(0).text != null
-                ) {
-                    firstTranslation = false;
-                    TLRPC.TL_textWithEntities text = preprocess(textWithEntities, ((TLRPC.TL_messages_translateResult) res).result.get(0));
-                    CharSequence translated = SpannableStringBuilder.valueOf(text.text);
-                    MessageObject.addEntitiesToText(translated, text.entities, false, true, false, false);
-                    translated = preprocessText(translated);
-                    textView.setText(translated);
-                    adapter.updateMainView(textViewContainer);
-                } else if (firstTranslation) {
-                    dismiss();
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, LocaleController.getString(R.string.TranslationFailedAlert2));
-                } else {
-=======
-        reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                reqId = null;
-                if (err != null && "TRANSLATIONS_DISABLED_ALT".equalsIgnoreCase(err.text)) {
-                    translateAlt();
-                } else if (res instanceof TLGen_messages_TranslatedText &&
-                    !((TLGen_messages_TranslatedText) res).result.isEmpty() &&
-                    ((TLGen_messages_TranslatedText) res).result.get(0) != null &&
-                    ((TLGen_messages_TranslatedText) res).result.get(0).text != null
-                ) {
-                    firstTranslation = false;
-                    TLRPC.TL_textWithEntities text = preprocess(textWithEntities, ((TLGen_messages_TranslatedText) res).result.get(0));
-                    CharSequence translated = SpannableStringBuilder.valueOf(text.text);
-                    MessageObject.addEntitiesToText(translated, text.entities, false, true, false, false);
-                    translated = preprocessText(translated);
-                    textView.setText(translated);
-                    adapter.updateMainView(textViewContainer);
-                } else if (firstTranslation) {
-                    dismiss();
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, LocaleController.getString(R.string.TranslationFailedAlert2));
-                } else {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createErrorBulletin(LocaleController.getString(R.string.TranslationFailedAlert2)).show();
                     headerView.toLanguageTextView.setText(languageName(finalLang));
                     adapter.updateMainView(textViewContainer);

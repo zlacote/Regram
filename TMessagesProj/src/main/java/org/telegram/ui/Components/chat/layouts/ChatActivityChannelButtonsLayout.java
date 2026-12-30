@@ -279,13 +279,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
             if (holder == null) {
                 continue;
             }
-<<<<<<< HEAD
-            paddingLeft += holder.visibilityAnimator.getValue() ? dp(48 + 10) : 0;
-||||||| 21f7d109
-            paddingLeft += holder.visibilityAnimator.getValue() ? dp(44 + 10) : 0;
-=======
-            paddingLeft += Math.round(holder.visibilityAnimator.getFloatValue() * dp(44 + 10)); // [CHANNEL-BAR]
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            paddingLeft += Math.round(holder.visibilityAnimator.getFloatValue() * dp(48 + 10)); // [CHANNEL-BAR]
         }
 
         for (final int buttonId : buttonsOrderRight) {
@@ -293,13 +287,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
             if (holder == null) {
                 continue;
             }
-<<<<<<< HEAD
-            paddingRight += holder.visibilityAnimator.getValue() ? dp(48 + 10) : 0;
-||||||| 21f7d109
-            paddingRight += holder.visibilityAnimator.getValue() ? dp(44 + 10) : 0;
-=======
-            paddingRight += Math.round(holder.visibilityAnimator.getFloatValue() * dp(44 + 10));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            paddingRight += Math.round(holder.visibilityAnimator.getFloatValue() * dp(48 + 10));
         }
 
         final MarginLayoutParams lp = (MarginLayoutParams) container.getLayoutParams();

@@ -861,16 +861,8 @@ class ChatMessagePoll {
             }
         }
 
-<<<<<<< HEAD
-        final TLRPC.PollResults results = media.results;
-        final boolean canViewHiddenResultsWithoutVote = !cell.pollResultsPreview && !cell.pollVoted && !cell.pollClosed && hasResults && results != null && results.total_voters != 0 && media.poll.creator; //pollHideResults;
-||||||| 21f7d109
-        final TLRPC.PollResults results = media.results;
-        final boolean canViewHiddenResultsWithoutVote = !cell.pollVoted && !cell.pollClosed && hasResults && results != null && results.total_voters != 0 && media.poll.creator; //pollHideResults;
-=======
         final TLGen_PollResults results = media.results;
-        final boolean canViewHiddenResultsWithoutVote = !cell.pollVoted && !cell.pollClosed && hasResults && results != null && results.total_voters != 0 && media.poll.creator; //pollHideResults;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        final boolean canViewHiddenResultsWithoutVote = !cell.pollResultsPreview && !cell.pollVoted && !cell.pollClosed && hasResults && results != null && results.total_voters != 0 && media.poll.creator; //pollHideResults;
         final boolean canVote = !cell.pollVoted && !cell.pollClosed && !hasVoteRestrictions;
         final boolean isAnonymousPoll = !media.poll.public_voters;
 

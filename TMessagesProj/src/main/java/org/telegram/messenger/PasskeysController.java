@@ -111,19 +111,9 @@ public class PasskeysController {
                             req2.credential.raw_id = json.getString("rawId");
 
                             final JSONObject response = json.getJSONObject("response");
-<<<<<<< HEAD
-                            final TL_account.inputPasskeyResponseRegister passkeyResponse = new TL_account.inputPasskeyResponseRegister();
-                            passkeyResponse.client_data = new TLRPC.TL_dataJSON();
-                            passkeyResponse.client_data.data = clientDataJSON;
-||||||| 21f7d109
-                            final TL_account.inputPasskeyResponseRegister passkeyResponse = new TL_account.inputPasskeyResponseRegister();
-                            passkeyResponse.client_data = new TLRPC.TL_dataJSON();
-                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
-=======
                             final TLGen_InputPasskeyResponse_inputPasskeyResponseRegister passkeyResponse = new TLGen_InputPasskeyResponse_inputPasskeyResponseRegister();
                             passkeyResponse.client_data = new TLGen_DataJSON();
-                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            passkeyResponse.client_data.data = clientDataJSON;
                             passkeyResponse.attestation_object = Base64.decode(response.getString("attestationObject"), Base64.URL_SAFE);
 
                             FileLog.d("AAGUID: " + bytesToHex(Arrays.copyOfRange(passkeyResponse.attestation_object, 67, 67 + 16)));
@@ -174,19 +164,9 @@ public class PasskeysController {
         final boolean[] cancelled = new boolean[1];
         final Runnable[] cancel = new Runnable[1];
 
-<<<<<<< HEAD
-        final TL_account.initPasskeyLogin req = new TL_account.initPasskeyLogin();
+        final TLMethod_auth_initPasskeyLogin req = new TLMethod_auth_initPasskeyLogin();
         req.api_id = BuildVars.getExteraAppId();
         req.api_hash = BuildVars.getExteraAppHash();
-||||||| 21f7d109
-        final TL_account.initPasskeyLogin req = new TL_account.initPasskeyLogin();
-        req.api_id = BuildVars.APP_ID;
-        req.api_hash = BuildVars.APP_HASH;
-=======
-        final TLMethod_auth_initPasskeyLogin req = new TLMethod_auth_initPasskeyLogin();
-        req.api_id = BuildVars.APP_ID;
-        req.api_hash = BuildVars.APP_HASH;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         final int requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
             if (cancelled[0]) return;
             if (err != null) {
@@ -240,19 +220,9 @@ public class PasskeysController {
                             req2.credential.raw_id = json.getString("rawId");
 
                             final JSONObject response = json.getJSONObject("response");
-<<<<<<< HEAD
-                            final TL_account.inputPasskeyResponseLogin passkeyResponse = new TL_account.inputPasskeyResponseLogin();
-                            passkeyResponse.client_data = new TLRPC.TL_dataJSON();
-                            passkeyResponse.client_data.data = clientDataJSON;
-||||||| 21f7d109
-                            final TL_account.inputPasskeyResponseLogin passkeyResponse = new TL_account.inputPasskeyResponseLogin();
-                            passkeyResponse.client_data = new TLRPC.TL_dataJSON();
-                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
-=======
                             final TLGen_InputPasskeyResponse_inputPasskeyResponseLogin passkeyResponse = new TLGen_InputPasskeyResponse_inputPasskeyResponseLogin();
                             passkeyResponse.client_data = new TLGen_DataJSON();
-                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            passkeyResponse.client_data.data = clientDataJSON;
 
                             passkeyResponse.authenticator_data = Base64.decode(response.getString("authenticatorData"), Base64.URL_SAFE);
                             passkeyResponse.signature = Base64.decode(response.getString("signature"), Base64.URL_SAFE);

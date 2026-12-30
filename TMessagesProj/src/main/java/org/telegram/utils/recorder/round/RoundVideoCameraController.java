@@ -2046,15 +2046,9 @@ final class RoundVideoCameraController extends RoundVideoCamera {
             if (contains(aeModes, CaptureRequest.CONTROL_AE_MODE_ON)) {
                 builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
             }
-<<<<<<< HEAD
-            builder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF);
-            RoundVideoCamera2Helper.applyInitialZoom(builder, selection.characteristics);
-||||||| 21f7d109
-            builder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF);
-=======
             builder.set(CaptureRequest.FLASH_MODE, standbyTorchEnabled && selection == warmCameraSelection
                     && isStandbyTorchAvailable() ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            RoundVideoCamera2Helper.applyInitialZoom(builder, selection.characteristics);
         }
         requestGeneration++;
         builder.setTag(requestGeneration);

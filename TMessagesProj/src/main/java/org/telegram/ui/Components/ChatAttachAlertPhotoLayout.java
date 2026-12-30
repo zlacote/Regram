@@ -929,19 +929,12 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         gridView.setFastScrollVisible(true);
         gridView.getFastScroll().setAlpha(0f);
         gridView.getFastScroll().usePadding = false;
-<<<<<<< HEAD
-        gridView.getFastScroll().topOffset = ActionBar.getCurrentActionBarHeight(); // + AndroidUtilities.statusBarHeight;
-        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, this.needCamera));
-||||||| 21f7d109
-        gridView.getFastScroll().topOffset = ActionBar.getCurrentActionBarHeight(); // + AndroidUtilities.statusBarHeight;
-        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera));
-=======
         // its handle sticks out at the edge, cut by the screen in portrait: the sheet's edge cuts it the same way where
         // the sheet is narrower than the screen (landscape, tablets)
         gridView.getFastScroll().setOutlineProvider(ViewOutlineProvider.BOUNDS);
         gridView.getFastScroll().setClipToOutline(true);
         gridView.getFastScroll().topOffset = parentAlert.getHeaderRowHeight(); // + parentAlert.getSafeInsetTop();
-        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera));
+        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, this.needCamera));
         gridView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
             @Override
             public void onChildViewAttachedToWindow(@NonNull View view) {
@@ -963,7 +956,6 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         // first: under everything the grid draws
         gridView.addItemDecoration(new GridBackgroundDecoration());
         gridView.addItemDecoration(new GridSpacingDecoration(gridSpacing));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         gridView.addItemDecoration(cameraViewItemDecoration = new CameraViewItemDecoration(gridView));
         adapter.createCache();
         gridView.setClipToPadding(false);
@@ -1056,15 +1048,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             }
         });
         gridView.setLayoutManager(layoutManager);
-<<<<<<< HEAD
         gridView.setInstantClick(true);
-        gridView.setOnItemClickListener((view, position, x, y) -> {
-||||||| 21f7d109
-        gridView.setOnItemClickListener((view, position, x, y) -> {
-=======
         gridView.setOnItemClickListener(gridItemClickListener = (view, position, x, y) -> {
             final int originalPosition = position;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             if (!mediaEnabled || parentAlert.destroyed) {
                 return;
             }
@@ -6103,16 +6089,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         }
 
         private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IBlur3Hash builder, @Nullable RectF position) {
-<<<<<<< HEAD
-            if (cameraAnimationInProgress || cameraOpened || !adapter.hasCamera || noCameraPermissions || noGalleryPermissions || ExteraConfig.getHideCameraTile()) {
-||||||| 21f7d109
-            if (cameraAnimationInProgress || cameraOpened || !adapter.hasCamera || noCameraPermissions || noGalleryPermissions) {
-=======
             // while the camera's own view moves between the cell and the screen, the capture keeps the cell's stand-in:
             // the part of the cell under a fade is never a hole (the screen shows the camera's view, cut at the fades);
             // both ways: cameraOpened is already set for the whole open animation
             final boolean standIn = cameraAnimationInProgress && c != null && position != null;
-            if (!standIn && (cameraAnimationInProgress || cameraOpened) || !adapter.hasCamera || noCameraPermissions || noGalleryPermissions) {
+            if (!standIn && (cameraAnimationInProgress || cameraOpened) || !adapter.hasCamera || noCameraPermissions || noGalleryPermissions || ExteraConfig.getHideCameraTile()) {
                 if (builder != null) {
                     builder.unsupported();
                 }
@@ -6121,7 +6102,6 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
 
             if (isZooming()) {
                 // the grid draws the tile with its cells (see drawZoomedTile)
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 if (builder != null) {
                     builder.unsupported();
                 }

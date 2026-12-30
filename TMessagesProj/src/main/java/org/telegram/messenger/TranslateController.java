@@ -1355,7 +1355,6 @@ public class TranslateController extends BaseController {
                     }
                 }
 
-<<<<<<< HEAD
                 if (TranslatorUtils.isAlternativeProvider()) {
                     ChatTranslationBridge.translateMessages(
                         dialogId, isTranscription,
@@ -1366,12 +1365,7 @@ public class TranslateController extends BaseController {
                     return;
                 }
 
-                final String method = getMessagesController().translationsAutoEnabled;
-||||||| 21f7d109
-                final String method = getMessagesController().translationsAutoEnabled;
-=======
                 final String method = getMessagesController().config.translationsAutoEnabled.get();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 if ("alternative".equals(method) || "system".equals(method)) {
                     final String toLanguage = pendingTranslation1.language;
                     for (int i = 0; i < pendingTranslation1.messageIds.size(); ++i) {
@@ -1728,88 +1722,8 @@ public class TranslateController extends BaseController {
                         ids = pendingTranslation1.messageIds;
                         callbacks = pendingTranslation1.callbacks;
                     }
-<<<<<<< HEAD
-                    if (res instanceof TLRPC.TL_messages_translateResult) {
-                        applyPollTranslations(pendingTranslation1, ((TLRPC.TL_messages_translateResult) res).result);
-||||||| 21f7d109
-                    if (res instanceof TLRPC.TL_messages_translateResult) {
-                        final ArrayList<TLRPC.TL_textWithEntities> translated = ((TLRPC.TL_messages_translateResult) res).result;
-                        final ArrayList<PollText> result = new ArrayList<>();
-                        int i = 0;
-                        for (Pair<PollText, PollText> pair : texts) {
-                            final PollText src = pair.first;
-                            final PollText alreadyTranslated = pair.second;
-
-                            final PollText dst = new PollText();
-                            if (alreadyTranslated != null && alreadyTranslated.question != null) {
-                                dst.question = alreadyTranslated.question;
-                            } else if (src.question != null) {
-                                final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                dst.question = TranslateAlert2.preprocess(src.question, text);
-                            }
-                            if (src.answers.size() != (alreadyTranslated == null ? 0 : alreadyTranslated.answers.size())) {
-                                for (TLRPC.PollAnswer answer : src.answers) {
-                                    final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                    TLRPC.PollAnswer dstAnswer = new TLRPC.TL_pollAnswer();
-                                    dstAnswer.text = text;
-                                    dstAnswer.option = answer.option;
-                                    dst.answers.add(dstAnswer);
-                                }
-                            } else if (alreadyTranslated != null) {
-                                dst.answers = alreadyTranslated.answers;
-                            }
-                            if (alreadyTranslated != null && alreadyTranslated.solution != null) {
-                                dst.solution = alreadyTranslated.solution;
-                            } else if (src.solution != null) {
-                                final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                dst.solution = TranslateAlert2.preprocess(src.solution, text);
-                            }
-                            result.add(dst);
-                        }
-                        final int count = Math.min(callbacks.size(), result.size());
-                        for (int j = 0; j < count; ++j) {
-                            callbacks.get(j).run(ids.get(j), result.get(j), pendingTranslation1.language);
-                        }
-=======
                     if (res instanceof TLGen_messages_TranslatedText) {
-                        final ArrayList<TLRPC.TL_textWithEntities> translated = ((TLGen_messages_TranslatedText) res).result;
-                        final ArrayList<PollText> result = new ArrayList<>();
-                        int i = 0;
-                        for (Pair<PollText, PollText> pair : texts) {
-                            final PollText src = pair.first;
-                            final PollText alreadyTranslated = pair.second;
-
-                            final PollText dst = new PollText();
-                            if (alreadyTranslated != null && alreadyTranslated.question != null) {
-                                dst.question = alreadyTranslated.question;
-                            } else if (src.question != null) {
-                                final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                dst.question = TranslateAlert2.preprocess(src.question, text);
-                            }
-                            if (src.answers.size() != (alreadyTranslated == null ? 0 : alreadyTranslated.answers.size())) {
-                                for (TLRPC.PollAnswer answer : src.answers) {
-                                    final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                    TLRPC.PollAnswer dstAnswer = new TLRPC.TL_pollAnswer();
-                                    dstAnswer.text = text;
-                                    dstAnswer.option = answer.option;
-                                    dst.answers.add(dstAnswer);
-                                }
-                            } else if (alreadyTranslated != null) {
-                                dst.answers = alreadyTranslated.answers;
-                            }
-                            if (alreadyTranslated != null && alreadyTranslated.solution != null) {
-                                dst.solution = alreadyTranslated.solution;
-                            } else if (src.solution != null) {
-                                final TLRPC.TL_textWithEntities text = i >= translated.size() ? new TLRPC.TL_textWithEntities() : translated.get(i++);
-                                dst.solution = TranslateAlert2.preprocess(src.solution, text);
-                            }
-                            result.add(dst);
-                        }
-                        final int count = Math.min(callbacks.size(), result.size());
-                        for (int j = 0; j < count; ++j) {
-                            callbacks.get(j).run(ids.get(j), result.get(j), pendingTranslation1.language);
-                        }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        applyPollTranslations(pendingTranslation1, ((TLGen_messages_TranslatedText) res).result);
                     } else if (err != null && "TO_LANG_INVALID".equals(err.text)) {
                         toggleTranslatingDialog(dialogId, false);
                         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, getString(R.string.TranslationFailedAlert2));

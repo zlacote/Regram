@@ -2124,16 +2124,8 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                     FrameLayout frameLayout = new FrameLayout(getContext());
                     ThemeBind.fillBackground(frameLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundGray), resourcesProvider);
                     BackupImageView backupImageView = new BackupImageView(getContext());
-<<<<<<< HEAD
                     backupImageView.setRoundRadius(ExteraConfig.getAvatarCorners(28));
-                    TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
-||||||| 21f7d109
-                    backupImageView.setRoundRadius(AndroidUtilities.dp(14));
-                    TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
-=======
-                    backupImageView.setRoundRadius(AndroidUtilities.dp(14));
                     TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     AvatarDrawable avatarDrawable = new AvatarDrawable();
                     avatarDrawable.setInfo(currentAccount, chat);
                     backupImageView.setForUserOrChat(chat, avatarDrawable);

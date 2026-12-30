@@ -377,17 +377,11 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
                 }
                 activeAnimations--;
                 if (activeAnimations == 0) {
-<<<<<<< HEAD
                     if (settleViaTreeDispatch) {
                         ViewCompat.requestApplyInsets(animatedInsetsProviderTarget);
                     } else {
-                        setInsets(WindowAnimatedInsetsProvider.calculateWindowInsets(animatedInsetsProviderTarget), false);
+                        setInsets(useLastInsetsOnAnimationEnd ? lastInsets : WindowAnimatedInsetsProvider.calculateWindowInsets(animatedInsetsProviderTarget), false);
                     }
-||||||| 21f7d109
-                    setInsets(WindowAnimatedInsetsProvider.calculateWindowInsets(animatedInsetsProviderTarget), false);
-=======
-                    setInsets(useLastInsetsOnAnimationEnd ? lastInsets : WindowAnimatedInsetsProvider.calculateWindowInsets(animatedInsetsProviderTarget), false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 }
             });
         }

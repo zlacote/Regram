@@ -65,18 +65,10 @@ public class MessagePreviewParams {
         public LongSparseArray<MessageObject.GroupedMessages> groupedMessagesMap = new LongSparseArray<>();
         public ArrayList<MessageObject> messages;
         public ArrayList<MessageObject> previewMessages = new ArrayList<>();
-<<<<<<< HEAD
         private final HashSet<SelectionKey> messageKeys = new HashSet<>();
         private final HashSet<SelectionKey> selectedIds = new HashSet<>();
         private final IdentityHashMap<MessageObject, SelectionKey> previewSelectionKeys = new IdentityHashMap<>();
-        public ArrayList<TLRPC.PollAnswerVoters> pollChosenAnswers = new ArrayList<>();
-||||||| 21f7d109
-        public SparseBooleanArray selectedIds = new SparseBooleanArray();
-        public ArrayList<TLRPC.PollAnswerVoters> pollChosenAnswers = new ArrayList<>();
-=======
-        public SparseBooleanArray selectedIds = new SparseBooleanArray();
         public ArrayList<TLGen_PollAnswerVoters> pollChosenAnswers = new ArrayList<>();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         public boolean hasSpoilers;
         public boolean hasText;
 

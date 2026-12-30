@@ -3170,16 +3170,8 @@ public class LocaleController {
         }
     }
 
-<<<<<<< HEAD
-    public static String formatUserStatus(int currentAccount, TLRPC.User user) {
-        return formatUserStatus(currentAccount, user, null, null, new boolean[1]);
-||||||| 21f7d109
-    public static String formatUserStatus(int currentAccount, TLRPC.User user) {
-        return formatUserStatus(currentAccount, user, null);
-=======
     public static String formatUserStatus(int currentAccount, TLGen_User user) {
-        return formatUserStatus(currentAccount, user, null);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        return formatUserStatus(currentAccount, user, null, null, new boolean[1]);
     }
 
     public static String formatJoined(long date) {
@@ -3229,17 +3221,11 @@ public class LocaleController {
         return formatUserStatus(currentAccount, user, isOnline, null);
     }
 
-<<<<<<< HEAD
-    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {
+    public static String formatUserStatus(int currentAccount, TLGen_User user, boolean[] isOnline, boolean[] madeShorter) {
         return formatUserStatus(currentAccount, user, isOnline, madeShorter, null);
     }
 
     public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter, boolean[] relative) {
-||||||| 21f7d109
-    public static String formatUserStatus(int currentAccount, TLRPC.User user, boolean[] isOnline, boolean[] madeShorter) {
-=======
-    public static String formatUserStatus(int currentAccount, TLGen_User user, boolean[] isOnline, boolean[] madeShorter) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (user != null && user.status != null && user.status.expires == 0) {
             if (user.status instanceof TLGen_UserStatus_userStatusRecently) {
                 user.status.expires = user.status.by_me ? -1000 : -100;

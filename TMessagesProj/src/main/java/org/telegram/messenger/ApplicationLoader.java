@@ -865,21 +865,13 @@ public class ApplicationLoader extends Application implements Provider {
         return true;
     }
 
-<<<<<<< HEAD
-    public boolean showUpdateAppPopup(Activity activity, TLRPC.TL_help_appUpdate update, int account) {
+    public boolean showUpdateAppPopup(Activity activity, TLGen_help_AppUpdate_appUpdate update, int account) {
         try {
             (new UpdateAppAlertDialog(activity, update, account)).show();
         } catch (Exception e) {
             FileLog.e(e);
         }
         return true;
-||||||| 21f7d109
-    public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
-        return false;
-=======
-    public boolean showUpdateAppPopup(Context context, TLGen_help_AppUpdate_appUpdate update, int account) {
-        return false;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public boolean showCustomUpdateAppPopup(Context context, BetaUpdate update, int account) {

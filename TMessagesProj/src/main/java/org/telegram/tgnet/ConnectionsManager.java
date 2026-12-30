@@ -457,14 +457,8 @@ public class ConnectionsManager extends BaseController {
                 startRequestTime = System.currentTimeMillis();
             }
             long finalStartRequestTime = startRequestTime;
-<<<<<<< HEAD
             TLObject finalObject = object;
-            listen(requestToken, (response, errorCode, errorText, networkType, timestamp, requestMsgId, dcId) -> {
-||||||| 21f7d109
-            listen(requestToken, (response, errorCode, errorText, networkType, timestamp, requestMsgId, dcId) -> {
-=======
             listen(requestToken, object, finalStartRequestTime, (response, errorCode, errorText, networkType, timestamp, requestMsgId, dcId) -> {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 try {
                     TLObject resp = null;
                     TLRPC.TL_error error = null;
@@ -480,13 +474,7 @@ public class ConnectionsManager extends BaseController {
                             return;
                         }
                         try {
-<<<<<<< HEAD
-                            resp = finalObject.deserializeResponse(buff, magic, true);
-||||||| 21f7d109
-                            resp = object.deserializeResponse(buff, magic, true);
-=======
-                            resp = object.deserializeResponseT(buff, magic, true);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                            resp = finalObject.deserializeResponseT(buff, magic, true);
                         } catch (Exception e2) {
                             if (BuildVars.DEBUG_PRIVATE_VERSION) {
                                 throw e2;
@@ -523,23 +511,15 @@ public class ConnectionsManager extends BaseController {
                         FileLog.d("java received " + resp + (error != null ? " error = " + error : "") + " messageId = 0x" + Long.toHexString(requestMsgId));
                         FileLog.dumpResponseAndRequest(currentAccount, finalObject, resp, error, requestMsgId, finalStartRequestTime, requestToken);
                     }
-<<<<<<< HEAD
                     SensitivePaymentForms.remember(currentAccount, paymentRequest, resp);
                     PluginsHooks.PostRequestResult postHookResult = hooks.executePostRequestHook(requestName, currentAccount, resp, error);
                     final TLObject finalResponse = postHookResult.getResponse();
                     final TLRPC.TL_error finalError = postHookResult.getError();
-||||||| 21f7d109
-                    final TLObject finalResponse = resp;
-                    final TLRPC.TL_error finalError = error;
-=======
-                    final TLObject finalResponse = resp;
-                    final TLRPC.TL_error finalError = error;
                     if (error != null && SimBindController.ERROR_REQUIRED.equals(error.text)) {
                         SimBindController.getInstance(currentAccount).onRequiredError();
                     } else if (error != null && SimBindController.ERROR_LIMITED.equals(error.text)) {
                         SimBindController.getInstance(currentAccount).onLimitedError();
                     }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     Utilities.stageQueue.postRunnable(() -> {
                         if (onComplete != null) {
                             onComplete.run(finalResponse, finalError);

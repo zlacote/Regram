@@ -1687,17 +1687,11 @@ public class EmojiView extends FrameLayout implements
 
     private final GlassEngine glassEngine = new GlassEngine();
 
-<<<<<<< HEAD
-    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLRPC.ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign) {
+    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLGen_ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign) {
         this(fragment, needAnimatedEmoji, needStickers, needGif, context, needSearch, chatFull, parentView, shouldDrawBackground, resourcesProvider, frozenAtStart, glassDesign, false);
     }
 
     public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLRPC.ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign, boolean allowNonPremiumEmojis) {
-||||||| 21f7d109
-    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLRPC.ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign) {
-=======
-    public EmojiView(BaseFragment fragment, boolean needAnimatedEmoji, boolean needStickers, boolean needGif, final Context context, boolean needSearch, final TLGen_ChatFull chatFull, ViewGroup parentView, boolean shouldDrawBackground, Theme.ResourcesProvider resourcesProvider, boolean frozenAtStart, boolean glassDesign) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         super(context);
         this.shouldDrawBackground = shouldDrawBackground;
         this.fragment = fragment;
@@ -5693,16 +5687,8 @@ public class EmojiView extends FrameLayout implements
 
         if (info != null) {
             long hiddenStickerSetId = MessagesController.getEmojiSettings(currentAccount).getLong("group_hide_stickers_" + info.id, -1);
-<<<<<<< HEAD
-            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(info.id);
-            if (info.stickerset == null || !ChatObject.hasAdminRights(chat)) {
-||||||| 21f7d109
-            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(info.id);
-            if (chat == null || info.stickerset == null || !ChatObject.hasAdminRights(chat)) {
-=======
             TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(info.id);
-            if (chat == null || info.stickerset == null || !ChatObject.hasAdminRights(chat)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            if (info.stickerset == null || !ChatObject.hasAdminRights(chat)) {
                 groupStickersHidden = hiddenStickerSetId != -1;
             } else if (info.stickerset != null) {
                 groupStickersHidden = hiddenStickerSetId == info.stickerset.id;

@@ -284,15 +284,7 @@ public class SharedConfig {
     public static boolean adaptableColorInBrowser = true;
     public static boolean onlyLocalInstantView = false;
     public static boolean directShare = true;
-<<<<<<< HEAD
     public static boolean inAppCamera = true;
-    public static boolean roundCamera16to9 = true;
-||||||| 21f7d109
-    public static boolean inappCamera = true;
-    public static boolean roundCamera16to9 = true;
-=======
-    public static boolean inappCamera = true;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public static boolean noSoundHintShowed = false;
     public static boolean streamMedia = true;
     public static boolean streamAllVideo = false;
@@ -622,15 +614,7 @@ public class SharedConfig {
             streamMedia = preferences.getBoolean("streamMedia", true);
             saveStreamMedia = preferences.getBoolean("saveStreamMedia", true);
             pauseMusicOnRecord = preferences.getBoolean("pauseMusicOnRecord", true);
-<<<<<<< HEAD
             pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", true);
-            // compact mode is still in development: private beta only
-||||||| 21f7d109
-            pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", false);
-            // compact mode is still in development: private beta only
-=======
-            pauseMusicOnMedia = preferences.getBoolean("pauseMusicOnMedia", false);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             compactMode = preferences.getBoolean("compactMode", false);
             forceDisableTabletMode = preferences.getBoolean("forceDisableTabletMode", false);
             streamAllVideo = preferences.getBoolean("streamAllVideo", BuildVars.DEBUG_VERSION);

@@ -861,17 +861,9 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
                 // the grid fills the square while the picture is scaled (see coversOpaquely)
                 scaleX.addUpdateListener(a -> invalidateGrid());
                 animator.playTogether(
-<<<<<<< HEAD
-                        ObjectAnimator.ofFloat(container, View.SCALE_X, checked ? 0.787f : 1.0f),
+                        scaleX,
                         ObjectAnimator.ofFloat(container, View.SCALE_Y, checked ? 0.787f : 1.0f),
                         radiusAnim);
-||||||| 21f7d109
-                        ObjectAnimator.ofFloat(container, View.SCALE_X, checked ? 0.787f : 1.0f),
-                        ObjectAnimator.ofFloat(container, View.SCALE_Y, checked ? 0.787f : 1.0f));
-=======
-                        scaleX,
-                        ObjectAnimator.ofFloat(container, View.SCALE_Y, checked ? 0.787f : 1.0f));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 animator.setDuration(200);
                 animator.addListener(new AnimatorListenerAdapter() {
                     @Override

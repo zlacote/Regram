@@ -693,13 +693,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         title = DialogObject.setDialogPhotoTitle(userCell.getImageView(), object);
                     }
                     userCell.dialogFileEntities = dialogFileEntities;
-<<<<<<< HEAD
-                    userCell.getImageView().setRoundRadius(ExteraConfig.getAvatarCorners(38, false, object instanceof TLRPC.Chat && ((TLRPC.Chat) object).forum));
-||||||| 21f7d109
-                    userCell.getImageView().setRoundRadius(dp(object instanceof TLRPC.Chat && ((TLRPC.Chat) object).forum ? 12 : 19));
-=======
-                    userCell.getImageView().setRoundRadius(dp(object instanceof TLGen_Chat && ((TLGen_Chat) object).forum ? 12 : 19));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                    userCell.getImageView().setRoundRadius(ExteraConfig.getAvatarCorners(38, false, object instanceof TLGen_Chat && ((TLGen_Chat) object).forum));
                     userCell.setTextAndValue(title, AndroidUtilities.formatFileSize(dialogFileEntities.totalSize), position < getItemCount() - 1);
                     userCell.setChecked(cacheModel.isSelected(dialogFileEntities.dialogId), animated);
                     break;

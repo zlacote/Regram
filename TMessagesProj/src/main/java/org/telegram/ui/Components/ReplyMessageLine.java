@@ -385,39 +385,21 @@ public class ReplyMessageLine {
                 }
             } else if (messageObject.isFromChannel() && currentChat != null) {
                 if (currentChat.signature_profiles) {
-<<<<<<< HEAD
                     TLObject author = messageObject.getFromPeerObject();
                     if (author instanceof TLRPC.User) {
-                        TLRPC.User user = (TLRPC.User) author;
+                        TLGen_User user = (TLRPC.User) author;
                         if (!(messageObject.isOutOwner() || type == TYPE_CODE) && user.color instanceof TLRPC.TL_peerColorCollectible) {
                             return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) user.color, resourcesProvider);
                         }
-||||||| 21f7d109
-                    long did = messageObject.getFromChatId();
-                    if (did >= 0) {
-                        TLRPC.User user = MessagesController.getInstance(messageObject.currentAccount).getUser(did);
-=======
-                    long did = messageObject.getFromChatId();
-                    if (did >= 0) {
-                        TLGen_User user = MessagesController.getInstance(messageObject.currentAccount).getUser(did);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         colorId = UserObject.getColorId(user);
                         if (type == TYPE_LINK) {
                             emojiDocumentId = UserObject.getEmojiId(user);
                         }
-<<<<<<< HEAD
                     } else if (author instanceof TLRPC.Chat) {
-                        TLRPC.Chat chat = (TLRPC.Chat) author;
+                        TLGen_Chat chat = (TLRPC.Chat) author;
                         if (!(messageObject.isOutOwner() || type == TYPE_CODE) && chat.color instanceof TLRPC.TL_peerColorCollectible) {
                             return resolveCollectionColor(messageObject, (TLRPC.TL_peerColorCollectible) chat.color, resourcesProvider);
                         }
-||||||| 21f7d109
-                    } else {
-                        TLRPC.Chat chat = MessagesController.getInstance(messageObject.currentAccount).getChat(-did);
-=======
-                    } else {
-                        TLGen_Chat chat = MessagesController.getInstance(messageObject.currentAccount).getChat(-did);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         colorId = ChatObject.getColorId(chat);
                         if (type == TYPE_LINK) {
                             emojiDocumentId = ChatObject.getEmojiId(chat);

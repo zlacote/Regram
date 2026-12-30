@@ -169,18 +169,10 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
 
     @Override
     public boolean onFragmentCreate() {
-<<<<<<< HEAD
         if (type == TYPE_DO_NOT_TRANSLATE) {
-            firstSelectedLanguages = getRestrictedLanguages();
-            selectedLanguages = getRestrictedLanguages();
+            firstSelectedLanguages = customLanguages != null ? new HashSet<>(customLanguages) : getRestrictedLanguages();
+            selectedLanguages = customLanguages != null ? customLanguages : getRestrictedLanguages();
         }
-||||||| 21f7d109
-        firstSelectedLanguages = getRestrictedLanguages();
-        selectedLanguages = getRestrictedLanguages();
-=======
-        firstSelectedLanguages = customLanguages != null ? new HashSet<>(customLanguages) : getRestrictedLanguages();
-        selectedLanguages = customLanguages != null ? customLanguages : getRestrictedLanguages();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         fillLanguages();
         LocaleController.getInstance().loadRemoteLanguages(currentAccount);
@@ -353,15 +345,9 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
                 } else {
                     selectedLanguages.add(normalizedLangCode);
                 }
-<<<<<<< HEAD
-                if (selectedLanguages.size() == 1 && selectedLanguages.contains(defaultRestrictedLanguage)) {
-||||||| 21f7d109
-                if (selectedLanguages.size() == 1 && selectedLanguages.contains(currentLocaleInfo.pluralLangCode)) {
-=======
                 if (customLanguages != null) {
                     if (onCustomChanged != null) onCustomChanged.run(new HashSet<>(selectedLanguages));
-                } else if (selectedLanguages.size() == 1 && selectedLanguages.contains(currentLocaleInfo.pluralLangCode)) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                } else if (selectedLanguages.size() == 1 && selectedLanguages.contains(defaultRestrictedLanguage)) {
                     updateRestrictedLanguages(null, null);
                 } else {
                     updateRestrictedLanguages(selectedLanguages, true);

@@ -406,15 +406,9 @@ public class GiftMessageBottomSheet extends BottomSheet {
         writeButton.setCircleSize(dp(38), dp(38));
         writeButton.setCirclePadding(dp(6), dp(8));
         writeButton.newCounterPos = true;
-<<<<<<< HEAD
-        containerView.addView(writeButton, LayoutHelper.createFrame(110, 50, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 0, 2));
-||||||| 21f7d109
-        containerView.addView(writeButton, LayoutHelper.createFrame(110, 50, Gravity.RIGHT | Gravity.BOTTOM));
-=======
         // taller than the circle with its paddings: dp() rounds each of them up, and on a fractional density their sum
         // is a pixel over the rounded height, which cut the circle's top
-        containerView.addView(writeButton, LayoutHelper.createFrame(110, 54, Gravity.RIGHT | Gravity.BOTTOM));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        containerView.addView(writeButton, LayoutHelper.createFrame(110, 54, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 0, 2));
         writeButton.setScrimViewBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
         writeButton.setOnClickListener(v -> {
             if (captionLimit - codepointCount < 0) {

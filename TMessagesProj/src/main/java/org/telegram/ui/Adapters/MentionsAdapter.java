@@ -1413,16 +1413,8 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                         if (me != null && chatParticipant.user_id == me.id) {
                             continue;
                         }
-<<<<<<< HEAD
-                        TLRPC.User user = messagesController.getUser(chatParticipant.user_id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsMap.indexOfKey(user.id) >= 0) {
-||||||| 21f7d109
-                        TLRPC.User user = messagesController.getUser(chatParticipant.user_id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsHashMap.indexOfKey(user.id) >= 0) {
-=======
                         TLGen_User user = messagesController.getUser(chatParticipant.user_id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsHashMap.indexOfKey(user.id) >= 0) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        if (user == null || UserObject.isUserSelf(user) || newResultsMap.indexOfKey(user.id) >= 0) {
                             continue;
                         }
                         if (usernameString.length() == 0) {
@@ -1463,16 +1455,8 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                     TLObject object;
                     long id = dialogs.get(a).id;
                     if (id > 0) {
-<<<<<<< HEAD
-                        TLRPC.User user = messagesController.getUser(dialogs.get(a).id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsMap.indexOfKey(user.id) >= 0) {
-||||||| 21f7d109
-                        TLRPC.User user = messagesController.getUser(dialogs.get(a).id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsHashMap.indexOfKey(user.id) >= 0) {
-=======
                         TLGen_User user = messagesController.getUser(dialogs.get(a).id);
-                        if (user == null || UserObject.isUserSelf(user) || newResultsHashMap.indexOfKey(user.id) >= 0) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        if (user == null || UserObject.isUserSelf(user) || newResultsMap.indexOfKey(user.id) >= 0) {
                             continue;
                         }
                         if (usernameString.length() == 0) {
@@ -1495,16 +1479,8 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                             }
                         }
                     } else if (!TextUtils.isEmpty(usernameString)) {
-<<<<<<< HEAD
-                        TLRPC.Chat chat1 = messagesController.getChat(-dialogs.get(a).id);
-                        if (chat1 == null || chat1.username == null || newResultsMap.indexOfKey(-chat1.id) >= 0) {
-||||||| 21f7d109
-                        TLRPC.Chat chat1 = messagesController.getChat(-dialogs.get(a).id);
-                        if (chat1 == null || chat1.username == null || newResultsHashMap.indexOfKey(chat1.id) >= 0) {
-=======
                         TLGen_Chat chat1 = messagesController.getChat(-dialogs.get(a).id);
-                        if (chat1 == null || chat1.username == null || newResultsHashMap.indexOfKey(chat1.id) >= 0) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        if (chat1 == null || chat1.username == null || newResultsMap.indexOfKey(-chat1.id) >= 0) {
                             continue;
                         }
                         if (usernameString.length() == 0) {

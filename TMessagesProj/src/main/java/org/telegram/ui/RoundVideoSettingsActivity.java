@@ -37,29 +37,6 @@ public class RoundVideoSettingsActivity extends BaseFragment {
     private static final int TYPE_INFO = 3;
 
     private static final int ROW_GENERAL_HEADER = 0;
-<<<<<<< HEAD
-    private static final int ROW_ENABLED = 1;
-    private static final int ROW_OUTPUT_RESOLUTION = 2;
-    private static final int ROW_CAMERA_RESOLUTION = 3;
-    private static final int ROW_FRAME_RATE = 4;
-    private static final int ROW_BITRATE = 5;
-    private static final int ROW_GENERAL_INFO = 6;
-    private static final int ROW_COMPOSITION_HEADER = 7;
-    private static final int ROW_COMPOSITION = 8;
-    private static final int ROW_COMPOSITION_INFO = 9;
-    private static final int ROW_COUNT = BuildVars.DEBUG_PRIVATE_VERSION ? 10 : 7;
-||||||| 21f7d109
-    private static final int ROW_ENABLED = 1;
-    private static final int ROW_OUTPUT_RESOLUTION = 2;
-    private static final int ROW_CAMERA_RESOLUTION = 3;
-    private static final int ROW_FRAME_RATE = 4;
-    private static final int ROW_BITRATE = 5;
-    private static final int ROW_GENERAL_INFO = 6;
-    private static final int ROW_COMPOSITION_HEADER = 7;
-    private static final int ROW_COMPOSITION = 8;
-    private static final int ROW_COMPOSITION_INFO = 9;
-    private static final int ROW_COUNT = BuildConfig.DEBUG_PRIVATE_VERSION ? 10 : 7;
-=======
     private static final int ROW_OUTPUT_RESOLUTION = 1;
     private static final int ROW_CAMERA_RESOLUTION = 2;
     private static final int ROW_FRAME_RATE = 3;
@@ -68,8 +45,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
     private static final int ROW_COMPOSITION_HEADER = 6;
     private static final int ROW_COMPOSITION = 7;
     private static final int ROW_COMPOSITION_INFO = 8;
-    private static final int ROW_COUNT = BuildConfig.DEBUG_PRIVATE_VERSION ? 9 : 6;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    private static final int ROW_COUNT = BuildVars.DEBUG_PRIVATE_VERSION ? 9 : 6;
 
     private static final int[] BITRATES = {
             750_000,

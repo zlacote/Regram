@@ -269,8 +269,7 @@ public static VideoAds make(
 
     private void show() {
         if (ads.isEmpty()) return;
-<<<<<<< HEAD
-        final TLRPC.TL_sponsoredMessage ad = ads.get(0);
+        final TLGen_SponsoredMessage ad = ads.get(0);
 
         if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
             logSponsoredShown(ad);
@@ -281,11 +280,6 @@ public static VideoAds make(
             return;
         }
 
-||||||| 21f7d109
-        final TLRPC.TL_sponsoredMessage ad = ads.get(0);
-=======
-        final TLGen_SponsoredMessage ad = ads.get(0);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         final long showTime = System.currentTimeMillis() - currentBulletinPassedTime;
         bulletinShowTime = showTime;
 

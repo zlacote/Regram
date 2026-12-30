@@ -208,21 +208,11 @@ public class AvatarPreviewer {
             return new Data(imageLocation, thumbImageLocation, null, null, thumbFilter, null, null, thumb, user, menuItems, new UserInfoLoadTask(user, classGuid));
         }
 
-<<<<<<< HEAD
-        public static Data of(TLRPC.User user, TLRPC.UserFull userFull, MenuItem... menuItems) {
+        public static Data of(TLGen_User user, TLGen_UserFull userFull, MenuItem... menuItems) {
             final TLRPC.User peerUser = user != null ? user : userFull.user;
 
             ImageLocation imageLocation = ImageLocation.getForUserOrChat(peerUser, ImageLocation.TYPE_BIG);
             if (imageLocation == null && userFull != null && userFull.profile_photo != null) {
-||||||| 21f7d109
-        public static Data of(TLRPC.User user, TLRPC.UserFull userFull, MenuItem... menuItems) {
-            ImageLocation imageLocation = ImageLocation.getForUserOrChat(userFull.user, ImageLocation.TYPE_BIG);
-            if (imageLocation == null && userFull.profile_photo != null) {
-=======
-        public static Data of(TLGen_User user, TLGen_UserFull userFull, MenuItem... menuItems) {
-            ImageLocation imageLocation = ImageLocation.getForUserOrChat(userFull.user, ImageLocation.TYPE_BIG);
-            if (imageLocation == null && userFull.profile_photo != null) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 imageLocation = ImageLocation.getForPhoto(FileLoader.getClosestPhotoSizeWithSize(userFull.profile_photo.sizes, 500), userFull.profile_photo);
             }
             final ImageLocation thumbImageLocation = ImageLocation.getForUserOrChat(peerUser, ImageLocation.TYPE_SMALL);

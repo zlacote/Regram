@@ -682,16 +682,8 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 enabled = preferences.getBoolean("EnableContactJoined", true);
                 MessagesController.getInstance(currentAccount).enableJoined = !enabled;
                 editor.putBoolean("EnableContactJoined", !enabled);
-<<<<<<< HEAD
                 editor.apply();
-                TL_account.setContactSignUpNotification req = new TL_account.setContactSignUpNotification();
-||||||| 21f7d109
-                editor.commit();
-                TL_account.setContactSignUpNotification req = new TL_account.setContactSignUpNotification();
-=======
-                editor.commit();
                 TLMethod_account_setContactSignUpNotification req = new TLMethod_account_setContactSignUpNotification();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 req.silent = enabled;
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
 

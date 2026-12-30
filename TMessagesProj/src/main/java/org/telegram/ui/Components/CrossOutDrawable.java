@@ -81,13 +81,7 @@ public class CrossOutDrawable extends Drawable {
                 progress = 0;
             }
         }
-<<<<<<< HEAD
-        int newColor = colorKey < 0 ? ColorUtils.blendARGB(Color.WHITE, Color.BLACK, inversionProgress) : Theme.getColor(colorKey);
-||||||| 21f7d109
-        int newColor = colorKey < 0 ? Color.WHITE : Theme.getColor(colorKey);
-=======
-        int newColor = colorKey < 0 ? Color.WHITE : Theme.getColor(colorKey, resourcesProvider);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        int newColor = colorKey < 0 ? ColorUtils.blendARGB(Color.WHITE, Color.BLACK, inversionProgress) : Theme.getColor(colorKey, resourcesProvider);
         if (color != newColor) {
             color = newColor;
             paint.setColor(newColor);

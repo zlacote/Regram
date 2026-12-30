@@ -564,21 +564,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         req.users_only = (currentMessagesFilter.flags & 8) != 0;
         req.limit = 20;
         req.q = query;
-<<<<<<< HEAD
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
         if (folderId != 0) {
             req.flags |= 1;
             req.folder_id = folderId;
         }
-||||||| 21f7d109
-        req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
-        req.flags |= 1;
-        req.folder_id = folderId;
-=======
-        req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
-        req.flags |= 1;
-        req.folder_id = folderId;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (!query.equals(lastMessagesSearchString)) {
             forceLoadingMessages = false;
         }

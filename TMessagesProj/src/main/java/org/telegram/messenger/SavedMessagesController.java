@@ -1174,17 +1174,9 @@ public class SavedMessagesController {
         req.offset_date = Integer.MAX_VALUE;
         req.add_offset = -1;
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
-<<<<<<< HEAD
             boolean hasMessages = false;
-            if (res instanceof TLRPC.messages_Messages) {
-                TLRPC.messages_Messages r = (TLRPC.messages_Messages) res;
-||||||| 21f7d109
-            if (res instanceof TLRPC.messages_Messages) {
-                TLRPC.messages_Messages r = (TLRPC.messages_Messages) res;
-=======
             if (res instanceof TLGen_messages_Messages) {
                 TLGen_messages_Messages r = (TLGen_messages_Messages) res;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 int count = r.messages.size();
                 if (r instanceof TLGen_messages_Messages_messagesSlice) {
                     count = ((TLGen_messages_Messages_messagesSlice) r).count;

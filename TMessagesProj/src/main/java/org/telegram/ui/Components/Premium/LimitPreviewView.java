@@ -663,14 +663,8 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
         premiumLocked = true;
     }
 
-<<<<<<< HEAD
-    public void setBoosts(TL_stories.TL_premium_boostsStatus boosts, boolean boosted) {
-        isBoostsStyle = true;
-||||||| 21f7d109
-    public void setBoosts(TL_stories.TL_premium_boostsStatus boosts, boolean boosted) {
-=======
     public void setBoosts(TLGen_premium_BoostsStatus boosts, boolean boosted) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        isBoostsStyle = true;
         int k = boosts.current_level_boosts;
         boolean isZeroLevelBoosts = boosts.current_level_boosts == boosts.boosts;
         if ((isZeroLevelBoosts && boosted) || boosts.next_level_boosts == 0) {

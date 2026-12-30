@@ -761,14 +761,8 @@ public class PhotoViewerWebView extends FrameLayout {
         }
         webView.setVisibility(View.VISIBLE);
         webView.setKeepScreenOn(true);
-<<<<<<< HEAD
-        if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).youtubePipType)) {
-            setPipVisibility(false);
-||||||| 21f7d109
-        if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).youtubePipType)) {
-=======
         if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).config.youtubePipType.get())) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            setPipVisibility(false);
             pipItem.setVisibility(View.GONE);
         }
     }

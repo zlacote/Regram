@@ -440,22 +440,12 @@ public class AnimatedEmojiDrawable extends Drawable {
         return fetcher.emojiDocumentsCache.get(documentId);
     }
 
-<<<<<<< HEAD
-    public static TLRPC.InputStickerSet findStickerSet(int account, long documentId) {
+    public static TLGen_InputStickerSet findStickerSet(int account, long documentId) {
         EmojiDocumentFetcher fetcher = getDocumentFetcher(account);
         if (fetcher == null || fetcher.emojiDocumentsCache == null) {
             return null;
         }
         return fetcher.findStickerSet(documentId);
-||||||| 21f7d109
-    public static TLRPC.InputStickerSet findStickerSet(int account, long documentId) {
-        TLRPC.Document document = findDocument(account, documentId);
-        return document == null ? null : MessageObject.getInputStickerSet(document);
-=======
-    public static TLGen_InputStickerSet findStickerSet(int account, long documentId) {
-        TLRPC.Document document = findDocument(account, documentId);
-        return document == null ? null : MessageObject.getInputStickerSet(document);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private boolean attached;

@@ -34,14 +34,8 @@ public class StatusBadgeComponent {
         return updateDrawable(null, null, colorFilter, animated);
     }
 
-<<<<<<< HEAD
-    public Drawable updateDrawable(TLRPC.User user, TLRPC.Chat chat, int colorFilter, boolean animated) {
-        var badge = BadgesController.INSTANCE.getBadge(user == null ? chat : user);
-||||||| 21f7d109
-    public Drawable updateDrawable(TLRPC.User user, TLRPC.Chat chat, int colorFilter, boolean animated) {
-=======
     public Drawable updateDrawable(TLGen_User user, TLGen_Chat chat, int colorFilter, boolean animated) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+        var badge = BadgesController.INSTANCE.getBadge(user == null ? chat : user);
         if (chat != null && chat.verified) {
             statusDrawable.set(verifiedDrawable = (verifiedDrawable == null ? new CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable) : verifiedDrawable), animated);
             statusDrawable.setColor(null);

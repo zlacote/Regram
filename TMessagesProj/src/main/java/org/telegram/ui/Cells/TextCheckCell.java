@@ -285,18 +285,12 @@ public class TextCheckCell extends FrameLayout {
         super.setPressed(pressed);
     }
 
-<<<<<<< HEAD
-    public void setTextAndValueAndCheck(CharSequence text, String value, boolean checked, boolean multiline, boolean divider) {
-        valueTextView.setText(value != null && value.contains("->") ? LocaleUtils.replaceArrows(getContext(), value, R.drawable.search_arrow) : value);
-||||||| 21f7d109
-    public void setTextAndValueAndCheck(String text, String value, boolean checked, boolean multiline, boolean divider) {
-=======
     public TextView getValueTextView() { // [AI-ALWAYS]
         return valueTextView;
     }
 
-    public void setTextAndValueAndCheck(String text, String value, boolean checked, boolean multiline, boolean divider) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void setTextAndValueAndCheck(CharSequence text, String value, boolean checked, boolean multiline, boolean divider) {
+        valueTextView.setText(value != null && value.contains("->") ? LocaleUtils.replaceArrows(getContext(), value, R.drawable.search_arrow) : value);
         AvatarSpan.checkSpansParent(text, this);
         textView.setText(text);
         checkBox.setVisibility(View.VISIBLE);

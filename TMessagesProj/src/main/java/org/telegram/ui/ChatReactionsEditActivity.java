@@ -204,13 +204,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
                         break;
                     case TYPE_REACTION:
                         AvailableReactionCell reactionCell = (AvailableReactionCell) holder.itemView;
-<<<<<<< HEAD
-                        TLRPC.TL_availableReaction react = availableReactions.get(position - 4);
-||||||| 21f7d109
-                        TLRPC.TL_availableReaction react = availableReactions.get(position - (3));
-=======
-                        TLGen_AvailableReaction react = availableReactions.get(position - (3));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+                        TLGen_AvailableReaction react = availableReactions.get(position - 4);
                         reactionCell.bind(react, chatReactions.contains(react.reaction), currentAccount);
                         break;
                 }
@@ -233,13 +227,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
             if (position <= 3) return;
 
             AvailableReactionCell cell = (AvailableReactionCell) view;
-<<<<<<< HEAD
-            TLRPC.TL_availableReaction react = availableReactions.get(position - 4);
-||||||| 21f7d109
-            TLRPC.TL_availableReaction react = availableReactions.get(position - (3));
-=======
-            TLGen_AvailableReaction react = availableReactions.get(position - (3));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            TLGen_AvailableReaction react = availableReactions.get(position - 4);
             boolean nc = !chatReactions.contains(react.reaction);
             if (nc) {
                 chatReactions.add(react.reaction);

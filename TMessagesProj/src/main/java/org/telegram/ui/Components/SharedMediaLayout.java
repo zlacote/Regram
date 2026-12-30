@@ -3284,16 +3284,8 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                                         builder.setMessage(LocaleController.getString(R.string.StopPollAlertText));
                                     }
                                     builder.setPositiveButton(LocaleController.getString(R.string.Stop), (dialogInterface, i) -> {
-<<<<<<< HEAD
                                         final AlertDialog[] progressDialog = new AlertDialog[]{ new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER, overlayResourcesProvider) };
-                                        final TLRPC.TL_messages_editMessage req = new TLRPC.TL_messages_editMessage();
-||||||| 21f7d109
-                                        final AlertDialog[] progressDialog = new AlertDialog[]{ new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER, resourcesProvider) };
-                                        final TLRPC.TL_messages_editMessage req = new TLRPC.TL_messages_editMessage();
-=======
-                                        final AlertDialog[] progressDialog = new AlertDialog[]{ new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER, resourcesProvider) };
                                         final TLMethod_messages_editMessage req = new TLMethod_messages_editMessage();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                                         final TLRPC.TL_messageMediaPoll mediaPoll = (TLRPC.TL_messageMediaPoll) messageObject.messageOwner.media;
                                         final TLRPC.TL_inputMediaPoll poll = new TLRPC.TL_inputMediaPoll();
                                         poll.poll = new TLGen_Poll_poll();
