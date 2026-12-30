@@ -10,7 +10,6 @@ plugins {
     id 'androidx.baselineprofile'
     id 'idea'
     id 'org.telegram.build-plugin'
-    id 'org.telegram.build-app-plugin'
     id 'org.telegram.tl-methods'
 }
 
