@@ -1,5 +1,6 @@
 package org.telegram.messenger.simbinding;
 
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -92,15 +93,16 @@ public class SimBindController extends BaseController {
     private static final int TRANSITIONAL_RETRIES = 6;
     private static final int OUTBOX_MAX = 8;
 
-    private static final SimBindController[] Instance = new SimBindController[UserConfig.MAX_ACCOUNT_COUNT];
+    private static final AtomicReferenceArray<SimBindController> Instance = new AtomicReferenceArray<>(UserConfig.MAX_ACCOUNT_COUNT);
 
     public static SimBindController getInstance(int num) {
-        SimBindController local = Instance[num];
+        SimBindController local = Instance.get(num);
         if (local == null) {
             synchronized (SimBindController.class) {
-                local = Instance[num];
+                local = Instance.get(num);
                 if (local == null) {
-                    Instance[num] = local = new SimBindController(num);
+                    local = new SimBindController(num);
+                    Instance.set(num, local);
                 }
             }
         }
@@ -1169,7 +1171,7 @@ public class SimBindController extends BaseController {
     private static void dispatchSimEvent() {
         Utilities.stageQueue.postRunnable(() -> {
             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                final SimBindController c = Instance[a];
+                final SimBindController c = Instance.get(a);
                 if (c != null) {
                     c.onSimEvent();
                 }

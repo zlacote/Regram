@@ -41,6 +41,13 @@ public class ChatsWidgetProvider extends AppWidgetProvider {
     @Override
     public void onDeleted(Context context, int[] appWidgetIds) {
         super.onDeleted(context, appWidgetIds);
+        deleteShortcutWidgets(context, appWidgetIds);
+    }
+
+    static void deleteShortcutWidgets(Context context, int[] appWidgetIds) {
+        if (appWidgetIds == null || appWidgetIds.length == 0) {
+            return;
+        }
         ApplicationLoader.postInitApplication();
         SharedPreferences preferences = context.getSharedPreferences("shortcut_widget", Activity.MODE_PRIVATE);
         SharedPreferences.Editor editor = preferences.edit();

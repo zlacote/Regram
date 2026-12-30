@@ -246,30 +246,24 @@ public class UserObject {
         return 0;
     }
 
-    public static TLGen_RequirementToContact getRequirementToContact(TLGen_User user) {
-        if (user == null) return null;
-        if (user.send_paid_messages_stars != 0) {
+    private static TLGen_RequirementToContact buildRequirementToContact(long sendPaidMessagesStars, boolean contactRequirePremium) {
+        if (sendPaidMessagesStars != 0) {
             final TLGen_RequirementToContact_requirementToContactPaidMessages r = new TLGen_RequirementToContact_requirementToContactPaidMessages();
-            r.stars_amount = user.send_paid_messages_stars;
+            r.stars_amount = sendPaidMessagesStars;
             return r;
-        } else if (user.contact_require_premium) {
+        } else if (contactRequirePremium) {
             return new TLGen_RequirementToContact_requirementToContactPremium();
         } else {
             return null;
         }
     }
 
+    public static TLGen_RequirementToContact getRequirementToContact(TLGen_User user) {
+        return user == null ? null : buildRequirementToContact(user.send_paid_messages_stars, user.contact_require_premium);
+    }
+
     public static TLGen_RequirementToContact getRequirementToContact(TLGen_UserFull user) {
-        if (user == null) return null;
-        if (user.send_paid_messages_stars != 0) {
-            final TLGen_RequirementToContact_requirementToContactPaidMessages r = new TLGen_RequirementToContact_requirementToContactPaidMessages();
-            r.stars_amount = user.send_paid_messages_stars;
-            return r;
-        } else if (user.contact_require_premium) {
-            return new TLGen_RequirementToContact_requirementToContactPremium();
-        } else {
-            return null;
-        }
+        return user == null ? null : buildRequirementToContact(user.send_paid_messages_stars, user.contact_require_premium);
     }
 
     public static boolean eq(TLGen_RequirementToContact a, TLGen_RequirementToContact b) {
