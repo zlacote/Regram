@@ -2859,7 +2859,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     y -= block.textYOffset(blocks, transitionParams);
 
                     if (block.compactCode) {
-                        final boolean hit = block.isCompactCopyHit(x - (block.isRtl() ? textXOffset : 0), y - block.padTop, getCompactRight() - baseX);
+                        final boolean hit = block.isCompactCopyHit(x - (block.isRtl() ? textXOffset : 0), y - block.padTop, (isCaption ? getCompactTextRight() : getCompactRight()) - baseX);
                         if (hit || pressedCopyCode == block) {
                             if (event.getAction() == MotionEvent.ACTION_UP) {
                                 if (hit && block == pressedCopyCode && delegate != null) {
