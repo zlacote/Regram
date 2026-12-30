@@ -1,54 +1,52 @@
 package com.regram.messenger
 
+import android.content.Context
 import android.view.View
-import com.exteragram.messenger.downloadOriginalPriorityOrder
-import com.exteragram.messenger.largeQueueMaxActiveOperations
 import com.exteragram.messenger.preferences.BasePreferencesActivity
-import com.exteragram.messenger.smallQueueMaxActiveOperations
+import com.exteragram.messenger.preferences.components.HeaderSettingsCell
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
+import org.telegram.messenger.browser.Browser
+import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
 class RegramPreferencesActivity : BasePreferencesActivity() {
 
-    private val counts = intArrayOf(0, 1, 2, 3, 4, 6, 8)
-
-    private fun labels(): Array<CharSequence> =
-        Array(counts.size) { if (counts[it] == 0) getString(R.string.Default) else counts[it].toString() }
-
-    private fun indexOf(value: Int): Int = counts.indexOf(value).coerceAtLeast(0)
+    private lateinit var header: HeaderSettingsCell
 
     override fun getTitle(): String = "Regram"
+    override fun needHideTitle(): Boolean = true
+
+    override fun createView(context: Context): View {
+        header = HeaderSettingsCell(context, "Regram", R.drawable.ic_foreground, R.drawable.ic_foreground_solid)
+        return super.createView(context)
+    }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val labels = labels()
-        items.add(UItem.asHeader(getString(R.string.RegramDownloads)))
-        items.add(UItem.asButton(LARGE, getString(R.string.RegramLargeDownloads), labels[indexOf(largeQueueMaxActiveOperations)]))
-        items.add(UItem.asButton(SMALL, getString(R.string.RegramSmallDownloads), labels[indexOf(smallQueueMaxActiveOperations)]))
-        items.add(UItem.asCheck(ORDER, getString(R.string.RegramDownloadOrder)).setChecked(downloadOriginalPriorityOrder))
-        items.add(UItem.asShadow(getString(R.string.RegramDownloadsInfo)))
+        items.add(UItem.asCustomShadow(header, 198))
+        items.add(UItem.asHeader(getString(R.string.Categories)))
+        items.add(UItem.asButton(DOWNLOADS, R.drawable.msg_download, getString(R.string.RegramDownloads)))
+        items.add(UItem.asShadow())
+        items.add(UItem.asHeader(getString(R.string.Links)))
+        items.add(UItem.asButton(SOURCE, R.drawable.msg_link2, getString(R.string.SourceCode)))
+        items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
-            LARGE -> showListDialog(item, labels(), getString(R.string.RegramLargeDownloads), indexOf(largeQueueMaxActiveOperations)) { i ->
-                largeQueueMaxActiveOperations = counts[i]
-            }
-            SMALL -> showListDialog(item, labels(), getString(R.string.RegramSmallDownloads), indexOf(smallQueueMaxActiveOperations)) { i ->
-                smallQueueMaxActiveOperations = counts[i]
-            }
-            ORDER -> {
-                downloadOriginalPriorityOrder = !downloadOriginalPriorityOrder
-                listView.adapter?.update(true)
-            }
+            DOWNLOADS -> presentFragment(RegramDownloadsActivity())
+            SOURCE -> Browser.openUrl(parentActivity, "https://github.com/zlacote/regram")
         }
     }
 
+    override fun getListTopPadding(topInset: Int): Int =
+        topInset + ActionBar.getCurrentActionBarHeight() - AndroidUtilities.dp(20f)
+
     private companion object {
-        const val LARGE = 1
-        const val SMALL = 2
-        const val ORDER = 3
+        const val DOWNLOADS = 1
+        const val SOURCE = 2
     }
 }

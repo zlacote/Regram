@@ -55,18 +55,22 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
     private Path shapePath;
 
     public HeaderSettingsCell(Context context) {
+        this(context, "exteraGram", R.drawable.extera_foreground, R.drawable.extera_foreground_solid);
+    }
+
+    public HeaderSettingsCell(Context context, CharSequence title, int iconRes, int monetIconRes) {
         super(context);
 
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
 
-        Drawable arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground).mutate();
+        Drawable arrow = ContextCompat.getDrawable(context, iconRes).mutate();
         Theme.ThemeInfo theme = Theme.getActiveTheme();
         int color = ContextCompat.getColor(context, R.color.ic_background);
 
         if (theme.isMonet() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             color = MonetUtils.getColor(theme.isDark() ? "a2_800" : "a1_100");
-            arrow = ContextCompat.getDrawable(context, R.drawable.ic_foreground_solid).mutate();
+            arrow = ContextCompat.getDrawable(context, monetIconRes).mutate();
             arrow.setColorFilter(new PorterDuffColorFilter(MonetUtils.getColor(theme.isDark() ? "a1_200" : "a1_700"), PorterDuff.Mode.MULTIPLY));
         }
 
@@ -88,7 +92,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-        titleTextView.setText(LocaleController.getString(R.string.exteraAppName));
+        titleTextView.setText(title);
         titleTextView.setLines(1);
         titleTextView.setMaxLines(1);
         titleTextView.setSingleLine(true);

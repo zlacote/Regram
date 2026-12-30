@@ -868,7 +868,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-2, 0xFF000000, 0xFF000000, R.drawable.ic_foreground, "Regram"));
+        items.add(SettingCell.Factory.of(-2, 0xFF000000, 0xFF000000, R.drawable.settings_regram, "Regram"));
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, R.drawable.settings_features, getString(R.string.Preferences)));
 
         items.add(UItem.asShadow(null));

@@ -1414,4 +1414,9 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
+    <string name="RegramDownloads">Загрузки</string>
+    <string name="RegramLargeDownloads">Одновременно больших файлов</string>
+    <string name="RegramSmallDownloads">Одновременно маленьких файлов</string>
+    <string name="RegramDownloadOrder">Классический порядок загрузки</string>
+    <string name="RegramDownloadsInfo">Сколько файлов качается одновременно. Если классический порядок выключен, только что запрошенный файл встаёт впереди ожидающих с тем же приоритетом.</string>
 </resources>

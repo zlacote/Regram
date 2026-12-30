@@ -5058,11 +5058,7 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
-        String name = key;
-        if (name == null && stringRes != 0 && ApplicationLoader.applicationContext != null) {
-            name = ApplicationLoader.applicationContext.getResources().getResourceEntryName(stringRes);
-        }
-        return com.regram.messenger.Branding.apply(name, findString(key, stringRes, fallback));
+        return com.regram.messenger.Branding.apply(stringRes, findString(key, stringRes, fallback));
     }
 
     @Nullable

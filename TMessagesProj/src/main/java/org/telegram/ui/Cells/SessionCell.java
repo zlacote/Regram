@@ -422,7 +422,7 @@ public class SessionCell extends FrameLayout {
             colorKey2 = Theme.key_avatar_background2Pink;
         }
         boolean isExtera = session.app_name.toLowerCase().contains("exteragram");
-        Drawable iconDrawable = ContextCompat.getDrawable(ApplicationLoader.applicationContext, isExtera ? R.drawable.ic_foreground : iconId).mutate();
+        Drawable iconDrawable = ContextCompat.getDrawable(ApplicationLoader.applicationContext, isExtera ? R.drawable.extera_foreground : iconId).mutate();
         if (!isExtera) {
             iconDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_avatar_text), PorterDuff.Mode.SRC_IN));
         }
