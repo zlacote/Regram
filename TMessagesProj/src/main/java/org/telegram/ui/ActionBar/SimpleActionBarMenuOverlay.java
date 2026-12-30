@@ -170,14 +170,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
     private boolean menuPlaced;
     private int menuLeft, menuTop;
     private final Paint fallbackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-<<<<<<< HEAD
     private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-||||||| 21f7d109
     private final Paint dimPaint = new Paint();
-=======
     private final Paint anchorTintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint dimPaint = new Paint();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
     private boolean opened;
     private boolean startFromPill;
@@ -284,12 +279,8 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         setVisibility(VISIBLE);
         opened = true;
         openedAt = SystemClock.uptimeMillis();
-<<<<<<< HEAD
         startItemsCascade(content);
-||||||| 21f7d109
-=======
         reportShown(true);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         startAnimation();
         bar.setMenuOverlay(this, item);
         computeStartRect();
@@ -414,24 +405,14 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
                 layout.setBackgroundColor(backgroundColor);
             }
             layout.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
-<<<<<<< HEAD
             layout.setItemsSelectorOverride(-1, -1, 0);
             layout.setGapColorOverride(null);
-||||||| 21f7d109
-=======
             layout.setEdgeRowsInset(0);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 
     /** Takes the popup look off a layout for the glass of the overlay, it comes back once the menu has closed. */
-<<<<<<< HEAD
-    private void takeOffPopupLook(ActionBarPopupWindow.ActionBarPopupWindowLayout layout) {
-||||||| 21f7d109
-    private void takeOffPopupLook(ActionBarPopupWindow.ActionBarPopupWindowLayout layout, int paddingVertical) {
-=======
     private void takeOffPopupLook(ActionBarPopupWindow.ActionBarPopupWindowLayout layout, int edgeInset) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         boolean saved = false;
         for (int i = 0; i < popupStates.size(); i++) {
             if (popupStates.get(i).layout == layout) {
@@ -444,50 +425,8 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         }
         layout.setBackground(null);
         layout.setBackgroundDrawable(null);
-<<<<<<< HEAD
-        layout.setPadding(0, 0, 0, 0);
-        layout.setItemsSelectorOverride(ITEM_PRESS_PILL_RADIUS, ITEM_PRESS_GAP, ITEM_EXTRA_HEIGHT);
-    }
-
-    private void startItemsCascade(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
-        final float offset = dp(pillBelow ? ITEM_CASCADE_OFFSET : -ITEM_CASCADE_OFFSET);
-        final int count = content.getItemsCount();
-        int index = 0;
-        for (int i = 0; i < count; i++) {
-            final View child = content.getItemAt(pillBelow ? count - 1 - i : i);
-            if (child == null || child.getVisibility() != VISIBLE || child instanceof ActionBarPopupWindow.GapView) {
-                continue;
-            }
-            child.animate().cancel();
-            child.setAlpha(0f);
-            child.setTranslationY(offset);
-            child.animate()
-                .alpha(child.isEnabled() ? 1f : 0.5f)
-                .translationY(0)
-                .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
-                .setStartDelay(ITEM_CASCADE_START_DELAY + index * ITEM_CASCADE_STEP)
-                .setDuration(ITEM_CASCADE_DURATION)
-                .start();
-            index++;
-        }
-    }
-
-    private void resetItemsCascade(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
-        for (int i = 0, count = content.getItemsCount(); i < count; i++) {
-            final View child = content.getItemAt(i);
-            if (child == null || child instanceof ActionBarPopupWindow.GapView) {
-                continue;
-            }
-            child.animate().cancel();
-            child.setTranslationY(0);
-            child.setAlpha(child.isEnabled() ? 1f : 0.5f);
-        }
-||||||| 21f7d109
-        layout.setPadding(0, paddingVertical, 0, paddingVertical);
-=======
         layout.setPadding(0, 0, 0, 0);
         layout.setEdgeRowsInset(edgeInset);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     private void restorePopupLook() {
@@ -528,13 +467,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
                 if (swipeBack.getChildAt(i) instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
                     final ActionBarPopupWindow.ActionBarPopupWindowLayout page = (ActionBarPopupWindow.ActionBarPopupWindowLayout) swipeBack.getChildAt(i);
                     // the padding of the popup's background: the rows go to the edges of the glass as on the main page
-<<<<<<< HEAD
-                    takeOffPopupLook(page);
-||||||| 21f7d109
-                    takeOffPopupLook(page, 0);
-=======
                     takeOffPopupLook(page, dp(5));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     ThemeBind.updateTree(page, false);
                     page.setGapColorOverride(getGapColor());
                 }
@@ -629,17 +562,8 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
             menuH = f * (1f - u * u * (3f - 2f * u));
             // the button settles after the menu pours back: a small squash, ~0.35 s
             final float tw = t - 0.2f;
-<<<<<<< HEAD
-            final boolean settles = startFromPill && !isItemHidden();
-            wobble = tw > 0 && settles ? 0.07f * f * (float) Math.exp(-tw / 0.11f) * (float) Math.sin(2 * Math.PI * tw / 0.17f) : 0f;
-            if (settles ? tw > 0.45f : tw >= 0) { // an action mode button has no own glass to settle
-||||||| 21f7d109
-            wobble = tw > 0 && startFromPill ? 0.07f * f * (float) Math.exp(-tw / 0.11f) * (float) Math.sin(2 * Math.PI * tw / 0.17f) : 0f;
-            if (startFromPill ? tw > 0.45f : tw >= 0) { // an action mode button has no own glass to settle
-=======
             wobble = tw > 0 && pillGlass ? 0.07f * f * (float) Math.exp(-tw / 0.11f) * (float) Math.sin(2 * Math.PI * tw / 0.17f) : 0f;
             if (pillGlass ? tw > 0.45f : tw >= 0) { // an action mode button (a title) has no own glass to settle
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 wobble = 0;
                 post(() -> {
                     if (!opened && animating) { // not opened again meanwhile
@@ -737,13 +661,10 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         return Math.max(Math.min(top, 0), top - bar.getMenuRise());
     }
 
-<<<<<<< HEAD
     private boolean isItemHidden() {
         return item != null && item.getVisibility() != VISIBLE;
     }
 
-||||||| 21f7d109
-=======
     /** The bottom of a menu growing upward out of the pill below it. */
     private int getRawContentBottom() {
         return (int) startRect.bottom + (bar.isMenuAlignedStart() ? dp(6) : 0) + bar.getMenuExtraBelow(); // [VOICE-LIVE-AI] may reach below the pill too
@@ -795,7 +716,6 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         return below < height && above > below;
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     /** The glass of the menu button in this view: the whole menu pill when the button is its only item. */
     private void computeStartRect() {
         if (bar == null || isItemHidden() && !startRect.isEmpty()) {
@@ -853,13 +773,6 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
         shapeRadii[4] = shapeRadii[5] = shapeRadii[6] = shapeRadii[7] = radius;
         bulgedRect.set(shapeRect.left, shapeRect.top - bulge, shapeRect.right, shapeRect.bottom);
 
-<<<<<<< HEAD
-||||||| 21f7d109
-        // a light dim of the screen
-        dimPaint.setAlpha((int) (0x1A * m));
-        canvas.drawRect(0, 0, getWidth(), getHeight(), dimPaint);
-
-=======
         // a light dim of the screen
         dimPaint.setAlpha((int) ((bar != null && bar.getMenuDimAlpha() >= 0 ? bar.getMenuDimAlpha() : 0x1A) * m)); // [VOICE-LIVE-AI] a host may dim more
         final View lifted = bar.getMenuLiftedView();
@@ -869,19 +782,8 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
             canvas.drawRect(0, 0, getWidth(), getHeight(), dimPaint);
         }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         // the one glass shape: the button's pill stretched into the menu
         final int p = dp(6);
-<<<<<<< HEAD
-        // an action mode button (or a bare icon) has no glass of its own: the menu's glass appears over its pill
-        final float glassAlpha = startFromPill && !hidden && bar.hasButtonGlass() ? 1f : Utilities.clamp01(m / 0.25f);
-        clipPath.rewind();
-        clipPath.addRoundRect(bulgedRect, shapeRadii, Path.Direction.CW);
-        drawShadow(canvas, m * glassAlpha);
-||||||| 21f7d109
-        // an action mode button (or a bare icon) has no glass of its own: the menu's glass appears over its pill
-        final float glassAlpha = startFromPill && bar.hasButtonGlass() ? 1f : Utilities.clamp01(m / 0.25f);
-=======
         // the menu's glass appears over the button's pill as it starts growing: a new glass draws flat for its first frames,
         // the host keeps the button's own glass under it until then (see getGlassAlpha); an action mode button (or a bare
         // icon) has no glass of its own at all
@@ -900,16 +802,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
             // the host draws the button's glass under the menu's until it is shown (see getGlassAlpha)
             bar.getMenuHostView().invalidate();
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (glass != null) {
             // from the color of the button's glass (a tinted header) to the menu's
-<<<<<<< HEAD
-            glassColorsFactor = startFromPill && !hidden ? Utilities.clamp01(m) : 1f;
-||||||| 21f7d109
-            glassColorsFactor = startFromPill ? Utilities.clamp01(m) : 1f;
-=======
             glassColorsFactor = pillGlass ? Utilities.clamp01(m) : 1f;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             // and from the button's glass to the frosted glass of the open menu
             bar.setMenuGlassFrostedProgress(glassColorsFactor);
             glass.updateColors();

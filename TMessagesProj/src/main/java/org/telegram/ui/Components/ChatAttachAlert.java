@@ -1391,14 +1391,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
     public final BaseFragment baseFragment;
     public boolean inBubbleMode;
     private MessageSendPreview messageSendPreview;
-<<<<<<< HEAD
     private ItemOptions sendButtonItemOptions;
-||||||| 21f7d109
-=======
     /** The schedule picker this sheet opened over itself, while it may be shown. */
     @Nullable
     private BottomSheet scheduleDatePicker;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public boolean allowLivePhotos = false;
 
     private ChatAttachAlertPhotoLayout photoLayout;
@@ -2329,13 +2325,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         selectedMenuItem.setAdditionalYOffset(dp(72));
         selectedMenuItem.setTranslationX(dp(1));
         ThemeBind.selectorBackground(selectedMenuItem, Theme.createSelectorDrawable(getThemedColor(Theme.key_dialogButtonSelector), 6), null, ThemeBind.of(Theme.key_dialogButtonSelector), resourcesProvider);
-<<<<<<< HEAD
         selectedMenuItem.setOnClickListener(v -> selectedMenuItem.toggleSubMenu());
         setupSimpleSubMenu(selectedMenuItem);
-||||||| 21f7d109
-        selectedMenuItem.setOnClickListener(v -> selectedMenuItem.toggleSubMenu());
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         // the live photos switch's action; the header's button is the one shown
         motionItem = new ActionBarMenuItem(context, null, 0, getThemedColor(Theme.key_dialogTextBlack), false, resourcesProvider);
@@ -2499,17 +2490,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         });
         optionsItem.setMenuYOffset(dp(-12));
         optionsItem.setAdditionalXOffset(dp(12));
-<<<<<<< HEAD
         optionsItem.setOnClickListener(v -> {
             optionsItem.toggleSubMenu();
         });
         setupSimpleSubMenu(optionsItem);
-||||||| 21f7d109
-        optionsItem.setOnClickListener(v -> {
-            optionsItem.toggleSubMenu();
-        });
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 
         // the half state's title of the gallery and the pickers ("N selected", "Choose photo"): shown by the header
@@ -2852,13 +2836,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                         showLayout(restrictedLayout);
                     } else {
                         if (todoLayout == null) {
-<<<<<<< HEAD
-                            layouts[6] = todoLayout = new ChatAttachAlertPollLayout(this, getContext(), true, resourcesProvider, null);
-||||||| 21f7d109
-                            layouts[1] = todoLayout = new ChatAttachAlertPollLayout(this, getContext(), true, resourcesProvider, null);
-=======
                             layouts[12] = todoLayout = new ChatAttachAlertPollLayout(this, getContext(), true, resourcesProvider, null);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                             todoLayout.setDelegate((poll, caption, media, params, notify, scheduleDate, payStars) ->
                                 ((ChatActivity) baseFragment).sendTodo((TLRPC.TL_messageMediaToDo) poll, notify, scheduleDate, payStars)
                             );
@@ -3248,12 +3226,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             }
         };
         commentTextView.includeNavigationBar = true;
-<<<<<<< HEAD
         commentTextView.allowEmojisForNonPremium(LocaleUtils.canUseLocalPremiumEmojis(currentAccount));
-||||||| 21f7d109
-=======
         commentTextView.setKeyboardHost(emojiKeyboardHost);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         commentTextView.setHint(getString("AddCaption", R.string.AddCaption));
         commentTextView.onResume();
         commentTextView.getEditText().setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 48, 0, 36, 0));
@@ -4781,12 +4755,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         }
         nextAttachLayout.onShow(currentAttachLayout);
         nextAttachLayout.setVisibility(View.VISIBLE);
-<<<<<<< HEAD
         updateCameraButtonVisibility();
-||||||| 21f7d109
-=======
         onLayoutSwitchStart();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         if (layout.getParent() != null) {
             containerView.removeView(nextAttachLayout);
@@ -7641,7 +7611,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         }
     }
 
-<<<<<<< HEAD
     private void updateCameraButtonVisibility() {
         if (cameraFloatingButton == null) {
             return;
@@ -7677,8 +7646,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         updateCameraButtonVisibility();
     }
 
-||||||| 21f7d109
-=======
     /**
      * Pinned once the sheet's edge (above the item by the half state's band and the caption above) reaches the header.
      * Decided again when the item moves (updateLayout) and when the header offset changes (the pre-draw); not while the
@@ -7774,7 +7741,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         return nextAttachLayout != null && (currentAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview || nextAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview);
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public void updateLayout(AttachAlertLayout layout, boolean animated, int dy) {
         if (layout == null) {
             return;
@@ -7800,24 +7766,15 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             sheetMetrics.itemTop[idx] = newOffset;
             containerView.invalidate();
         }
-<<<<<<< HEAD
+        if (dy != 0 && layout == currentAttachLayout) {
+            onLayoutScrolled(dy);
+        }
         updateCameraButtonVisibility();
     }
 
     @Override
     protected boolean canDismissWithSwipe() {
         return false;
-||||||| 21f7d109
-    }
-
-    @Override
-    protected boolean canDismissWithSwipe() {
-        return false;
-=======
-        if (dy != 0 && layout == currentAttachLayout) {
-            onLayoutScrolled(dy);
-        }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     }
 
     public void updateCountButton(int animated) {

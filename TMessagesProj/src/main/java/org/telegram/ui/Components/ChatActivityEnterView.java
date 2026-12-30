@@ -1162,32 +1162,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     private AnimatedArrowDrawable stickersArrow;
     private boolean removeEmojiViewAfterAnimation;
 
-<<<<<<< HEAD
-    private final Runnable onFinishInitCameraRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (delegate != null) {
-                if (ExteraConfig.getVideoMessagesCamera() == VideoMessagesCamera.ASK) {
-                    onAudioLongClick();
-                } else {
-                    delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
-                }
-            }
-        }
-    };
-
-||||||| 21f7d109
-    private Runnable onFinishInitCameraRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (delegate != null) {
-                delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
-            }
-        }
-    };
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     private boolean recordAudioVideoRunnableStarted;
     private boolean calledRecordRunnable;
     private Runnable recordAudioVideoRunnable = new Runnable() {
@@ -1223,37 +1197,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                         return;
                     }
                 }
-<<<<<<< HEAD
-                if (!CameraController.getInstance().isCameraInitied()) {
-                    CameraController.getInstance().initCamera(onFinishInitCameraRunnable);
-                } else {
-                    onFinishInitCameraRunnable.run();
-                }
-                if (ExteraConfig.getVideoMessagesCamera() != VideoMessagesCamera.ASK) {
-                    if (!recordingAudioVideo) {
-                        recordingAudioVideo = true;
-                        updateRecordInterface(RECORD_STATE_ENTER, true);
-                        if (recordCircle != null) {
-                            recordCircle.showWaves(false, false);
-                        }
-                        if (recordTimerView != null) {
-                            recordTimerView.reset();
-                        }
-||||||| 21f7d109
-                if (!CameraController.getInstance().isCameraInitied()) {
-                    CameraController.getInstance().initCamera(onFinishInitCameraRunnable);
-                } else {
-                    onFinishInitCameraRunnable.run();
-                }
-                if (!recordingAudioVideo) {
-                    recordingAudioVideo = true;
-                    updateRecordInterface(RECORD_STATE_ENTER, true);
-                    if (recordCircle != null) {
-                        recordCircle.showWaves(false, false);
-                    }
-                    if (recordTimerView != null) {
-                        recordTimerView.reset();
-=======
                 vmResetStop(false); // a new message starts clean
                 delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
                 if (!recordingAudioVideo) {
@@ -1265,7 +1208,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     if (recordTimerView != null) {
                         recordTimerView.reset();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     }
                 }
             } else {
@@ -1364,27 +1306,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             int greyColor = getThemedColor(Theme.key_chat_messagePanelVoiceDelete);
             redDotPaint.setColor(dotColor);
             drawable.beginApplyLayerColors();
-<<<<<<< HEAD
-            if (!Theme.isCurrentThemeMonet()) {
-                drawable.setLayerColor("Cup Red", dotColor);
-                drawable.setLayerColor("Box Red", dotColor);
-                drawable.setLayerColor("Cup Grey", greyColor);
-                drawable.setLayerColor("Box Grey", greyColor);
-                drawable.setLayerColor("Box_Grey 2", greyColor);
-                drawable.setLayerColor("Line 1", greyColor);
-                drawable.setLayerColor("Line 2", greyColor);
-                drawable.setLayerColor("Line 3", greyColor);
-            }
-||||||| 21f7d109
-            drawable.setLayerColor("Cup Red", dotColor);
-            drawable.setLayerColor("Box Red", dotColor);
-            drawable.setLayerColor("Cup Grey", greyColor);
-            drawable.setLayerColor("Box Grey", greyColor);
-            drawable.setLayerColor("Box_Grey 2", greyColor);
-            drawable.setLayerColor("Line 1", greyColor);
-            drawable.setLayerColor("Line 2", greyColor);
-            drawable.setLayerColor("Line 3", greyColor);
-=======
             // [DICTATION] no red bin: the red recording dot cross-fades into a grey bin (see onDraw)
             drawable.setLayerColor("Cup Red", greyColor);
             drawable.setLayerColor("Box Red", greyColor);
@@ -1394,7 +1315,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             drawable.setLayerColor("Line 1", greyColor);
             drawable.setLayerColor("Line 2", greyColor);
             drawable.setLayerColor("Line 3", greyColor);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             drawable.setLayerColor("Line 1 Dup", background);
             drawable.setLayerColor("Line 2 Dup", background);
             drawable.setLayerColor("Line 3 Dup", background);
@@ -4447,14 +4367,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
                 final int height = Math.max(dp(48), getMeasuredHeight());
                 if (animatorInputFieldHeight.getFactor() > 0) {
-<<<<<<< HEAD
-                    final float toHeight = animatorInputFieldHeight.getToFactor();
-                    if (Math.abs(toHeight - height) > 1f) {
-                        animatorInputFieldHeight.animateTo(height);
-                    }
-||||||| 21f7d109
-                    animatorInputFieldHeight.animateTo(height);
-=======
                     // [DICTATION] during an Enhance rebuild the field height runs on the rebuild's clock / curve
                     if (animatorInputFieldHeight.getToFactor() != height) {
                         animatorInputFieldHeight.setDuration(getLineAnimationDuration(ChatListItemAnimator.DEFAULT_DURATION));
@@ -4462,7 +4374,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                         animatorInputFieldHeight.setInterpolator(getLineAnimationInterpolator(ChatListItemAnimator.DEFAULT_INTERPOLATOR));
                     }
                     animatorInputFieldHeight.animateTo(height);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 } else {
                     animatorInputFieldHeight.forceFactor(height);
                 }
@@ -4502,22 +4413,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         frameLayout.setClipChildren(false);
         textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, DEFAULT_HEIGHT, 0));
 
-<<<<<<< HEAD
-        emojiButton = new ChatActivityEnterViewAnimatedIconView(context, 32, ChatInputIconUiHelper.getStaticIcons());
-||||||| 21f7d109
-        emojiButton = new ChatActivityEnterViewAnimatedIconView(context) {
-            @Override
-            protected void onDraw(Canvas canvas) {
-                super.onDraw(canvas);
-                if (getTag() != null && attachLayout != null && !emojiViewVisible && !isFormatMode() && !MediaDataController.getInstance(currentAccount).getUnreadStickerSets().isEmpty() && dotPaint != null) {
-                    int x = getWidth() / 2 + dp(4 + 5);
-                    int y = getHeight() / 2 - dp(13 - 5);
-                    canvas.drawCircle(x, y, dp(5), dotPaint);
-
-                }
-            }
-        };
-=======
         emojiButton = new ChatActivityEnterViewAnimatedIconView(context) {
             @Override
             protected void onDraw(Canvas canvas) {
@@ -4544,7 +4439,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }
         };
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         emojiButton.setContentDescription(getString(R.string.AccDescrEmojiButton));
         emojiButton.setFocusable(true);
         int padding = dp(9.5f);
@@ -4867,15 +4761,12 @@ public class ChatActivityEnterView extends FrameLayout implements
             @Override
             public boolean onTouchEvent(MotionEvent motionEvent) {
                 if (isLiveComment) return false;
-<<<<<<< HEAD
                 if (cameraChooserItemOptions != null && cameraChooserItemOptions.isShown()) {
                     this.getParent().requestDisallowInterceptTouchEvent(true);
                     cameraChooserItemOptions.dispatchCapturedTouchEvent(motionEvent);
                     return false;
                 }
 
-||||||| 21f7d109
-=======
                 if (dictGestureCommitted) { // [DICTATION] after the commit: moving back or lifting does nothing (no send, no cancel)
                     final int am = motionEvent.getActionMasked();
                     if (am == MotionEvent.ACTION_UP || am == MotionEvent.ACTION_CANCEL || am == MotionEvent.ACTION_DOWN) {
@@ -4899,7 +4790,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                     dictSendPress = 0;
                     AndroidUtilities.cancelRunOnUIThread(dictSendLongPress);
                 }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 createRecordCircle();
                 final int vmAm = motionEvent.getActionMasked();
                 if (vmAm == MotionEvent.ACTION_DOWN || vmAm == MotionEvent.ACTION_UP || vmAm == MotionEvent.ACTION_CANCEL) {
@@ -8378,10 +8268,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
 
         ItemOptions options = ItemOptions.makeOptions(this, resourcesProvider, sendButton);
-<<<<<<< HEAD
         sendButtonItemOptions = options;
-||||||| 21f7d109
-=======
         // [AI-REWRITE-MENU] iOS "Always AI" demo 11-25: the first action is Rewrite with AI (the full AI Editor with its
         // "Always use in this chat" block); with Auto-Rewrite on in this chat it becomes Turn Off Auto-Rewrite. A grey gap
         // separates it from the send actions.
@@ -8411,7 +8298,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             });
             aiItem = true;
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         final boolean self = parentFragment != null && UserObject.isUserSelf(parentFragment.getCurrentUser());
 
@@ -8508,7 +8394,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         boolean scheduleButtonValue = parentFragment != null && parentFragment.canScheduleMessage();
         boolean sendWithoutSoundButtonValue = !(self || slowModeTimer > 0 && !isInScheduleMode());
-<<<<<<< HEAD
 
         if (containsText) {
             ActionBarMenuSubItem translateButton = new TranslateBeforeSendWrapper(getContext(), true, !scheduleButtonValue && !sendWithoutSoundButtonValue, resourcesProvider) {
@@ -8549,11 +8434,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             options.addView(translateButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
         }
 
-||||||| 21f7d109
-=======
         options.addGapIf(aiItem && (scheduleButtonValue || sendWithoutSoundButtonValue
             || parentFragment != null && delegate != null && ChatObject.isMonoForum(parentFragment.getCurrentChat())));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         if (scheduleButtonValue) {
             options.add(R.drawable.msg_calendar2, getString(self ? R.string.SetReminder : R.string.ScheduleMessage), () -> {
                 AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), new AlertsCreator.ScheduleDatePickerDelegate() {
@@ -12974,16 +12856,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean sendMessage() {
-<<<<<<< HEAD
-        if (offerRichDraftConversion()) {
-||||||| 21f7d109
-        if (richDraftActive && !UserConfig.getInstance(currentAccount).isPremium()) {
-            RichEditor.openConversionSheet(getContext(), this::openRichEditorWithoutFormatting, () -> {
-                if (parentFragment != null) {
-                    parentFragment.showDialog(new PremiumFeatureBottomSheet(parentFragment, PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR, true));
-                }
-            }, resourcesProvider);
-=======
         if (dictation != null && dictation.isBusy()) {
             return false; // [DICTATION] Enhance / style in progress: never send the old text
         }
@@ -12996,7 +12868,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                     parentFragment.showDialog(new PremiumFeatureBottomSheet(parentFragment, PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR, true));
                 }
             }, resourcesProvider);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             return true;
         }
         if (isInScheduleMode()) {
