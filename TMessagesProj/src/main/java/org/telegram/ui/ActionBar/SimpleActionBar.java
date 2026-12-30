@@ -871,22 +871,12 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         final int buttonTop = rowTop + (rowHeight - dp(46)) / 2;
         setMargins(backButton, side, buttonTop, 0);
 
-<<<<<<< HEAD
-        updateTitleInsets(false);
-||||||| 21f7d109
-        final float menuWidth = menu != null && menu.getVisibility() != GONE ? menu.getTargetPillWidth() : 0;
-        final float doneSpace = getDoneButtonSpace(true);
-        int titleSide = Math.max(hasBack ? dp(64) : dp(18), menuWidth > 0 || doneSpace > 0 ? (int) (menuWidth + doneSpace) + dp(6 + 12) : 0);
-        titleSide = Math.max(titleSide, titleMinSideInset);
-        titleLayout.setSideInset(titleSide);
-=======
         final float menuWidth = menu != null && menu.getVisibility() != GONE ? menu.getTargetPillWidth() : 0;
         final float doneSpace = getDoneButtonSpace(true);
         measureSideChildren(width, height);
         final int titleLeft = Math.max(hasBack ? dp(64) : dp(18), sideChildrenInsets[0]);
         final int titleRight = Math.max(menuWidth > 0 || doneSpace > 0 ? (int) (menuWidth + doneSpace) + dp(6 + 12) : dp(18), sideChildrenInsets[1]);
         titleLayout.setSideInsets(titleLeft, titleRight);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         setMargins(titleLayout, 0, rowTop, 0);
         titleLayout.getLayoutParams().height = rowHeight;
 
@@ -913,16 +903,10 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             }
         }
         if (searchLayout != null) {
-<<<<<<< HEAD
-            setMargins(searchLayout, (int) getSearchPillLeft(), buttonTop, side);
-||||||| 21f7d109
-            setMargins(searchLayout, (int) getSearchPillLeft(), buttonTop, dp(6));
-=======
             setMargins(searchLayout, (int) getSearchPillLeft(), buttonTop, dp(6) + (searchCloseCircle ? dp(46 + 6) : 0));
         }
         if (searchCloseButton != null) {
             setMargins(searchCloseButton, 0, buttonTop, dp(6));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
         if (doneButton != null) {
             setMargins(doneButton, 0, buttonTop, side);
@@ -2255,12 +2239,6 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         /** The previous subtitle while it slides out, see {@link #setSubtitleAnimated}. */
         SimpleTextView subtitleOutView;
         CharSequence subtitle;
-<<<<<<< HEAD
-        private int leftInset, rightInset;
-        private boolean centered = true;
-||||||| 21f7d109
-        private int sideInset;
-=======
         private int leftInset, rightInset;
         Runnable onClick;
         /** The arrow of the title set next (TITLE_ARROW_*). */
@@ -2268,29 +2246,12 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         /** The arrow each title view shows, with {@link #titleViews}: an outgoing title keeps its own. */
         final int[] viewArrows = new int[2];
         private boolean pressed;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
         TitleLayout(Context context) {
             super(context);
             setClipChildren(false);
         }
 
-<<<<<<< HEAD
-        void setInsets(int left, int right, boolean centered, boolean inPlace) {
-            if (this.centered != centered) {
-                inPlace = false;
-                this.centered = centered;
-                for (SimpleTextView view : titleViews) {
-                    applyTitleStyle(view);
-                }
-                applySubtitleStyle(subtitleView);
-                applySubtitleStyle(subtitleOutView);
-||||||| 21f7d109
-        void setSideInset(int value) {
-            if (sideInset != value) {
-                sideInset = value;
-                requestLayout();
-=======
         void applyArrow(int index) {
             final SimpleTextView view = titleViews[index];
             if (view == null) {
@@ -2355,7 +2316,6 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                 leftInset = left;
                 rightInset = right;
                 requestLayout();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
             if (leftInset != left || rightInset != right) {
                 leftInset = left;
@@ -2594,13 +2554,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                 final int textTop = hasSubtitle
                     ? (rowHeight / 2 - view.getTextHeight()) / 2 + dp(5)
                     : (rowHeight - view.getTextHeight()) / 2;
-<<<<<<< HEAD
-                final int l = getChildLeft(width, view);
-||||||| 21f7d109
-                final int l = (width - view.getMeasuredWidth()) / 2;
-=======
                 final int l = centeredLeft(width, view.getMeasuredWidth());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 final int t = textTop - view.getPaddingTop();
                 view.layout(l, t, l + view.getMeasuredWidth(), t + view.getMeasuredHeight());
             }
@@ -2610,13 +2564,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                         continue;
                     }
                     final int textTop = rowHeight / 2 + (rowHeight / 2 - view.getTextHeight()) / 2 - dp(2);
-<<<<<<< HEAD
-                    final int l = getChildLeft(width, view);
-||||||| 21f7d109
-                    final int l = (width - view.getMeasuredWidth()) / 2;
-=======
                     final int l = centeredLeft(width, view.getMeasuredWidth());
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     view.layout(l, textTop, l + view.getMeasuredWidth(), textTop + view.getTextHeight());
                 }
             }

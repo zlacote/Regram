@@ -6731,7 +6731,6 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-<<<<<<< HEAD
     public void clearAllMessageCustomParams() {
         storageQueue.postRunnable(() -> {
             try {
@@ -6744,8 +6743,6 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-||||||| 21f7d109
-=======
     /**
      * [DICTATION] On the storage queue: what was heard in a video message (its live captions' language) is this device's
      * own, not the server's: the message written again from the server (a history load, an edit) keeps it.
@@ -6771,7 +6768,6 @@ public class MessagesStorage extends BaseController {
         }
     }
 
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
     public TLRPC.Message getMessageWithCustomParamsOnlyInternal(int messageId, long dialogId) {
         TLRPC.Message message = new TLRPC.TL_message();
         SQLiteCursor cursor = null;
@@ -9297,13 +9293,7 @@ public class MessagesStorage extends BaseController {
                 if (!DialogObject.isEncryptedDialog(dialogId)) {
                     currentMaxId = Math.max(currentMaxId, maxPositiveId);
 
-<<<<<<< HEAD
-                    state = database.executeFast("UPDATE messages_v2 INDEXED BY task_idx_messages_v2 SET read_state = read_state | 1 WHERE uid = ? AND mid <= ? AND read_state IN(0,2) AND out = 0");
-||||||| 21f7d109
-                    state = database.executeFast("UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = ? AND mid <= ? AND read_state IN(0,2) AND out = 0");
-=======
                     state = database.executeFast("UPDATE messages_v2" + unreadIndexedBy + " SET read_state = read_state | 1 WHERE uid = ? AND mid <= ? AND read_state IN(0,2) AND out = 0");
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     state.requery();
                     state.bindLong(1, dialogId);
                     state.bindInteger(2, currentMaxId);
@@ -9339,13 +9329,7 @@ public class MessagesStorage extends BaseController {
                 } else {
                     currentMaxId = maxNegativeId;
 
-<<<<<<< HEAD
-                    state = database.executeFast("UPDATE messages_v2 INDEXED BY task_idx_messages_v2 SET read_state = read_state | 1 WHERE uid = ? AND mid >= ? AND read_state IN(0,2) AND out = 0");
-||||||| 21f7d109
-                    state = database.executeFast("UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = ? AND mid >= ? AND read_state IN(0,2) AND out = 0");
-=======
                     state = database.executeFast("UPDATE messages_v2" + unreadIndexedBy + " SET read_state = read_state | 1 WHERE uid = ? AND mid >= ? AND read_state IN(0,2) AND out = 0");
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     state.requery();
                     state.bindLong(1, dialogId);
                     state.bindInteger(2, currentMaxId);
@@ -13809,12 +13793,8 @@ public class MessagesStorage extends BaseController {
                         messageId = message.local_id;
                     }
                     MessageObject.normalizeFlags(message);
-<<<<<<< HEAD
                     final ArrayList<TLRPC.MessageEntity> localEmojiEntities = LocaleUtils.swapLocalCustomEmojis(message);
-||||||| 21f7d109
-=======
                     keepSavedTranscription(message, messageId);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
                     message.serializeToStream(data);
                     LocaleUtils.restoreLocalCustomEmojis(message, localEmojiEntities);
@@ -15494,13 +15474,7 @@ public class MessagesStorage extends BaseController {
                 for (int b = 0; b < inbox.size(); b++) {
                     long key = inbox.keyAt(b);
                     int messageId = inbox.get(key);
-<<<<<<< HEAD
-                    database.executeFast(String.format(Locale.US, "UPDATE messages_v2 INDEXED BY task_idx_messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", key, messageId)).stepThis().dispose();
-||||||| 21f7d109
-                    database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", key, messageId)).stepThis().dispose();
-=======
                     database.executeFast(String.format(Locale.US, "UPDATE messages_v2" + unreadIndexedBy + " SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", key, messageId)).stepThis().dispose();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
                     state.requery();
                     state.bindLong(1, key);
@@ -17271,12 +17245,8 @@ public class MessagesStorage extends BaseController {
 
                 fixUnsupportedMedia(message);
                 MessageObject.normalizeFlags(message);
-<<<<<<< HEAD
                 final ArrayList<TLRPC.MessageEntity> localEmojiEntities = LocaleUtils.swapLocalCustomEmojis(message);
-||||||| 21f7d109
-=======
                 keepSavedTranscription(message, message.id);
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                 NativeByteBuffer data = new NativeByteBuffer(message.getObjectSize());
                 message.serializeToStream(data);
                 LocaleUtils.restoreLocalCustomEmojis(message, localEmojiEntities);

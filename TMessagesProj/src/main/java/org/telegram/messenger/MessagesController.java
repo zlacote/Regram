@@ -1701,163 +1701,18 @@ public class MessagesController extends BaseController implements NotificationCe
         dismissedSuggestions = mainPreferences.getStringSet("dismissedSuggestions", null);
         transcribeButtonPressed = mainPreferences.getInt("transcribeButtonPressed", 0);
         telegramAntispamUserId = mainPreferences.getLong("telegramAntispamUserId", -1);
-<<<<<<< HEAD
-        telegramAntispamGroupSizeMin = mainPreferences.getInt("telegramAntispamGroupSizeMin", 100);
-        hiddenMembersGroupSizeMin = mainPreferences.getInt("hiddenMembersGroupSizeMin", 100);
-        chatlistUpdatePeriod = mainPreferences.getInt("chatlistUpdatePeriod", 3600);
-        uploadMarkupVideo = mainPreferences.getBoolean("uploadMarkupVideo", true);
-        giftAttachMenuIcon = mainPreferences.getBoolean("giftAttachMenuIcon", false);
-        giftTextFieldIcon = mainPreferences.getBoolean("giftTextFieldIcon", false);
-        checkResetLangpack = mainPreferences.getInt("checkResetLangpack", 0);
-        smallQueueMaxActiveOperations = mainPreferences.getInt("smallQueueMaxActiveOperations", 5);
-        largeQueueMaxActiveOperations = mainPreferences.getInt("largeQueueMaxActiveOperations", 2);
-        stealthModeFuture = mainPreferences.getInt("stories_stealth_future_period", 25 * 60);
-        storiesChangelogUserId = mainPreferences.getLong("stories_changelog_user_id", 777000);
-        giveawayAddPeersMax = mainPreferences.getLong("giveaway_add_peers_max", 10);
-        giveawayCountriesMax = mainPreferences.getLong("giveaway_countries_max", 10);
-        giveawayBoostsPerPremium = mainPreferences.getLong("giveaway_boosts_per_premium", 4);
-        boostsPerSentGift = mainPreferences.getLong("boosts_per_sent_gift", 3);
-        giveawayPeriodMax = mainPreferences.getLong("giveaway_period_max", 7);
-        stealthModePast = mainPreferences.getInt("stories_stealth_past_period", 5 * 60);
-        stealthModeCooldown = mainPreferences.getInt("stories_stealth_cooldown_period", 60 * 60);
-        boolean isTest = false;
-        try {
-            isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
-        } catch (UnsatisfiedLinkError e) {
-            FileLog.e(e);
-        }
-        chatlistInvitesLimitDefault = mainPreferences.getInt("chatlistInvitesLimitDefault", 3);
-        storyExpiringLimitDefault = mainPreferences.getInt("storyExpiringLimitDefault", 50);
-        storyExpiringLimitPremium = mainPreferences.getInt("storyExpiringLimitPremium", 100);
-        storiesSentWeeklyLimitDefault = mainPreferences.getInt("storiesSentWeeklyLimitDefault", 7);
-        storiesSuggestedReactionsLimitDefault = mainPreferences.getInt("storiesSuggestedReactionsLimitDefault", 1);
-        storiesSuggestedReactionsLimitPremium = mainPreferences.getInt("storiesSuggestedReactionsLimitPremium", 5);
-        storiesSentWeeklyLimitPremium = mainPreferences.getInt("storiesSentWeeklyLimitPremium", 70);
-        storiesSentMonthlyLimitDefault = mainPreferences.getInt("storiesSentMonthlyLimitDefault", 30);
-        storiesSentMonthlyLimitPremium = mainPreferences.getInt("storiesSentMonthlyLimitPremium", 300);
-        channelBgIconLevelMin = mainPreferences.getInt("channelBgIconLevelMin", 1);
-        channelProfileIconLevelMin = mainPreferences.getInt("channelProfileIconLevelMin", 1);
-        channelEmojiStatusLevelMin = mainPreferences.getInt("channelEmojiStatusLevelMin", 1);
-        groupProfileBgIconLevelMin = mainPreferences.getInt("groupProfileBgIconLevelMin", 1);
-        groupEmojiStatusLevelMin = mainPreferences.getInt("groupEmojiStatusLevelMin", 1);
-        groupEmojiStickersLevelMin = mainPreferences.getInt("groupEmojiStickersLevelMin", 1);
-        groupWallpaperLevelMin = mainPreferences.getInt("groupWallpaperLevelMin", 1);
-        groupCustomWallpaperLevelMin = mainPreferences.getInt("groupCustomWallpaperLevelMin", 1);
-        groupTranscribeLevelMin = mainPreferences.getInt("groupTranscribeLevelMin", 1);
-        quickRepliesLimit = mainPreferences.getInt("quickRepliesLimit", 10);
-        channelWallpaperLevelMin = mainPreferences.getInt("channelWallpaperLevelMin", 1);
-        channelCustomWallpaperLevelMin = mainPreferences.getInt("channelCustomWallpaperLevelMin", 1);
-        chatlistInvitesLimitPremium = mainPreferences.getInt("chatlistInvitesLimitPremium",  isTest ? 5 : 20);
-        chatlistJoinedLimitDefault = mainPreferences.getInt("chatlistJoinedLimitDefault", 2);
-        chatlistJoinedLimitPremium = mainPreferences.getInt("chatlistJoinedLimitPremium",  isTest ? 5 : 20);
-        stargiftsMessageLengthMax = mainPreferences.getInt("stargiftsMessageLengthMax", 255);
-        stargiftsConvertPeriodMax = mainPreferences.getInt("stargiftsConvertPeriodMax", isTest ? 300 : 90 * 86400);
-        videoIgnoreAltDocuments = mainPreferences.getBoolean("videoIgnoreAltDocuments", false);
-        disableBotFullscreenBlur = mainPreferences.getBoolean("disableBotFullscreenBlur", false);
-        tonBlockchainExplorerUrl = mainPreferences.getString("tonBlockchainExplorerUrl", "https://tonviewer.com/");
-        starsPaidMessageAmountMax = mainPreferences.getLong("starsPaidMessageAmountMax", 10_000L);
-        starsPaidMessageCommissionPermille = mainPreferences.getInt("starsPaidMessageCommissionPermille", 850);
-        stargiftsPinnedToTopLimit = mainPreferences.getInt("stargiftsPinnedToTopLimit", 6);
-        starsPaidMessagesAvailable = mainPreferences.getBoolean("starsPaidMessagesAvailable", true);
-        freezeSinceDate = mainPreferences.getLong("freezeSinceDate", 0L);
-        freezeUntilDate = mainPreferences.getLong("freezeUntilDate", 0L);
-        conferenceCallSizeLimit = mainPreferences.getInt("conferenceCallSizeLimit", isTest ? 5 : 100);
-        callRequestsDisabled = mainPreferences.getBoolean("callRequestsDisabled", false);
-        todoItemsMax = mainPreferences.getInt("todoItemsMax", isTest ? 10 : 30);
-        todoTitleLengthMax = mainPreferences.getInt("todoTitleLengthMax", 32);
-        todoItemLengthMax = mainPreferences.getInt("todoItemLengthMax", 64);
-        translationsManualEnabled = mainPreferences.getString("translationsManualEnabled", "enabled");
-        translationsAutoEnabled = mainPreferences.getString("translationsAutoEnabled", "enabled");
-||||||| 21f7d109
-        telegramAntispamGroupSizeMin = mainPreferences.getInt("telegramAntispamGroupSizeMin", 100);
-        hiddenMembersGroupSizeMin = mainPreferences.getInt("hiddenMembersGroupSizeMin", 100);
-        chatlistUpdatePeriod = mainPreferences.getInt("chatlistUpdatePeriod", 3600);
-        uploadMarkupVideo = mainPreferences.getBoolean("uploadMarkupVideo", true);
-        giftAttachMenuIcon = mainPreferences.getBoolean("giftAttachMenuIcon", false);
-        giftTextFieldIcon = mainPreferences.getBoolean("giftTextFieldIcon", false);
-        checkResetLangpack = mainPreferences.getInt("checkResetLangpack", 0);
-        smallQueueMaxActiveOperations = mainPreferences.getInt("smallQueueMaxActiveOperations", 5);
-        largeQueueMaxActiveOperations = mainPreferences.getInt("largeQueueMaxActiveOperations", 2);
-        stealthModeFuture = mainPreferences.getInt("stories_stealth_future_period", 25 * 60);
-        storiesChangelogUserId = mainPreferences.getLong("stories_changelog_user_id", 777000);
-        giveawayAddPeersMax = mainPreferences.getLong("giveaway_add_peers_max", 10);
-        giveawayCountriesMax = mainPreferences.getLong("giveaway_countries_max", 10);
-        giveawayBoostsPerPremium = mainPreferences.getLong("giveaway_boosts_per_premium", 4);
-        boostsPerSentGift = mainPreferences.getLong("boosts_per_sent_gift", 3);
-        giveawayPeriodMax = mainPreferences.getLong("giveaway_period_max", 7);
-        stealthModePast = mainPreferences.getInt("stories_stealth_past_period", 5 * 60);
-        stealthModeCooldown = mainPreferences.getInt("stories_stealth_cooldown_period", 60 * 60);
         boolean isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
-        chatlistInvitesLimitDefault = mainPreferences.getInt("chatlistInvitesLimitDefault", 3);
-        storyExpiringLimitDefault = mainPreferences.getInt("storyExpiringLimitDefault", 50);
-        storyExpiringLimitPremium = mainPreferences.getInt("storyExpiringLimitPremium", 100);
-        storiesSentWeeklyLimitDefault = mainPreferences.getInt("storiesSentWeeklyLimitDefault", 7);
-        storiesSuggestedReactionsLimitDefault = mainPreferences.getInt("storiesSuggestedReactionsLimitDefault", 1);
-        storiesSuggestedReactionsLimitPremium = mainPreferences.getInt("storiesSuggestedReactionsLimitPremium", 5);
-        storiesSentWeeklyLimitPremium = mainPreferences.getInt("storiesSentWeeklyLimitPremium", 70);
-        storiesSentMonthlyLimitDefault = mainPreferences.getInt("storiesSentMonthlyLimitDefault", 30);
-        storiesSentMonthlyLimitPremium = mainPreferences.getInt("storiesSentMonthlyLimitPremium", 300);
-        channelBgIconLevelMin = mainPreferences.getInt("channelBgIconLevelMin", 1);
-        channelProfileIconLevelMin = mainPreferences.getInt("channelProfileIconLevelMin", 1);
-        channelEmojiStatusLevelMin = mainPreferences.getInt("channelEmojiStatusLevelMin", 1);
-        groupProfileBgIconLevelMin = mainPreferences.getInt("groupProfileBgIconLevelMin", 1);
-        groupEmojiStatusLevelMin = mainPreferences.getInt("groupEmojiStatusLevelMin", 1);
-        groupEmojiStickersLevelMin = mainPreferences.getInt("groupEmojiStickersLevelMin", 1);
-        groupWallpaperLevelMin = mainPreferences.getInt("groupWallpaperLevelMin", 1);
-        groupCustomWallpaperLevelMin = mainPreferences.getInt("groupCustomWallpaperLevelMin", 1);
-        groupTranscribeLevelMin = mainPreferences.getInt("groupTranscribeLevelMin", 1);
-        quickRepliesLimit = mainPreferences.getInt("quickRepliesLimit", 10);
-        channelWallpaperLevelMin = mainPreferences.getInt("channelWallpaperLevelMin", 1);
-        channelCustomWallpaperLevelMin = mainPreferences.getInt("channelCustomWallpaperLevelMin", 1);
-        chatlistInvitesLimitPremium = mainPreferences.getInt("chatlistInvitesLimitPremium",  isTest ? 5 : 20);
-        chatlistJoinedLimitDefault = mainPreferences.getInt("chatlistJoinedLimitDefault", 2);
-        chatlistJoinedLimitPremium = mainPreferences.getInt("chatlistJoinedLimitPremium",  isTest ? 5 : 20);
-        stargiftsMessageLengthMax = mainPreferences.getInt("stargiftsMessageLengthMax", 255);
-        stargiftsConvertPeriodMax = mainPreferences.getInt("stargiftsConvertPeriodMax", isTest ? 300 : 90 * 86400);
-        videoIgnoreAltDocuments = mainPreferences.getBoolean("videoIgnoreAltDocuments", false);
-        disableBotFullscreenBlur = mainPreferences.getBoolean("disableBotFullscreenBlur", false);
-        tonBlockchainExplorerUrl = mainPreferences.getString("tonBlockchainExplorerUrl", "https://tonviewer.com/");
-        starsPaidMessageAmountMax = mainPreferences.getLong("starsPaidMessageAmountMax", 10_000L);
-        starsPaidMessageCommissionPermille = mainPreferences.getInt("starsPaidMessageCommissionPermille", 850);
-        stargiftsPinnedToTopLimit = mainPreferences.getInt("stargiftsPinnedToTopLimit", 6);
-        starsPaidMessagesAvailable = mainPreferences.getBoolean("starsPaidMessagesAvailable", true);
-        freezeSinceDate = mainPreferences.getLong("freezeSinceDate", 0L);
-        freezeUntilDate = mainPreferences.getLong("freezeUntilDate", 0L);
-        conferenceCallSizeLimit = mainPreferences.getInt("conferenceCallSizeLimit", isTest ? 5 : 100);
-        callRequestsDisabled = mainPreferences.getBoolean("callRequestsDisabled", false);
-        todoItemsMax = mainPreferences.getInt("todoItemsMax", isTest ? 10 : 30);
-        todoTitleLengthMax = mainPreferences.getInt("todoTitleLengthMax", 32);
-        todoItemLengthMax = mainPreferences.getInt("todoItemLengthMax", 64);
-        translationsManualEnabled = mainPreferences.getString("translationsManualEnabled", "enabled");
-        translationsAutoEnabled = mainPreferences.getString("translationsAutoEnabled", "enabled");
-=======
-        boolean isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         whitelistedBots = mainPreferences.getStringSet("whitelistedBots", new HashSet<>()).stream().map(s -> tryParseLong(s, 0)).collect(Collectors.toCollection(HashSet::new));
         starsGroupcallMessageLimits = parseTiersString(mainPreferences.getString("starsGroupcallMessageLimits", null));
         storiesPosting = mainPreferences.getString("storiesPosting", "enabled");
-<<<<<<< HEAD
-        storiesEntities = mainPreferences.getString("storiesEntities", "premium");
-        storiesExportNopublicLink = mainPreferences.getBoolean("storiesExportNopublicLink", false);
-        authorizationAutoconfirmPeriod = mainPreferences.getInt("authorization_autoconfirm_period", 604800);
-        quoteLengthMax = mainPreferences.getInt("quoteLengthMax", 1024);
-        giveawayGiftsPurchaseAvailable = mainPreferences.getBoolean("giveawayGiftsPurchaseAvailable", false);
         // todo: remove after 2-3 updates
         if (!mainPreferences.getBoolean("peerColorsNotHarmonized", false)) {
             mainPreferences.edit()
-                .remove("peerColors")
-                .remove("profilePeerColors")
-                .putBoolean("peerColorsNotHarmonized", true)
-                .apply();
+                    .remove("peerColors")
+                    .remove("profilePeerColors")
+                    .putBoolean("peerColorsNotHarmonized", true)
+                    .apply();
         }
-||||||| 21f7d109
-        storiesEntities = mainPreferences.getString("storiesEntities", "premium");
-        storiesExportNopublicLink = mainPreferences.getBoolean("storiesExportNopublicLink", false);
-        authorizationAutoconfirmPeriod = mainPreferences.getInt("authorization_autoconfirm_period", 604800);
-        quoteLengthMax = mainPreferences.getInt("quoteLengthMax", 1024);
-        giveawayGiftsPurchaseAvailable = mainPreferences.getBoolean("giveawayGiftsPurchaseAvailable", false);
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         peerColors = PeerColors.fromString(PeerColors.TYPE_NAME, mainPreferences.getString("peerColors", ""));
         profilePeerColors = PeerColors.fromString(PeerColors.TYPE_PROFILE, mainPreferences.getString("profilePeerColors", ""));
         transcribeAudioTrialWeeklyNumber = mainPreferences.getInt("transcribeAudioTrialWeeklyNumber", BuildVars.DEBUG_PRIVATE_VERSION ? 2 : 0);
@@ -1866,46 +1721,6 @@ public class MessagesController extends BaseController implements NotificationCe
         storyQualityFull = mainPreferences.getBoolean("storyQualityFull", true);
         savedViewAsChats = mainPreferences.getBoolean("savedViewAsChats", false);
         folderTags = mainPreferences.getBoolean("folderTags", false);
-<<<<<<< HEAD
-        uploadPremiumSpeedupUpload = mainPreferences.getFloat("uploadPremiumSpeedupUpload", 10.0f);
-        uploadPremiumSpeedupDownload = mainPreferences.getFloat("uploadPremiumSpeedupDownload", 10.0f);
-        uploadPremiumSpeedupNotifyPeriod = mainPreferences.getInt("uploadPremiumSpeedupNotifyPeriod2", 3600);
-        introTitleLengthLimit = mainPreferences.getInt("introTitleLengthLimit", 32);
-        introDescriptionLengthLimit = mainPreferences.getInt("introDescriptionLengthLimit", 72);
-        businessChatLinksLimit = mainPreferences.getInt("businessChatLinksLimit", 100);
-        channelRevenueWithdrawalEnabled = mainPreferences.getBoolean("channelRevenueWithdrawalEnabled", false);
-        newNoncontactPeersRequirePremiumWithoutOwnpremium = mainPreferences.getBoolean("newNoncontactPeersRequirePremiumWithoutOwnpremium", false);
-        reactionsUniqMax = mainPreferences.getInt("reactionsUniqMax", 11);
-        premiumManageSubscriptionUrl = mainPreferences.getString("premiumManageSubscriptionUrl", "https://t.me/premiumbot?start=status");
-        androidDisableRoundCamera2 = mainPreferences.getBoolean("androidDisableRoundCamera2", true);
-        storiesPinnedToTopCountMax = mainPreferences.getInt("storiesPinnedToTopCountMax", 3);
-        showAnnualPerMonth = mainPreferences.getBoolean("showAnnualPerMonth", false);
-        canEditFactcheck = mainPreferences.getBoolean("canEditFactcheck", false);
-        factcheckLengthLimit = mainPreferences.getInt("factcheckLengthLimit", 1024);
-        starsRevenueWithdrawalMin = mainPreferences.getLong("starsRevenueWithdrawalMin", 1000);
-        starsPaidPostAmountMax = mainPreferences.getLong("starsPaidPostAmountMax", 10_000);
-        botPreviewMediasMax = mainPreferences.getInt("botPreviewMediasMax", 10);
-||||||| 21f7d109
-        uploadPremiumSpeedupUpload = mainPreferences.getFloat("uploadPremiumSpeedupUpload", 10.0f);
-        uploadPremiumSpeedupDownload = mainPreferences.getFloat("uploadPremiumSpeedupDownload", 10.0f);
-        uploadPremiumSpeedupNotifyPeriod = mainPreferences.getInt("uploadPremiumSpeedupNotifyPeriod2", 3600);
-        introTitleLengthLimit = mainPreferences.getInt("introTitleLengthLimit", 32);
-        introDescriptionLengthLimit = mainPreferences.getInt("introDescriptionLengthLimit", 72);
-        businessChatLinksLimit = mainPreferences.getInt("businessChatLinksLimit", 100);
-        channelRevenueWithdrawalEnabled = mainPreferences.getBoolean("channelRevenueWithdrawalEnabled", false);
-        newNoncontactPeersRequirePremiumWithoutOwnpremium = mainPreferences.getBoolean("newNoncontactPeersRequirePremiumWithoutOwnpremium", false);
-        reactionsUniqMax = mainPreferences.getInt("reactionsUniqMax", 11);
-        premiumManageSubscriptionUrl = mainPreferences.getString("premiumManageSubscriptionUrl", ApplicationLoader.isStandaloneBuild() ? "https://t.me/premiumbot?start=status" : "https://play.google.com/store/account/subscriptions?sku=telegram_premium&package=org.telegram.messenger");
-        androidDisableRoundCamera2 = mainPreferences.getBoolean("androidDisableRoundCamera2", true);
-        storiesPinnedToTopCountMax = mainPreferences.getInt("storiesPinnedToTopCountMax", 3);
-        showAnnualPerMonth = mainPreferences.getBoolean("showAnnualPerMonth", false);
-        canEditFactcheck = mainPreferences.getBoolean("canEditFactcheck", false);
-        factcheckLengthLimit = mainPreferences.getInt("factcheckLengthLimit", 1024);
-        starsRevenueWithdrawalMin = mainPreferences.getLong("starsRevenueWithdrawalMin", 1000);
-        starsPaidPostAmountMax = mainPreferences.getLong("starsPaidPostAmountMax", 10_000);
-        botPreviewMediasMax = mainPreferences.getInt("botPreviewMediasMax", 10);
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         webAppAllowedProtocols = mainPreferences.getStringSet("webAppAllowedProtocols", new HashSet<>(Arrays.asList("http", "https")));
         ignoreRestrictionReasons = mainPreferences.getStringSet("ignoreRestrictionReasons", new HashSet<>(Arrays.asList()));
         starrefStartParamPrefixes = mainPreferences.getStringSet("starrefStartParamPrefixes", new HashSet<>(Arrays.asList("_tgr_")));
@@ -2751,17 +2566,13 @@ public class MessagesController extends BaseController implements NotificationCe
     public void removeFilter(DialogFilter filter) {
         dialogFilters.remove(filter);
         dialogFiltersById.remove(filter.id);
-<<<<<<< HEAD
         FolderRoles.getInstance(currentAccount).onFiltersChanged();
-||||||| 21f7d109
-=======
         if (unreadOnlyFilterIds.remove(filter.id)) {
             saveUnreadOnlyFilters();
         }
         if (unreadOnlyFilterIds.contains(0)) {
             sortDialogs(null); // the All chats tab may go away with the last folder
         }
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
     }
 
@@ -19365,20 +19176,10 @@ public class MessagesController extends BaseController implements NotificationCe
                             dialogId = -update.peer.channel_id;
                         }
                         savePeerSettings(dialogId, update.settings, true);
-<<<<<<< HEAD
-                    } else if (baseUpdate instanceof TL_update.TL_updateMessageReactions) {
-                        TL_update.TL_updateMessageReactions update = (TL_update.TL_updateMessageReactions) baseUpdate;
-||||||| 21f7d109
-                    } else if (baseUpdate instanceof TL_update.TL_updatePeerLocated) {
-                        getNotificationCenter().postNotificationName(NotificationCenter.newPeopleNearbyAvailable, baseUpdate);
-                    } else if (baseUpdate instanceof TL_update.TL_updateMessageReactions) {
-                        TL_update.TL_updateMessageReactions update = (TL_update.TL_updateMessageReactions) baseUpdate;
-=======
                     } else if (baseUpdate instanceof TLGen_Update_updatePeerLocated) {
                         getNotificationCenter().postNotificationName(NotificationCenter.newPeopleNearbyAvailable, baseUpdate);
                     } else if (baseUpdate instanceof TLGen_Update_updateMessageReactions) {
                         TLGen_Update_updateMessageReactions update = (TLGen_Update_updateMessageReactions) baseUpdate;
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         long dialogId = MessageObject.getPeerId(update.peer);
                         long pendingPaid = StarsController.getInstance(currentAccount).getPendingPaidReactions(dialogId, update.msg_id);
                         if (pendingPaid != 0) {
@@ -19500,15 +19301,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TLGen_Update_updatePendingJoinRequests) {
                         TLGen_Update_updatePendingJoinRequests update = (TLGen_Update_updatePendingJoinRequests) baseUpdate;
                         getMemberRequestsController().onPendingRequestsUpdated(update);
-<<<<<<< HEAD
-                    } else if (baseUpdate instanceof TL_update.TL_updateLoginToken) {
-                        getNotificationCenter().postNotificationName(NotificationCenter.onUpdateLoginToken);
-                    } else if (baseUpdate instanceof TL_update.TL_updateSavedRingtones) {
-||||||| 21f7d109
-                    } else if (baseUpdate instanceof TL_update.TL_updateSavedRingtones) {
-=======
-                    } else if (baseUpdate instanceof TLGen_Update_updateSavedRingtones) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+            } else if (baseUpdate instanceof TL_update.TL_updateLoginToken) {
+                getNotificationCenter().postNotificationName(NotificationCenter.onUpdateLoginToken);
+            } else if (baseUpdate instanceof TLGen_Update_updateSavedRingtones) {
                         getMediaDataController().ringtoneDataStore.loadUserRingtones(true);
                     } else if (baseUpdate instanceof TLGen_Update_updateTranscribedAudio) {
                         TLGen_Update_updateTranscribedAudio update = (TLGen_Update_updateTranscribedAudio) baseUpdate;
