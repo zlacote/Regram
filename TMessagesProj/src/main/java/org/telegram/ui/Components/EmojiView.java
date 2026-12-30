@@ -5638,7 +5638,7 @@ public class EmojiView extends FrameLayout implements
         ArrayList<TLRPC.TL_messages_stickerSet> packs = frozenStickerSets;
         for (int i = 0; i < primaryInstallingStickerSets.length; i++) {
             final TLGen_StickerSetCovered installingStickerSet = primaryInstallingStickerSets[i];
-            if (installingStickerSet != null) {
+            if (installingStickerSet != null && installingStickerSet.set != null) {
                 final TLRPC.TL_messages_stickerSet pack = mediaDataController.getStickerSetById(installingStickerSet.set.id);
                 if (pack != null && pack.set != null && !pack.set.archived) {
                     primaryInstallingStickerSets[i] = null;
@@ -5647,7 +5647,7 @@ public class EmojiView extends FrameLayout implements
                     set.set = installingStickerSet.set;
                     if (installingStickerSet.cover != null) {
                         set.documents.add(installingStickerSet.cover);
-                    } else if (!installingStickerSet.covers.isEmpty()) {
+                    } else if (installingStickerSet.covers != null && !installingStickerSet.covers.isEmpty()) {
                         set.documents.addAll(installingStickerSet.covers);
                     }
                     if (!set.documents.isEmpty()) {
@@ -5659,7 +5659,7 @@ public class EmojiView extends FrameLayout implements
         packs = MessagesController.getInstance(currentAccount).filterPremiumStickers(packs);
         for (int a = 0; a < packs.size(); a++) {
             TLRPC.TL_messages_stickerSet pack = packs.get(a);
-            if (pack.set != null && pack.set.archived || pack.documents == null || pack.documents.isEmpty()) {
+            if (pack == null || pack.set != null && pack.set.archived || pack.documents == null || pack.documents.isEmpty()) {
                 continue;
             }
             stickerSets.add(pack);
@@ -5720,8 +5720,11 @@ public class EmojiView extends FrameLayout implements
                 }
             } else {
                 TLRPC.TL_messages_stickerSet stickerSet = stickerSets.get(a);
+                if (stickerSet == null || stickerSet.set == null || stickerSet.documents == null || stickerSet.documents.isEmpty()) {
+                    continue;
+                }
                 TLRPC.Document document = null;
-                if (stickerSet.set != null && stickerSet.set.thumb_document_id != 0) {
+                if (stickerSet.set.thumb_document_id != 0) {
                     for (int i = 0; i < stickerSet.documents.size(); ++i) {
                         TLRPC.Document d = stickerSet.documents.get(i);
                         if (d != null && stickerSet.set.thumb_document_id == d.id) {
@@ -5749,7 +5752,7 @@ public class EmojiView extends FrameLayout implements
     }
 
     private void checkPanels() {
-        if (stickersTab == null) {
+        if (stickersTab == null || stickersLayoutManager == null || stickersGridAdapter == null) {
             return;
         }
         int position = stickersLayoutManager.findFirstVisibleItemPosition();
@@ -6127,7 +6130,9 @@ public class EmojiView extends FrameLayout implements
     }
 
     public void invalidateViews() {
-        emojiGridView.invalidateViews();
+        if (emojiGridView != null) {
+            emojiGridView.invalidateViews();
+        }
     }
 
     public void setForseMultiwindowLayout(boolean value) {
