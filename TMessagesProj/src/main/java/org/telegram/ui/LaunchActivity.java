@@ -9346,7 +9346,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return AndroidUtilities.getLightNavigationBar(getWindow());
     }
 
-    private void openStoryItem(long dialogId, TL_stories.StoryItem storyItem, StoriesController.StoriesList list, TL_stories.PeerStories peerStories, boolean openViews) {
+    private void openStoryItem(long dialogId, TL_stories.StoryItem storyItem, StoriesController.StoriesList list, TLGen_PeerStories peerStories, boolean openViews) {
         storyItem.dialogId = dialogId;
         BaseFragment lastFragment = getLastFragment(); //IncludeMainTabs();
         if (lastFragment == null) {
