@@ -43,13 +43,6 @@ class EglBase14Impl implements EglBase14 {
     }
 
     @Override
-<<<<<<< HEAD:TMessagesProj/src/main/java/org/webrtc/EglBase14Impl.java
-    @SuppressWarnings("deprecation")
-||||||| 21f7d109:TMessagesProj/src/main/java/org/webrtc/EglBase14Impl.java
-    @SuppressWarnings("deprecation")
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/EglBase14Impl.java
     public long getNativeEglContext() {
       return egl14Context.getNativeHandle();
     }

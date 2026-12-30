@@ -5078,17 +5078,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	private void loadResources() {
-<<<<<<< HEAD
-		WebRtcAudioTrack.setAudioTrackUsageAttribute(AudioAttributes.USAGE_VOICE_COMMUNICATION);
-||||||| 21f7d109
-		if (Build.VERSION.SDK_INT >= 21) {
-			WebRtcAudioTrack.setAudioTrackUsageAttribute(AudioAttributes.USAGE_VOICE_COMMUNICATION);
-		}
-=======
 		if (Build.VERSION.SDK_INT >= 21) {
 			CallAudioDevice.setPlayoutUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION);
 		}
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 		Utilities.globalQueue.postRunnable(() -> {
 			soundPool = new SoundPool(1, AudioManager.STREAM_VOICE_CALL, 0);
 			spConnectingId = soundPool.load(this, R.raw.voip_connecting, 1);
@@ -5152,19 +5144,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			FileLog.d("configureDeviceForCall, route to set = " + audioRouteToSet);
 		}
 
-<<<<<<< HEAD
-		WebRtcAudioTrack.setAudioTrackUsageAttribute(hasRtmpStream() ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
-		WebRtcAudioTrack.setAudioStreamType(hasRtmpStream() ? AudioManager.USE_DEFAULT_STREAM_TYPE : AudioManager.STREAM_VOICE_CALL);
-||||||| 21f7d109
-		if (Build.VERSION.SDK_INT >= 21) {
-			WebRtcAudioTrack.setAudioTrackUsageAttribute(hasRtmpStream() ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
-			WebRtcAudioTrack.setAudioStreamType(hasRtmpStream() ? AudioManager.USE_DEFAULT_STREAM_TYPE : AudioManager.STREAM_VOICE_CALL);
-		}
-=======
 		if (Build.VERSION.SDK_INT >= 21) {
 			CallAudioDevice.setPlayoutUsage(hasRtmpStream() ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
 		}
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
 		needPlayEndSound = true;
 		AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);

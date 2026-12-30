@@ -437,19 +437,7 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
             float y = AndroidUtilities.dp(20) * (1f - swipeToReleaseProgress) - AndroidUtilities.dp(36) * swipeToReleaseProgress + bounceOffset;
             AndroidUtilities.rectTmp.set((lastWidth - chatNameWidth) / 2f, y, lastWidth - (lastWidth - chatNameWidth) / 2f, y + chatNameLayout.getHeight());
             AndroidUtilities.rectTmp.inset(-AndroidUtilities.dp(8), -AndroidUtilities.dp(4));
-<<<<<<< HEAD
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), getThemedPaint(Theme.key_paint_chatActionBackground));
-            if (hasGradientService()) {
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), Theme.chat_actionBackgroundGradientDarkenPaint);
-            }
-||||||| 21f7d109
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(15), AndroidUtilities.dp(15), getThemedPaint(Theme.key_paint_chatActionBackground));
-            if (hasGradientService()) {
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(15), AndroidUtilities.dp(15), Theme.chat_actionBackgroundGradientDarkenPaint);
-            }
-=======
             canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(15), AndroidUtilities.dp(15), serviceFill.getPaint(ServiceType.ACTION, alpha));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
 
             canvas.save();
             canvas.translate((lastWidth - chatNameWidth) / 2f, y);
@@ -551,31 +539,7 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
             path.close();
             canvas.drawPath(path, serviceFill.getPaint(ServiceType.ACTION, drawAlpha));
         } else {
-<<<<<<< HEAD
-            int oldAlpha1 = getThemedPaint(Theme.key_paint_chatActionBackground).getAlpha();
-            getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha((int) (oldAlpha1 * alpha));
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), getThemedPaint(Theme.key_paint_chatActionBackground));
-            getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha(oldAlpha1);
-            if (hasGradientService()) {
-                int oldAlpha2 = Theme.chat_actionBackgroundGradientDarkenPaint.getAlpha();
-                Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha((int) (oldAlpha2 * alpha));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), ExteraConfig.getAvatarCorners(AndroidUtilities.rectTmp.width(), true), Theme.chat_actionBackgroundGradientDarkenPaint);
-                Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha(oldAlpha2);
-            }
-||||||| 21f7d109
-            int oldAlpha1 = getThemedPaint(Theme.key_paint_chatActionBackground).getAlpha();
-            getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha((int) (oldAlpha1 * alpha));
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, circleRadius, circleRadius, getThemedPaint(Theme.key_paint_chatActionBackground));
-            getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha(oldAlpha1);
-            if (hasGradientService()) {
-                int oldAlpha2 = Theme.chat_actionBackgroundGradientDarkenPaint.getAlpha();
-                Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha((int) (oldAlpha2 * alpha));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, circleRadius, circleRadius, Theme.chat_actionBackgroundGradientDarkenPaint);
-                Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha(oldAlpha2);
-            }
-=======
             canvas.drawRoundRect(AndroidUtilities.rectTmp, circleRadius, circleRadius, serviceFill.getPaint(ServiceType.ACTION, drawAlpha * alpha));
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 

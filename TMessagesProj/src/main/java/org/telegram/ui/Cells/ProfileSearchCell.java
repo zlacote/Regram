@@ -808,36 +808,17 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         }
     }
 
-<<<<<<< HEAD
-    public void updateStatus(boolean verified, BadgeDTO badge, TLRPC.User user, TLRPC.Chat chat, boolean animated) {
-||||||| 21f7d109
-    public void updateStatus(boolean verified, TLRPC.User user, TLRPC.Chat chat, boolean animated) {
-=======
     // a private chat the server marked as spam: the SPAM badge replaces the verified mark, premium star and emoji status
     private boolean isSpamMarked(TLGen_User user) {
         return user != null && encryptedChat == null && !savedMessages && MessagesController.getInstance(currentAccount).isDialogSpam(user.id);
     }
 
-    public void updateStatus(boolean verified, TLGen_User user, TLGen_Chat chat, boolean animated) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
+    public void updateStatus(boolean verified, BadgeDTO badge, TLGen_User user, TLGen_Chat chat, boolean animated) {
         statusDrawable.center = LocaleController.isRTL;
-<<<<<<< HEAD
-
-        if (allowEmojiStatus && user != null && !savedMessages && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
-||||||| 21f7d109
-        if (allowEmojiStatus && verified) {
-            statusDrawable.set(new CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable, 0, 0), animated);
-            statusDrawable.setColor(null);
-        } else if (allowEmojiStatus && user != null && !savedMessages && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
-=======
         if (isSpamMarked(user)) {
             statusDrawable.set((Drawable) null, animated);
             statusDrawable.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
-        } else if (allowEmojiStatus && verified) {
-            statusDrawable.set(new CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable, 0, 0), animated);
-            statusDrawable.setColor(null);
         } else if (allowEmojiStatus && user != null && !savedMessages && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             statusDrawable.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);
             statusDrawable.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
         } else if (allowEmojiStatus && chat != null && !savedMessages && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0) {

@@ -208,29 +208,6 @@ public class SurfaceTextureHelper {
     }, handler);
   }
 
-<<<<<<< HEAD:TMessagesProj/src/main/java/org/webrtc/SurfaceTextureHelper.java
-  private static void setOnFrameAvailableListener(SurfaceTexture surfaceTexture,
-                                                  SurfaceTexture.OnFrameAvailableListener listener, Handler handler) {
-      surfaceTexture.setOnFrameAvailableListener(listener, handler);
-  }
-
-||||||| 21f7d109:TMessagesProj/src/main/java/org/webrtc/SurfaceTextureHelper.java
-  @TargetApi(21)
-  private static void setOnFrameAvailableListener(SurfaceTexture surfaceTexture,
-                                                  SurfaceTexture.OnFrameAvailableListener listener, Handler handler) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-      surfaceTexture.setOnFrameAvailableListener(listener, handler);
-    } else {
-      // The documentation states that the listener will be called on an arbitrary thread, but in
-      // pratice, it is always the thread on which the SurfaceTexture was constructed. There are
-      // assertions in place in case this ever changes. For API >= 21, we use the new API to
-      // explicitly specify the handler.
-      surfaceTexture.setOnFrameAvailableListener(listener);
-    }
-  }
-
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d:TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/SurfaceTextureHelper.java
   /**
    * Start to stream textures to the given `listener`. If you need to change listener, you need to
    * call stopListening() first.

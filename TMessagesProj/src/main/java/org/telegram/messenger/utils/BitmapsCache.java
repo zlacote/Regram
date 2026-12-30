@@ -244,97 +244,11 @@ public class BitmapsCache {
                         awaitLatch(countDownLatch[index]);
                     }
 
-<<<<<<< HEAD
-                if (cancelled.get() || closed.get()) {
-                    if (BuildVars.DEBUG_VERSION) {
-                        FileLog.d("cancelled cache generation");
-                    }
-                    closed.set(true);
-                    for (int i = 0; i < N; i++) {
-                        if (countDownLatch[i] != null) {
-                            try {
-                                countDownLatch[i].await();
-                            } catch (InterruptedException e) {
-                                e.printStackTrace();
-                            }
-                        }
-                    }
-                    randomAccessFile.close();
-                    source.releaseForGenerateCache();
-                    return;
-                }
-
-                int frameResult = source.getNextFrame(bitmap[index]);
-                if (frameResult == -1) {
-                    // render failed: abort without marking the cache as complete
-                    closed.set(true);
-                    continue;
-                }
-                if (frameResult != 1) {
-                    break;
-                }
-                countDownLatch[index] = new CountDownLatch(1);
-
-
-                int finalIndex = index;
-                int finalFramePosition = framePosition;
-                RandomAccessFile finalRandomAccessFile1 = randomAccessFile;
-                bitmapCompressExecutor.execute(() -> {
-||||||| 21f7d109
-                if (cancelled.get() || closed.get()) {
-                    if (BuildVars.DEBUG_VERSION) {
-                        FileLog.d("cancelled cache generation");
-                    }
-                    closed.set(true);
-                    for (int i = 0; i < N; i++) {
-                        if (countDownLatch[i] != null) {
-                            try {
-                                countDownLatch[i].await();
-                            } catch (InterruptedException e) {
-                                e.printStackTrace();
-                            }
-                        }
-                        if (bitmap[i] != null) {
-                            try {
-                                bitmap[i].recycle();
-                            } catch (Exception e) {
-
-                            }
-                        }
-                    }
-                    randomAccessFile.close();
-                    source.releaseForGenerateCache();
-                    return;
-                }
-
-                int frameResult = source.getNextFrame(bitmap[index]);
-                if (frameResult == -1) {
-                    // render failed: abort without marking the cache as complete
-                    closed.set(true);
-                    continue;
-                }
-                if (frameResult != 1) {
-                    break;
-                }
-                countDownLatch[index] = new CountDownLatch(1);
-
-
-                int finalIndex = index;
-                int finalFramePosition = framePosition;
-                RandomAccessFile finalRandomAccessFile1 = randomAccessFile;
-                bitmapCompressExecutor.execute(() -> {
-=======
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                     if (cancelled.get() || closed.get()) {
-<<<<<<< HEAD
-                        countDownLatch[finalIndex].countDown();
-||||||| 21f7d109
-=======
                         if (BuildVars.DEBUG_VERSION) {
                             FileLog.d("cancelled cache generation");
                         }
                         // the finally block waits for the compress tasks; bitmaps belong to sharedTools
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
                         return;
                     }
 

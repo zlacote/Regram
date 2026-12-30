@@ -255,7 +255,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
         }
     }
 
-<<<<<<< HEAD
     private void searchGlobalSenders(String query, ArrayList<TLObject> results, LongSparseArray<TLObject> resultsMap) {
         if (senderSearchRunnable != null) {
             AndroidUtilities.cancelRunOnUIThread(senderSearchRunnable);
@@ -302,11 +301,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
     }
 
     public TLRPC.User getFoundContextBot() {
-||||||| 21f7d109
-    public TLRPC.User getFoundContextBot() {
-=======
-    public TLGen_User getFoundContextBot() {
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         return foundContextBot;
     }
 
@@ -1330,13 +1324,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
             final String usernameString = result.toString().toLowerCase();
             boolean hasSpace = usernameString.indexOf(' ') >= 0;
             ArrayList<TLObject> newResult = new ArrayList<>();
-<<<<<<< HEAD
             final LongSparseArray<TLObject> newResultsMap = new LongSparseArray<>();
-||||||| 21f7d109
-            final LongSparseArray<TLRPC.User> newResultsHashMap = new LongSparseArray<>();
-=======
-            final LongSparseArray<TLGen_User> newResultsHashMap = new LongSparseArray<>();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             final LongSparseArray<TLObject> newMap = new LongSparseArray<>();
 
             final ArrayList<TLGen_TopPeer> bots = new ArrayList<>();

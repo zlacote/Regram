@@ -887,12 +887,8 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
             } else {
                 container.setScaleX(checked ? 0.787f : 1.0f);
                 container.setScaleY(checked ? 0.787f : 1.0f);
-<<<<<<< HEAD
                 imageView.setRoundRadius(checked ? dp(12) : 0);
-||||||| 21f7d109
-=======
                 invalidateGrid();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
             }
         }
         setHighQuality(photoEntry != null && photoEntry.isHighQuality() && isChecked());
@@ -952,12 +948,8 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
 
             container.setScaleX(checkBox.isChecked() ? 0.787f : 1.0f);
             container.setScaleY(checkBox.isChecked() ? 0.787f : 1.0f);
-<<<<<<< HEAD
             imageView.setRoundRadius(checkBox.isChecked() ? dp(12) : 0);
-||||||| 21f7d109
-=======
             invalidateGrid();
->>>>>>> 6121048fa20114a8a44534ffad0758a5587be63d
         }
     }
 
