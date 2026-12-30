@@ -1829,15 +1829,15 @@ void ConnectionsManager::resumeNetwork(bool partial) {
 }
 
 void ConnectionsManager::pauseNetwork() {
-    if (lastPauseTime != 0) {
-        return;
-    }
-    lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
-    lastSystemPauseTime = getCurrentTime();
     scheduleTask([&] {
+        if (lastPauseTime != 0) {
+            return;
+        }
+        lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
+        lastSystemPauseTime = getCurrentTime();
         engineSetOnline(false);
+        saveConfig();
     });
-    saveConfig();
 }
 
 void ConnectionsManager::setNetworkAvailable(bool value, int32_t type, bool slow) {

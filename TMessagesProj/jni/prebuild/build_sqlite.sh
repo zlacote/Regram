@@ -23,9 +23,10 @@
 # suitable tclsh is installed. The generated sqlite3.c is then compiled for every
 # ABI. build_sqlite/ is a temporary workspace, removed after a successful build.
 #
-# No SQLITE_* options are set: the library keeps SQLite's default configuration,
-# as the in-tree build did. Runtime settings that differ between versions are
-# pinned in SqliteWrapper.cpp, not here.
+# The SQLITE_* options below are exteraGram's: unused parts (deprecated APIs,
+# extension loading, decltype, progress callback, authorizer, memory statistics)
+# are left out. Runtime settings that differ between versions are pinned in
+# SqliteWrapper.cpp, not here.
 #
 # Optional environment overrides:
 #   SQLITE_SOURCE_DIR=/path/to/sqlite
@@ -107,6 +108,17 @@ add_library(sqlite STATIC ${SQLITE_AMALGAMATION}/sqlite3.c)
 
 set_target_properties(sqlite PROPERTIES
     POSITION_INDEPENDENT_CODE ON
+)
+
+# exteraGram's SQLite configuration
+target_compile_definitions(sqlite PRIVATE
+    SQLITE_OMIT_DEPRECATED
+    SQLITE_OMIT_LOAD_EXTENSION
+    SQLITE_OMIT_DECLTYPE
+    SQLITE_OMIT_PROGRESS_CALLBACK
+    SQLITE_OMIT_AUTHORIZATION
+    SQLITE_DEFAULT_MEMSTATUS=0
+    SQLITE_THREADSAFE=1
 )
 
 # The same definitions and options the in-tree sqlite target had. Most of the
