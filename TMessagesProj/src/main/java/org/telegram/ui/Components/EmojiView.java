@@ -5958,22 +5958,22 @@ public class EmojiView extends FrameLayout implements
             }
         }
         final int iconFilterColor = glassDesign ? getGlassIconColor(0.6f) : getThemedColor(Theme.key_chat_emojiPanelBackspace);
-        final boolean iconFilterChanged = iconFilterColor != lastIconFilterColor;
-        lastIconFilterColor = iconFilterColor;
-        if (backspaceButton != null) {
-            if (iconFilterChanged) {
-                backspaceButton.setColorFilter(new PorterDuffColorFilter(iconFilterColor, PorterDuff.Mode.MULTIPLY));
+        if (iconColorFilter == null || iconFilterColor != lastIconFilterColor) {
+            lastIconFilterColor = iconFilterColor;
+            iconColorFilter = new PorterDuffColorFilter(iconFilterColor, PorterDuff.Mode.MULTIPLY);
+            if (backspaceButton != null) {
+                backspaceButton.setColorFilter(iconColorFilter);
             }
-            if (emojiSearchField == null) {
-                Theme.setSelectorDrawableColor(backspaceButton.getBackground(), getThemedColor(Theme.key_chat_emojiPanelBackground), false);
-                Theme.setSelectorDrawableColor(backspaceButton.getBackground(), getThemedColor(Theme.key_chat_emojiPanelBackground), true);
+            if (stickerSettingsButton != null) {
+                stickerSettingsButton.setColorFilter(iconColorFilter);
+            }
+            if (searchButton != null) {
+                searchButton.setColorFilter(iconColorFilter);
             }
         }
-        if (stickerSettingsButton != null && iconFilterChanged) {
-            stickerSettingsButton.setColorFilter(new PorterDuffColorFilter(iconFilterColor, PorterDuff.Mode.MULTIPLY));
-        }
-        if (searchButton != null && iconFilterChanged) {
-            searchButton.setColorFilter(new PorterDuffColorFilter(iconFilterColor, PorterDuff.Mode.MULTIPLY));
+        if (backspaceButton != null && emojiSearchField == null) {
+            Theme.setSelectorDrawableColor(backspaceButton.getBackground(), getThemedColor(Theme.key_chat_emojiPanelBackground), false);
+            Theme.setSelectorDrawableColor(backspaceButton.getBackground(), getThemedColor(Theme.key_chat_emojiPanelBackground), true);
         }
         if (mediaBanTooltip != null) {
             if (mediaBanTooltip.getBackground() instanceof ShapeDrawable) {
@@ -6035,6 +6035,7 @@ public class EmojiView extends FrameLayout implements
     }
 
     // last colors applied by updateColorsInternal(): color filters are only recreated when the color changed
+    private PorterDuffColorFilter iconColorFilter;
     private Drawable lastFilteredBackground, lastEmojiLockDrawable;
     private int lastBackgroundFilterColor, lastIconFilterColor, lastEmptyImageFilterColor, lastAnimatedEmojiTextColor, lastEmojiLockColor;
 
@@ -6051,9 +6052,15 @@ public class EmojiView extends FrameLayout implements
                     setElevation(AndroidUtilities.dp(2));
                 }
                 setBackgroundResource(R.drawable.smiles_popup);
-                getBackground().setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_emojiPanelBackground), PorterDuff.Mode.MULTIPLY));
+                final int bgColor = getThemedColor(Theme.key_chat_emojiPanelBackground);
+                Drawable bg = getBackground();
+                if (bg != null) {
+                    lastFilteredBackground = bg;
+                    lastBackgroundFilterColor = bgColor;
+                    bg.setColorFilter(new PorterDuffColorFilter(bgColor, PorterDuff.Mode.MULTIPLY));
+                }
                 if (needEmojiSearch && shouldDrawBackground) {
-                    bottomTabContainerBackground.setBackgroundColor(getThemedColor(Theme.key_chat_emojiPanelBackground));
+                    bottomTabContainerBackground.setBackgroundColor(bgColor);
                 }
                 currentBackgroundType = 1;
             }
