@@ -3108,7 +3108,6 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
 
                     @Override
                     public void afterTextChanged(Editable s) {
-                        ignore = true;
                         boolean error = false;
                         for (int a = 0; a < s.length(); a++) {
                             char ch = s.charAt(a);
@@ -3117,7 +3116,6 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                                 break;
                             }
                         }
-                        ignore = false;
                         if (error) {
                             field.setErrorText(LocaleController.getString(R.string.PassportUseLatinOnly));
                         } else {
@@ -3598,7 +3596,6 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                 } else if (currentDocumentsType.type == TLGen_SecureValueType.secureValueTypeDriverLicense) {
                     translationInfo = LocaleController.getString(R.string.PassportAddDriverLicenceInfo);
                 } else {
-                } else {
                     translationInfo = "";
                 }
                 createTranslationSection(context, translationInfo);
@@ -3676,7 +3673,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                             } else {
                                 currentResidence = country.shortname;
                             }
-                            editText.setText(country.name);
+                            inputFields[field12].setText(country.name);
                         });
                         presentFragment(fragment);
                     }
@@ -5553,6 +5550,11 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         byte[] decrypted_file_secret = decryptValueSecret(file_secret, file_hash);
 
         byte[] file_secret_hash = Utilities.computeSHA512(decrypted_file_secret, file_hash);
+        byte[] file_key = new byte[32];
+        System.arraycopy(file_secret_hash, 0, file_key, 0, 32);
+        byte[] file_iv = new byte[16];
+        System.arraycopy(file_secret_hash, 32, file_iv, 0, 16);
+
         return new SecureDocumentKey(file_key, file_iv);
     }
 
@@ -5610,11 +5612,6 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
             return null;
         }
         byte[] file_secret_hash = Utilities.computeSHA512(file_secret, file_hash);
-        byte[] file_key = new byte[32];
-        System.arraycopy(file_secret_hash, 0, file_key, 0, 32);
-        byte[] file_iv = new byte[16];
-        System.arraycopy(file_secret_hash, 32, file_iv, 0, 16);
-
         byte[] decryptedData = new byte[data.length];
         System.arraycopy(data, 0, decryptedData, 0, data.length);
         aesCbcCrypt(decryptedData, file_secret_hash, 0);

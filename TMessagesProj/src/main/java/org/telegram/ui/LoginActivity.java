@@ -1936,9 +1936,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         });
     }
 
-    private void setupCodeFields(CodeFieldContainer container, Runnable onBeforeTextChanged) {
+    private void setupCodeFields(SlideView slideView, CodeFieldContainer container, Runnable onBeforeTextChanged) {
         for (CodeNumberField f : container.codeField) {
-            f.setShowSoftInputOnFocusCompat(!(hasCustomKeyboard() && !isCustomKeyboardForceDisabled()));
+            f.setShowSoftInputOnFocusCompat(!(slideView.hasCustomKeyboard() && !isCustomKeyboardForceDisabled()));
             f.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -4754,12 +4754,143 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             super.onConfigurationChanged(newConfig);
 
             if (codeFieldContainer != null && codeFieldContainer.codeField != null) {
-                setupCodeFields(codeFieldContainer, () -> {
-                    if (postedErrorColorTimeout) {
-                        removeCallbacks(errorColorTimeout);
-                        errorColorTimeout.run();
+                for (CodeNumberField f : codeFieldContainer.codeField) {
+                    f.setShowSoftInputOnFocusCompat(!(hasCustomKeyboard() && !isCustomKeyboardForceDisabled()));
+                }
+            }
+        }
+
+        private void tryShowProgress(int reqId) {
+            tryShowProgress(reqId, true);
+        }
+
+        private void tryShowProgress(int reqId, boolean animate) {
+            if (starsToDotsDrawable != null) {
+                if (isDotsAnimationVisible) {
+                    return;
+                }
+                isDotsAnimationVisible = true;
+                if (hintDrawable.getCurrentFrame() != hintDrawable.getFramesCount() - 1) {
+                    hintDrawable.setOnAnimationEndListener(()-> AndroidUtilities.runOnUIThread(()-> tryShowProgress(reqId, animate)));
+                    return;
+                }
+
+                starsToDotsDrawable.setOnAnimationEndListener(()-> AndroidUtilities.runOnUIThread(()->{
+                    blueImageView.setAutoRepeat(true);
+                    dotsDrawable.setCurrentFrame(0, false);
+                    dotsDrawable.setAutoRepeat(1);
+                    blueImageView.setAnimation(dotsDrawable);
+                    blueImageView.playAnimation();
+                }));
+                blueImageView.setAutoRepeat(false);
+                starsToDotsDrawable.setCurrentFrame(0, false);
+                blueImageView.setAnimation(starsToDotsDrawable);
+                blueImageView.playAnimation();
+                return;
+            }
+            needShowProgress(reqId, animate);
+        }
+
+        private void tryHideProgress(boolean cancel) {
+            tryHideProgress(cancel, true);
+        }
+
+        private void tryHideProgress(boolean cancel, boolean animate) {
+            if (starsToDotsDrawable != null) {
+                if (!isDotsAnimationVisible) {
+                    return;
+                }
+                isDotsAnimationVisible = false;
+                blueImageView.setAutoRepeat(false);
+                dotsDrawable.setAutoRepeat(0);
+                dotsDrawable.setOnFinishCallback(()-> AndroidUtilities.runOnUIThread(()->{
+                    dotsToStarsDrawable.setOnAnimationEndListener(()-> AndroidUtilities.runOnUIThread(()->{
+                        blueImageView.setAutoRepeat(false);
+                        blueImageView.setAnimation(hintDrawable);
+                    }));
+
+                    blueImageView.setAutoRepeat(false);
+                    dotsToStarsDrawable.setCurrentFrame(0, false);
+                    blueImageView.setAnimation(dotsToStarsDrawable);
+                    blueImageView.playAnimation();
+                }), dotsDrawable.getFramesCount() - 1);
+                return;
+            }
+            needHideProgress(cancel, animate);
+        }
+
+        @Override
+        public String getHeaderName() {
+            if (currentType == AUTH_TYPE_FLASH_CALL || currentType == AUTH_TYPE_MISSED_CALL) {
+                return phone;
+            } else {
+                return getString("YourCode", R.string.YourCode);
+            }
+        }
+
+        @Override
+        public boolean needBackButton() {
+            return true;
+        }
+
+        @Override
+        public void setParams(Bundle params, boolean restore) {
+            if (params == null) {
+                if (nextCodeParams != null && nextCodeAuth != null) {
+                    setProblemTextVisible(true);
+                    timeText.setVisibility(GONE);
+                    if (problemText != null) {
+                        problemText.setVisibility(VISIBLE);
+                        ThemeBind.textColor(problemText, Theme.key_windowBackgroundWhiteValueText);
+                        int resId;
+                        if (nextType == AUTH_TYPE_PHRASE) {
+                            resId = R.string.ReturnEnteringPhrase;
+                        } else if (nextType == AUTH_TYPE_WORD) {
+                            resId = R.string.ReturnEnteringWord;
+                        } else {
+                            resId = R.string.ReturnEnteringSMS;
+                        }
+                        problemText.setText(AndroidUtilities.replaceArrows(getString(resId), true, dp(1), dp(1)));
                     }
-                });
+                }
+                return;
+            }
+            registerEventObservers(restore);
+
+            currentParams = params;
+            phone = params.getString("phone");
+            emailPhone = params.getString("ephone");
+            requestPhone = params.getString("phoneFormated");
+            phoneHash = params.getString("phoneHash");
+            time = params.getInt("timeout");
+            openTime = (int) (System.currentTimeMillis() / 1000);
+            nextType = params.getInt("nextType");
+            pattern = params.getString("pattern");
+            prefix = params.getString("prefix");
+            length = params.getInt("length");
+            prevType = params.getInt("prevType", 0);
+            if (length == 0) {
+                length = 5;
+            }
+            url = params.getString("url");
+
+            nextCodeParams = null;
+            nextCodeAuth = null;
+
+            codeFieldContainer.setNumbersCount(length, currentType);
+            final boolean autoOnly = isSimBindAutoOnly();
+            setupCodeFields(this, codeFieldContainer, () -> {
+                if (postedErrorColorTimeout) {
+                    removeCallbacks(errorColorTimeout);
+                    errorColorTimeout.run();
+                }
+            });
+            if (autoOnly) {
+                for (CodeNumberField f : codeFieldContainer.codeField) {
+                    f.setShowSoftInputOnFocusCompat(false);
+                    f.setFocusable(false);
+                }
+            }
 
             if (prevType == AUTH_TYPE_PHRASE) {
                 prevTypeTextView.setVisibility(View.VISIBLE);
@@ -6819,7 +6950,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
 
             codeFieldContainer.setNumbersCount(length, AUTH_TYPE_MESSAGE);
-            setupCodeFields(codeFieldContainer, () -> {
+            setupCodeFields(this, codeFieldContainer, () -> {
                 if (postedErrorColorTimeout) {
                     removeCallbacks(errorColorTimeout);
                     errorColorTimeout.run();
@@ -7174,7 +7305,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
             };
             codeFieldContainer.setNumbersCount(6, AUTH_TYPE_MESSAGE);
-            setupCodeFields(codeFieldContainer, () -> {
+            setupCodeFields(this, codeFieldContainer, () -> {
                 if (postedErrorColorTimeout) {
                     removeCallbacks(errorColorTimeout);
                     errorColorTimeout.run();
