@@ -1,5 +1,7 @@
 package org.telegram.ui.Cells.Messages;
 
+import com.exteragram.messenger.AvatarCornerType;
+import com.exteragram.messenger.ExteraConfig;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.Stars.StarsController.findAttribute;
@@ -329,7 +331,7 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
     }
 
     protected int getPictureRadius() {
-        return newStyle ? stickerSize / 2 : 0;
+        return newStyle ? ExteraConfig.getAvatarCorners(stickerSize * 0.7f, true) : 0;
     }
 
     protected int getImageSize(@NonNull MessageObject messageObject) {
@@ -689,6 +691,11 @@ abstract class ButtonCardActionLayout implements ActionCardLayout {
             setImageCoords(x, y, Math.max(0, imageSize));
             if (insetsPicture()) {
                 imageSize += dp(20);
+            }
+            // exteraGram: avatar shape follows the size the picture ends up with
+            if (imageReceiver.getRoundRadius()[0] != 0) {
+                imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(imageSize, true,
+                    messageObject.type == MessageObject.TYPE_COMMUNITY_CHANGED ? AvatarCornerType.COMMUNITY : AvatarCornerType.DEFAULT));
             }
         } else if (messageObject.type == MessageObject.TYPE_GIFT_PREMIUM_CHANNEL) {
             imageSize = (int) (stickerSize * (AndroidUtilities.isTablet() ? 1.0f : 1.2f));

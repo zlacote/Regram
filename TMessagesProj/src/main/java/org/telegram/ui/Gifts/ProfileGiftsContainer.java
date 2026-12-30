@@ -2095,7 +2095,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
             getString(editing != null ? R.string.Gift2EditCollectionNameTitle : R.string.Gift2NewCollectionTitle),
             editing != null ? null : getString(R.string.Gift2NewCollectionText),
             getString(R.string.Gift2NewCollectionHint), editing, 12,
-            getString(editing != null ? R.string.Edit : R.string.Create), resourcesProvider, whenDone::run);
+            getString(editing != null ? R.string.Edit : R.string.Create), overlayResourcesProvider, whenDone::run);
     }
 
     public void createCollection() {

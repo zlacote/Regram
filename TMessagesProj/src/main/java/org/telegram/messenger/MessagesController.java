@@ -1722,7 +1722,12 @@ public class MessagesController extends BaseController implements NotificationCe
         dismissedSuggestions = mainPreferences.getStringSet("dismissedSuggestions", null);
         transcribeButtonPressed = mainPreferences.getInt("transcribeButtonPressed", 0);
         telegramAntispamUserId = mainPreferences.getLong("telegramAntispamUserId", -1);
-        boolean isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
+        boolean isTest = false;
+        try {
+            isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
+        } catch (UnsatisfiedLinkError e) {
+            FileLog.e(e);
+        }
         whitelistedBots = mainPreferences.getStringSet("whitelistedBots", new HashSet<>()).stream().map(s -> tryParseLong(s, 0)).collect(Collectors.toCollection(HashSet::new));
         starsGroupcallMessageLimits = parseTiersString(mainPreferences.getString("starsGroupcallMessageLimits", null));
         storiesPosting = mainPreferences.getString("storiesPosting", "enabled");

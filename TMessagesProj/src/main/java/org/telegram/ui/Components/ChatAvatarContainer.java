@@ -1051,18 +1051,19 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         rightDrawableContentDescription = null;
         rightDrawable2ContentDescription = null;
         rightDrawableIsScamOrVerified = false;
-        rightDrawableIsScam = scam || fake;
+        rightDrawableIsScam = scam || fake || spam;
         titleTextView.setRightDrawableTopPadding(0);
 
         boolean hasStatus = DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0;
 
         java.util.ArrayList<Drawable> statusIcons = new java.util.ArrayList<>();
 
-        if (scam || fake) {
-            ScamDrawable scamDrawable = new ScamDrawable(11, scam ? 0 : 1);
-            scamDrawable.setColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
+        if (scam || fake || spam) {
+            final int type = scam ? ScamDrawable.TYPE_SCAM : fake ? ScamDrawable.TYPE_FAKE : ScamDrawable.TYPE_SPAM;
+            ScamDrawable scamDrawable = new ScamDrawable(11, type);
+            scamDrawable.setColor(getThemedColor(type == ScamDrawable.TYPE_SPAM ? Theme.key_text_RedRegular : Theme.key_actionBarDefaultSubtitle));
             statusIcons.add(scamDrawable);
-            rightDrawable2ContentDescription = getString(R.string.ScamMessage);
+            rightDrawable2ContentDescription = getString(type == ScamDrawable.TYPE_SPAM ? R.string.SpamBadge : R.string.ScamMessage);
             rightDrawableIsScamOrVerified = true;
         }
         if (verified) {

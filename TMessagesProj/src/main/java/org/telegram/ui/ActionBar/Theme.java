@@ -9740,6 +9740,9 @@ public class Theme {
                 rotation = 45;
             }
             final ThemeAccent accent = currentTheme.getAccent(false);
+            if (previousTheme == null && MonetAccentHelper.isFallbackPattern(accent)) {
+                return MonetAccentHelper.createFallbackPatternDrawable(backgroundColor, gradientToColor1, gradientToColor2, gradientToColor3, rotation, (int) (accent.patternIntensity * 100), true, 0);
+            }
             final WallpaperBitmapHolder holder = accent != null && !TextUtils.isEmpty(accent.patternSlug) && previousTheme == null ? WallpaperMaskStore.loadLocal(accent.patternSlug) : null;
             if (gradientToColor1 == 0 && holder == null) {
                 return new ColorDrawable(backgroundColor);

@@ -570,12 +570,12 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
                     subtitle = formatAddressChips(address, getThemedColor(Theme.key_dialogTextGray3));
                 }
                 items.add(OptionFactory.as(OPTION_MY_WALLET, myWalletIcon, getString(R.string.Gift2MoveToMyWallet), subtitle));
-            } else {
-                if (fragmentIcon == null) {
-                    fragmentIcon = createOptionIcon(R.drawable.fragment, 0xFF000000);
-                }
-                items.add(OptionFactory.as(OPTION_FRAGMENT, fragmentIcon, getString(R.string.Gift2SendViaFragment), locked));
             }
+            // exteraGram offers Fragment even when the built-in wallet is available
+            if (fragmentIcon == null) {
+                fragmentIcon = createOptionIcon(R.drawable.fragment, 0xFF000000, 0xFFFFFFFF);
+            }
+            items.add(OptionFactory.as(OPTION_FRAGMENT, fragmentIcon, getString(R.string.Gift2SendViaFragment), locked));
         }
         return (items.size() - start) * dp(56);
     }
@@ -639,8 +639,12 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
     }
 
     private Drawable createOptionIcon(int iconResId, int backgroundColor) {
+        return createOptionIcon(iconResId, backgroundColor, getThemedColor(Theme.key_featuredStickers_buttonText));
+    }
+
+    private Drawable createOptionIcon(int iconResId, int backgroundColor, int iconColor) {
         final Drawable drawable = getContext().getResources().getDrawable(iconResId).mutate();
-        drawable.setColorFilter(new PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN));
+        drawable.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
         final CombinedDrawable icon = new CombinedDrawable(Theme.createCircleDrawable(dp(40), backgroundColor), drawable);
         icon.setIconSize(dp(24), dp(24));
         return icon;

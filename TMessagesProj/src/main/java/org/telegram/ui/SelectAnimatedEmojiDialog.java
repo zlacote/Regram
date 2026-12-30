@@ -1219,6 +1219,28 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     }
 
     private void onRecentLongClick() {
+        final boolean isEmojiStatus = type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_EMOJI_STATUS_CHANNEL_TOP;
+        if (!isEmojiStatus) {
+            if (onRecentClearedListener == null) {
+                return;
+            }
+            AlertDialog alertDialog = new AlertDialog.Builder(getContext())
+                    .setTitle(LocaleController.getString(R.string.ClearRecentReactionsAlertTitle))
+                    .setMessage(LocaleController.getString(R.string.ClearRecentReactionsAlertMessage))
+                    .setPositiveButton(LocaleController.getString(R.string.ClearButton), (dialog, which) -> {
+                        if (onRecentClearedListener != null) {
+                            onRecentClearedListener.onRecentCleared();
+                        }
+                    })
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .create();
+            alertDialog.show();
+            TextView button = (TextView) alertDialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            if (button != null) {
+                button.setTextColor(Theme.getColor(Theme.key_text_RedBold));
+            }
+            return;
+        }
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), null);
         builder.setTitle(LocaleController.getString(R.string.ClearRecentEmojiStatusesTitle));
         builder.setMessage(LocaleController.getString(R.string.ClearRecentEmojiStatusesText));

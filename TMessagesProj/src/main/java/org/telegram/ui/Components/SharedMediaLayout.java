@@ -2295,7 +2295,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
 
                     @Override
                     public void onTabAlbumCreateCollection() {
-                        AlertsCreator.createStoriesAlbumEnterNameForCreate(context, parent, resourcesProvider, name -> {
+                        AlertsCreator.createStoriesAlbumEnterNameForCreate(context, parent, overlayResourcesProvider, name -> {
                             getStoriesController().createAlbum(dialog_id, name, SharedMediaLayout.this::onStoryAlbumCreate);
                         });
                     }

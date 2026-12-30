@@ -1,5 +1,7 @@
 package org.telegram.ui.Cells.Messages;
 
+import com.exteragram.messenger.AvatarCornerType;
+import com.exteragram.messenger.ExteraConfig;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
@@ -160,7 +162,7 @@ class NoticeCardActionLayout extends ButtonCardActionLayout {
             } else {
                 StoriesUtilities.setImage(imageReceiver, storyItem);
             }
-            imageReceiver.setRoundRadius((int) (stickerSize / 2f));
+            imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(stickerSize * 0.7f, true));
         } else if (messageObject.type == MessageObject.TYPE_ACTION_WALLPAPER) {
             TLGen_WallPaper wallPaper = null;
             if (messageObject.currentEvent != null && messageObject.currentEvent.action instanceof TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionChangeWallpaper) {
@@ -191,7 +193,7 @@ class NoticeCardActionLayout extends ButtonCardActionLayout {
             } else {
                 wallpaperPreviewDrawable = null;
             }
-            imageReceiver.setRoundRadius((int) (stickerSize / 2f));
+            imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(stickerSize * 0.7f, true));
 
             float uploadingInfoProgress = getUploadingInfoProgress(messageObject);
             if (uploadingInfoProgress == 1f) {
@@ -201,7 +203,7 @@ class NoticeCardActionLayout extends ButtonCardActionLayout {
                 radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, !messageIdChanged, !messageIdChanged);
             }
         } else if (messageObject.type == MessageObject.TYPE_SUGGEST_PHOTO) {
-            imageReceiver.setRoundRadius((int) (stickerSize / 2f));
+            imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(stickerSize * 0.7f, true));
             imageReceiver.setAllowStartLottieAnimation(true);
             imageReceiver.setDelegate(null);
             TLGen_MessageAction_messageActionSuggestProfilePhoto action = (TLGen_MessageAction_messageActionSuggestProfilePhoto) messageObject.messageOwner.action;
@@ -247,7 +249,7 @@ class NoticeCardActionLayout extends ButtonCardActionLayout {
 
             imageReceiver.setAllowStartLottieAnimation(true);
             imageReceiver.setDelegate(null);
-            imageReceiver.setRoundRadius(dp(14));
+            imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(52, false, AvatarCornerType.COMMUNITY));
             imageReceiver.setAutoRepeatCount(1);
 
             cell.avatarDrawable.setInfo(community);
@@ -287,7 +289,7 @@ class NoticeCardActionLayout extends ButtonCardActionLayout {
 
     @Override
     protected int getPictureRadius() {
-        return is(MessageObject.TYPE_COMMUNITY_CHANGED) ? dp(14) : super.getPictureRadius();
+        return is(MessageObject.TYPE_COMMUNITY_CHANGED) ? ExteraConfig.getAvatarCorners(52, false, AvatarCornerType.COMMUNITY) : super.getPictureRadius();
     }
 
     @Override

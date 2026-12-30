@@ -100,15 +100,13 @@ public class RevenueSharingAdsInfoBottomSheet extends BottomSheetWithRecyclerLis
         View circle = new View(context) {
             private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Drawable icon = ContextCompat.getDrawable(context, R.drawable.large_ads_info).mutate();
-            private final PorterDuffColorFilter iconColorFilter = new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+            private final PorterDuffColorFilter iconColorFilter = new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN);
             {
                 icon.setColorFilter(iconColorFilter);
             }
             @Override protected void onDraw(Canvas canvas) {
                 final float w = getWidth(), h = getHeight();
-                if (p.getShader() == null) {
-                    p.setShader(new LinearGradient(w, 0, 0, h, 0xFFB86CF0, 0xFF6A8CFF, Shader.TileMode.CLAMP));
-                }
+                p.setColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));
                 canvas.drawCircle(w / 2f, h / 2f, Math.min(w, h) / 2f, p);
                 final int s = (int) (Math.min(w, h) * .68f); // [ADS-SHEET-COMPACT] +10%
                 icon.setBounds((int) (w - s) / 2, (int) (h - s) / 2, (int) (w + s) / 2, (int) (h + s) / 2);
