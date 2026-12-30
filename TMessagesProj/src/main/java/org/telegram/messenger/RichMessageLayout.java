@@ -6486,14 +6486,16 @@ public class RichMessageLayout {
                 canvas.restore();
             }
 
+            drawAnimatedGradient(canvas);
+            canvas.restore();
+        }
+
+        private void drawAnimatedGradient(Canvas canvas) {
             updateGradient();
             matrix.reset();
             matrix.postTranslate((System.currentTimeMillis() % 2000) / 2000f * maxWidth, 0);
             gradient.setLocalMatrix(matrix);
             canvas.drawRect(0, 0, root.getMinWidth(), getHeight(), paint);
-
-            canvas.restore();
-
             if (view != null) {
                 view.invalidate();
             }
@@ -6520,17 +6522,8 @@ public class RichMessageLayout {
             canvas.restore();
             root.textPaint.setColor(wasColor);
 
-            updateGradient();
-            matrix.reset();
-            matrix.postTranslate((System.currentTimeMillis() % 2000) / 2000f * maxWidth, 0);
-            gradient.setLocalMatrix(matrix);
-            canvas.drawRect(0, 0, root.getMinWidth(), getHeight(), paint);
-
+            drawAnimatedGradient(canvas);
             canvas.restore();
-
-            if (view != null) {
-                view.invalidate();
-            }
         }
 
         @Override
@@ -6650,6 +6643,265 @@ public class RichMessageLayout {
         }
     }
 
+    private static ColorMatrixColorFilter mediaFancyBlurFilter;
+
+    private int getBubbleMediaRadius() {
+        return SharedConfig.bubbleRadius > 2
+            ? dp(SharedConfig.bubbleRadius - 2)
+            : dp(SharedConfig.bubbleRadius);
+    }
+
+    private int getTopCornerRadius(boolean first, boolean leftCorner) {
+        final int rad = getBubbleMediaRadius();
+        final int nearRad = Math.min(dp(3), rad);
+        if (!first || hasNameOffset()) {
+            return nearRad;
+        }
+        final boolean outerCorner = leftCorner ? (isOut() || !isPinnedTop()) : (!isOut() || !isPinnedTop());
+        return outerCorner ? rad : nearRad;
+    }
+
+    private static void fitMediaSize(int maxWidth, int srcW, int srcH, int[] outSize) {
+        int width = maxWidth;
+        float scale = width / (float) Math.max(1, srcW);
+        int height = (int) (scale * srcH);
+        final int maxH = (int) (Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * 0.55f);
+        if (height > maxH) {
+            height = maxH;
+            scale = height / (float) Math.max(1, srcH);
+            width = (int) (scale * srcW);
+        }
+        outSize[0] = width;
+        outSize[1] = height;
+    }
+
+    private static boolean computeVideoAutoDownload(int currentAccount, TLRPC.Document document, boolean isVideo, boolean allowAutoplay) {
+        return !isVideo || (allowAutoplay && DownloadController.getInstance(currentAccount).canDownloadMedia(DownloadController.AUTODOWNLOAD_TYPE_VIDEO, document.size));
+    }
+
+    private static boolean photoMediaFileExists(int currentAccount, TLRPC.PhotoSize sizeFull) {
+        final File p1 = FileLoader.getInstance(currentAccount).getPathToAttach(sizeFull, true);
+        final File p2 = FileLoader.getInstance(currentAccount).getPathToAttach(sizeFull, false);
+        return p1.exists() || (p2 != null && p2.exists());
+    }
+
+    private static boolean documentMediaFileExists(int currentAccount, TLRPC.Document document) {
+        final File p1 = FileLoader.getInstance(currentAccount).getPathToAttach(document);
+        final File p2 = FileLoader.getInstance(currentAccount).getPathToAttach(document, true);
+        return (p1 != null && p1.exists()) || (p2 != null && p2.exists());
+    }
+
+    private static void applyPhotoMediaImage(ImageReceiver imageReceiver, MessageObject messageObject, TLRPC.Photo photo, TLRPC.PhotoSize sizeFull, TLRPC.PhotoSize strippedSize, boolean allowMedia) {
+        final ImageLocation thumbLoc = strippedSize != null ? ImageLocation.getForPhoto(strippedSize, photo) : null;
+        // same stripped thumb key with and without the full image, so starting a download keeps the thumb
+        imageReceiver.setStrippedLocation(ImageLocation.getForPhoto(sizeFull, photo));
+        imageReceiver.setImage(
+            null, null,
+            allowMedia ? ImageLocation.getForPhoto(sizeFull, photo) : null, null,
+            thumbLoc, "b1",
+            null, sizeFull.size, null, messageObject, 1
+        );
+    }
+
+    private static void applyVideoMediaImage(ImageReceiver imageReceiver, MessageObject messageObject, TLRPC.Document document, TLRPC.PhotoSize previewThumb, TLRPC.PhotoSize strippedThumb, boolean isVideo, boolean allowAutoplay, boolean mediaForced, boolean allowMedia) {
+        final ImageLocation thumbLoc = strippedThumb != null ? ImageLocation.getForDocument(strippedThumb, document) : null;
+        final ImageLocation imageLoc = previewThumb != null ? ImageLocation.getForDocument(previewThumb, document) : null;
+        imageReceiver.setStrippedLocation(ImageLocation.getForDocument(document));
+        if (allowMedia && isVideo && (allowAutoplay || mediaForced)) {
+            imageReceiver.setAllowStartAnimation(true);
+            imageReceiver.setAutoRepeat(1);
+            imageReceiver.setImage(
+                ImageLocation.getForDocument(document), ImageLoader.AUTOPLAY_FILTER,
+                imageLoc, null,
+                thumbLoc, "b1",
+                null, document.size, "mp4", messageObject, 1
+            );
+        } else {
+            imageReceiver.setImage(
+                null, null,
+                imageLoc, null,
+                thumbLoc, "b1",
+                null, document.size, "mp4", messageObject, 1
+            );
+        }
+    }
+
+    private static RadialProgress2 ensureMediaProgress(RadialProgress2 radialProgress, View view, int buttonX, int buttonY, int buttonSize) {
+        if (radialProgress == null && view != null) {
+            radialProgress = new RadialProgress2(view);
+            radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
+            radialProgress.setProgressColor(0xffffffff);
+            radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
+            radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
+        } else if (radialProgress != null && view != null) {
+            radialProgress.setParent(view);
+            radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
+        }
+        return radialProgress;
+    }
+
+    private static Bitmap prepareMediaBlurImage(ImageReceiver imageReceiver, ImageReceiver blurImageReceiver, Bitmap prevBlurSource) {
+        if (blurImageReceiver.getBitmap() != null && imageReceiver.getAnimation() != null) return prevBlurSource;
+        final Bitmap bitmap = imageReceiver.getBitmap();
+        if (bitmap == null || bitmap.isRecycled()) return prevBlurSource;
+        if (bitmap == prevBlurSource && blurImageReceiver.getBitmap() != null) return prevBlurSource;
+        blurImageReceiver.setImageBitmap(Utilities.stackBlurBitmapMax(bitmap, false));
+        if (mediaFancyBlurFilter == null) {
+            final ColorMatrix colorMatrix = new ColorMatrix();
+            AndroidUtilities.multiplyBrightnessColorMatrix(colorMatrix, .9f);
+            AndroidUtilities.adjustSaturationColorMatrix(colorMatrix, +.6f);
+            mediaFancyBlurFilter = new ColorMatrixColorFilter(colorMatrix);
+        }
+        blurImageReceiver.setColorFilter(mediaFancyBlurFilter);
+        return bitmap;
+    }
+
+    private static void startMediaSpoilerReveal(SpoilerReveal spoilerReveal, View view, ImageReceiver imageReceiver) {
+        final float w = imageReceiver.getImageWidth();
+        final float h = imageReceiver.getImageHeight();
+        spoilerReveal.start(view, imageReceiver.getImageX() + w / 2f, imageReceiver.getImageY() + h / 2f, w, h);
+    }
+
+    private static void drawMediaSpoilerOverlay(RichMessageLayout root, Canvas canvas, View targetView, ImageReceiver imageReceiver, ImageReceiver blurImageReceiver, SpoilerReveal spoilerReveal) {
+        final float x = imageReceiver.getImageX();
+        final float y = imageReceiver.getImageY();
+        final float w = imageReceiver.getImageWidth();
+        final float h = imageReceiver.getImageHeight();
+        if (w <= 0 || h <= 0) return;
+        canvas.save();
+        canvas.clipRect(x, y, x + w, y + h);
+        spoilerReveal.clipOut(canvas);
+        if (blurImageReceiver.getBitmap() != null) {
+            blurImageReceiver.setImageCoords(x, y, w, h);
+            blurImageReceiver.setAlpha(imageReceiver.getCurrentAlpha());
+            blurImageReceiver.draw(canvas);
+        }
+        final SpoilerEffect2 effect = root.getMediaSpoilerEffect();
+        if (effect != null) {
+            canvas.translate(x, y);
+            effect.draw(canvas, targetView, Math.round(w), Math.round(h), imageReceiver.getCurrentAlpha());
+        }
+        canvas.restore();
+        if (targetView != null) targetView.invalidate();
+    }
+
+    private static CharSequence getMediaAccessibilityText(boolean isVideo, boolean isSpoiler, SpoilerReveal spoilerReveal) {
+        final CharSequence type = LocaleController.getString(isVideo ? R.string.AttachVideo : R.string.AttachPhoto);
+        if (isSpoiler && !spoilerReveal.fullyRevealed()) {
+            return TextUtils.concat(type, ", ", LocaleController.getString(R.string.Spoiler));
+        }
+        return type;
+    }
+
+    private static int updateMediaDownloadButtonState(
+        RichMessageLayout root,
+        View view,
+        DownloadController.FileDownloadProgressListener listener,
+        ImageReceiver imageReceiver,
+        RadialProgress2 radialProgress,
+        String fileName,
+        boolean fileExists,
+        boolean isAnimated,
+        boolean isRealVideo,
+        boolean allowAutoplay,
+        boolean autoDownload,
+        boolean mediaForced,
+        boolean animated
+    ) {
+        if (TextUtils.isEmpty(fileName)) {
+            if (radialProgress != null) {
+                radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, false);
+            }
+            return -1;
+        }
+        final int buttonState;
+        final AnimatedFileDrawable animation = imageReceiver.getAnimation();
+        final boolean animationActive = animation != null && (animation.hasBitmap() || imageReceiver.isAnimationRunning());
+        if (fileExists || isAnimated && animationActive) {
+            DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(listener);
+            if (isRealVideo && !animationActive) {
+                buttonState = 3;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, false, animated);
+                }
+            } else if (isAnimated && !animationActive && !allowAutoplay && !mediaForced) {
+                buttonState = 2;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_GIF, false, animated);
+                }
+            } else {
+                buttonState = -1;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
+                }
+            }
+        } else {
+            DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, listener);
+            float setProgress = 0;
+            if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
+                buttonState = 1;
+                final Float progress = ImageLoader.getInstance().getFileProgress(fileName);
+                setProgress = progress != null ? progress : 0;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
+                }
+            } else if (isRealVideo) {
+                buttonState = 3;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, true, animated);
+                }
+            } else {
+                buttonState = 0;
+                if (radialProgress != null) {
+                    radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, true, animated);
+                }
+            }
+            if (radialProgress != null) radialProgress.setProgress(setProgress, false);
+        }
+        if (view != null) view.invalidate();
+        return buttonState;
+    }
+
+    private static int handleMediaButtonPress(
+        RichMessageLayout root,
+        View view,
+        ImageReceiver imageReceiver,
+        RadialProgress2 radialProgress,
+        int buttonState,
+        boolean animated,
+        TL_iv.PageBlock pageBlock,
+        Runnable applyMediaTrue
+    ) {
+        if (buttonState == 0) {
+            if (radialProgress != null) radialProgress.setProgress(0, animated);
+            applyMediaTrue.run();
+            if (radialProgress != null) {
+                radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
+            }
+            if (view != null) view.invalidate();
+            return 1;
+        } else if (buttonState == 1) {
+            imageReceiver.cancelLoadImage();
+            if (radialProgress != null) {
+                radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, false, animated);
+            }
+            if (view != null) view.invalidate();
+            return 0;
+        } else if (buttonState == 2) {
+            imageReceiver.setAllowStartAnimation(true);
+            applyMediaTrue.run();
+            imageReceiver.startAnimation();
+            if (radialProgress != null) {
+                radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
+            }
+            if (view != null) view.invalidate();
+            return -1;
+        } else if (buttonState == 3) {
+            if (root.delegate != null) root.delegate.openArticlePhoto(root.cell, pageBlock);
+        }
+        return buttonState;
+    }
+
     public static abstract class RichMediaBlock extends RichBlock
         implements DownloadController.FileDownloadProgressListener {
 
@@ -6667,7 +6919,6 @@ public class RichMessageLayout {
         private int buttonX, buttonY;
         private final int buttonSize = dp(48);
         private static Paint mediaBgPaint;
-        private static ColorMatrixColorFilter fancyBlurFilter;
 
         public RichMediaBlock(RichMessageLayout root, Rect padding, int maxWidth, boolean first) {
             super(root, padding, maxWidth);
@@ -6718,22 +6969,6 @@ public class RichMessageLayout {
             return avail > imgWidth ? (avail - imgWidth) / 2 : 0;
         }
 
-        private void prepareBlurImage() {
-            if (blurImageReceiver.getBitmap() != null && imageReceiver.getAnimation() != null) return;
-            final Bitmap bitmap = imageReceiver.getBitmap();
-            if (bitmap == null || bitmap.isRecycled()) return;
-            if (bitmap == blurSource && blurImageReceiver.getBitmap() != null) return;
-            blurSource = bitmap;
-            blurImageReceiver.setImageBitmap(Utilities.stackBlurBitmapMax(bitmap, false));
-            if (fancyBlurFilter == null) {
-                final ColorMatrix colorMatrix = new ColorMatrix();
-                AndroidUtilities.multiplyBrightnessColorMatrix(colorMatrix, .9f);
-                AndroidUtilities.adjustSaturationColorMatrix(colorMatrix, +.6f);
-                fancyBlurFilter = new ColorMatrixColorFilter(colorMatrix);
-            }
-            blurImageReceiver.setColorFilter(fancyBlurFilter);
-        }
-
         private final Path clipPath = new Path();
         @Override
         protected void onDraw(Canvas canvas) {
@@ -6757,7 +6992,7 @@ public class RichMessageLayout {
                 canvas.drawRect(-bleedL, 0, width + bleedR, imgHeight, mediaBgPaint);
             }
             if (fit) {
-                prepareBlurImage();
+                blurSource = prepareMediaBlurImage(imageReceiver, blurImageReceiver, blurSource);
                 updateRoundRadius(blurImageReceiver, false);
                 updateRoundRadius(imageReceiver, true);
                 if (blurImageReceiver.getBitmap() != null) {
@@ -6790,54 +7025,23 @@ public class RichMessageLayout {
                 imageReceiver.setRoundRadius(0);
                 return;
             }
-            int rad;
-            if (SharedConfig.bubbleRadius > 2) {
-                rad = dp(SharedConfig.bubbleRadius - 2);
-            } else {
-                rad = dp(SharedConfig.bubbleRadius);
-            }
-            final int nearRad = Math.min(dp(3), rad);
             if (root.isCompactIn()) {
                 imageReceiver.setRoundRadius(dp(COMPACT_MEDIA_RADIUS));
                 return;
             }
-            imageReceiver.setRoundRadius(first && !root.hasNameOffset() && (root.isOut() || !root.isPinnedTop()) ? rad : nearRad, first && (!root.isOut() || !root.isPinnedTop()) ? rad : nearRad, nearRad, nearRad);
+            final int nearRad = Math.min(dp(3), root.getBubbleMediaRadius());
+            imageReceiver.setRoundRadius(root.getTopCornerRadius(first, true), root.getTopCornerRadius(first, false), nearRad, nearRad);
         }
 
         protected boolean isSpoiler() { return false; }
 
         private final SpoilerReveal spoilerReveal = new SpoilerReveal();
 
-        private void startSpoilerReveal() {
-            final float w = imageReceiver.getImageWidth();
-            final float h = imageReceiver.getImageHeight();
-            spoilerReveal.start(view, imageReceiver.getImageX() + w / 2f, imageReceiver.getImageY() + h / 2f, w, h);
-        }
-
         private void drawMediaSpoiler(Canvas canvas) {
             if (spoilerReveal.fullyRevealed()) return;
-            prepareBlurImage();
-            final float x = imageReceiver.getImageX();
-            final float y = imageReceiver.getImageY();
-            final float w = imageReceiver.getImageWidth();
-            final float h = imageReceiver.getImageHeight();
-            if (w <= 0 || h <= 0) return;
-            canvas.save();
-            canvas.clipRect(x, y, x + w, y + h);
-            spoilerReveal.clipOut(canvas);
-            if (blurImageReceiver.getBitmap() != null) {
-                updateRoundRadius(blurImageReceiver, false);
-                blurImageReceiver.setImageCoords(x, y, w, h);
-                blurImageReceiver.setAlpha(imageReceiver.getCurrentAlpha());
-                blurImageReceiver.draw(canvas);
-            }
-            final SpoilerEffect2 effect = root.getMediaSpoilerEffect();
-            if (effect != null) {
-                canvas.translate(x, y);
-                effect.draw(canvas, view, Math.round(w), Math.round(h), imageReceiver.getCurrentAlpha());
-            }
-            canvas.restore();
-            if (view != null) view.invalidate();
+            blurSource = prepareMediaBlurImage(imageReceiver, blurImageReceiver, blurSource);
+            updateRoundRadius(blurImageReceiver, false);
+            drawMediaSpoilerOverlay(root, canvas, view, imageReceiver, blurImageReceiver, spoilerReveal);
         }
 
         @Override
@@ -6890,7 +7094,7 @@ public class RichMessageLayout {
                     if (inside) {
                         if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
                         if (isSpoiler() && !spoilerReveal.isRevealing()) {
-                            startSpoilerReveal();
+                            startMediaSpoilerReveal(spoilerReveal, view, imageReceiver);
                         } else if (root.delegate != null) {
                             root.delegate.openArticlePhoto(root.cell, getBlock());
                         }
@@ -6914,11 +7118,7 @@ public class RichMessageLayout {
 
         @Override
         protected CharSequence getBlockAccessibilityElementText(int element) {
-            final CharSequence type = LocaleController.getString(isRealVideo() ? R.string.AttachVideo : R.string.AttachPhoto);
-            if (isSpoiler() && !spoilerReveal.fullyRevealed()) {
-                return TextUtils.concat(type, ", ", LocaleController.getString(R.string.Spoiler));
-            }
-            return type;
+            return getMediaAccessibilityText(isRealVideo(), isSpoiler(), spoilerReveal);
         }
 
         @Override
@@ -6931,7 +7131,7 @@ public class RichMessageLayout {
         @Override
         protected boolean onBlockAccessibilityElementClick(int element, View host) {
             if (isSpoiler() && !spoilerReveal.isRevealing()) {
-                startSpoilerReveal();
+                startMediaSpoilerReveal(spoilerReveal, view, imageReceiver);
                 return true;
             }
             if (root.delegate != null) {
@@ -6942,105 +7142,27 @@ public class RichMessageLayout {
         }
 
         private void didPressButton(boolean animated) {
-            if (buttonState == 0) {
-                mediaForced = true;
-                if (radialProgress != null) radialProgress.setProgress(0, animated);
-                applyImage(true);
-                buttonState = 1;
-                if (radialProgress != null) {
-                    radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
+            final int nextState = handleMediaButtonPress(
+                root, view, imageReceiver, radialProgress, buttonState, animated, getBlock(), () -> {
+                    // applyImage reads mediaForced, so it has to be set first
+                    mediaForced = true;
+                    applyImage(true);
                 }
-                if (view != null) view.invalidate();
-            } else if (buttonState == 1) {
-                mediaForced = false;
-                imageReceiver.cancelLoadImage();
-                buttonState = 0;
-                if (radialProgress != null) {
-                    radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, false, animated);
-                }
-                if (view != null) view.invalidate();
-            } else if (buttonState == 2) {
-                mediaForced = true;
-                imageReceiver.setAllowStartAnimation(true);
-                applyImage(true);
-                imageReceiver.startAnimation();
-                buttonState = -1;
-                if (radialProgress != null) {
-                    radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
-                }
-                if (view != null) view.invalidate();
-            } else if (buttonState == 3) {
-                if (root.delegate != null) root.delegate.openArticlePhoto(root.cell, getBlock());
-            }
+            );
+            if (nextState == 0) mediaForced = false;
+            buttonState = nextState;
         }
 
         public void updateButtonState(boolean animated) {
             ensureProgress();
-            final String fileName = getFileName();
-            if (TextUtils.isEmpty(fileName)) {
-                buttonState = -1;
-                if (radialProgress != null) {
-                    radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, false);
-                }
-                return;
-            }
-            final AnimatedFileDrawable animation = imageReceiver.getAnimation();
-            final boolean animationActive = animation != null && (animation.hasBitmap() || imageReceiver.isAnimationRunning());
-            if (fileExists() || isAnimatedContent() && animationActive) {
-                DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
-                if (isRealVideo() && !animationActive) {
-                    buttonState = 3;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, false, animated);
-                    }
-                } else if (isAnimatedContent() && !animationActive && !allowAutoplay() && !mediaForced) {
-                    buttonState = 2;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_GIF, false, animated);
-                    }
-                } else {
-                    buttonState = -1;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
-                    }
-                }
-            } else {
-                DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
-                float setProgress = 0;
-                if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
-                    buttonState = 1;
-                    Float progress = ImageLoader.getInstance().getFileProgress(fileName);
-                    setProgress = progress != null ? progress : 0;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
-                    }
-                } else if (isRealVideo()) {
-                    buttonState = 3;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, true, animated);
-                    }
-                } else {
-                    buttonState = 0;
-                    if (radialProgress != null) {
-                        radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, true, animated);
-                    }
-                }
-                if (radialProgress != null) radialProgress.setProgress(setProgress, false);
-            }
-            if (view != null) view.invalidate();
+            buttonState = updateMediaDownloadButtonState(
+                root, view, this, imageReceiver, radialProgress,
+                getFileName(), fileExists(), isAnimatedContent(), isRealVideo(), allowAutoplay(), autoDownload, mediaForced, animated
+            );
         }
 
         private void ensureProgress() {
-            if (radialProgress == null && view != null) {
-                radialProgress = new RadialProgress2(view);
-                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
-                radialProgress.setProgressColor(0xffffffff);
-                radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
-                radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
-            } else if (radialProgress != null && view != null) {
-                radialProgress.setParent(view);
-                radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
-            }
+            radialProgress = ensureMediaProgress(radialProgress, view, buttonX, buttonY, buttonSize);
         }
 
         @Override
@@ -7104,43 +7226,17 @@ public class RichMessageLayout {
                 strippedSize = null;
             }
 
-            int w = sizeFull != null ? sizeFull.w : 100;
-            int h = sizeFull != null ? sizeFull.h : 100;
-            int width = this.maxWidth;
-            float scale = width / (float) Math.max(1, w);
-            int height = (int) (scale * h);
-            final int maxH = (int) (Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * 0.55f);
-            if (height > maxH) {
-                height = maxH;
-                scale = height / (float) Math.max(1, h);
-                width = (int) (scale * w);
-            }
-            imgWidth = width;
-            imgHeight = height;
+            final int[] fittedSize = new int[2];
+            fitMediaSize(this.maxWidth, sizeFull != null ? sizeFull.w : 100, sizeFull != null ? sizeFull.h : 100, fittedSize);
+            imgWidth = fittedSize[0];
+            imgHeight = fittedSize[1];
             finishLayout();
         }
 
         @Override
         protected void applyImage(boolean allowMedia) {
             if (photo == null || sizeFull == null) return;
-            final ImageLocation thumbLoc = strippedSize != null ? ImageLocation.getForPhoto(strippedSize, photo) : null;
-            // same stripped thumb key with and without the full image, so starting a download keeps the thumb
-            imageReceiver.setStrippedLocation(ImageLocation.getForPhoto(sizeFull, photo));
-            if (allowMedia) {
-                imageReceiver.setImage(
-                    null, null,
-                    ImageLocation.getForPhoto(sizeFull, photo), null,
-                    thumbLoc, "b1",
-                    null, sizeFull.size, null, root.messageObject, 1
-                );
-            } else {
-                imageReceiver.setImage(
-                    null, null,
-                    null, null,
-                    thumbLoc, "b1",
-                    null, sizeFull.size, null, root.messageObject, 1
-                );
-            }
+            applyPhotoMediaImage(imageReceiver, root.messageObject, photo, sizeFull, strippedSize, allowMedia);
         }
 
         @Override
@@ -7150,10 +7246,7 @@ public class RichMessageLayout {
 
         @Override
         protected boolean fileExists() {
-            if (sizeFull == null) return true;
-            final File p1 = FileLoader.getInstance(root.currentAccount).getPathToAttach(sizeFull, true);
-            final File p2 = FileLoader.getInstance(root.currentAccount).getPathToAttach(sizeFull, false);
-            return p1.exists() || (p2 != null && p2.exists());
+            return sizeFull == null || photoMediaFileExists(root.currentAccount, sizeFull);
         }
 
         @Override
@@ -7209,17 +7302,10 @@ public class RichMessageLayout {
                     h = previewThumb != null ? previewThumb.h : 100;
                 }
             }
-            int width = this.maxWidth;
-            float scale = width / (float) Math.max(1, w);
-            int height = (int) (scale * h);
-            final int maxH = (int) (Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * 0.55f);
-            if (height > maxH) {
-                height = maxH;
-                scale = height / (float) Math.max(1, h);
-                width = (int) (scale * w);
-            }
-            imgWidth = width;
-            imgHeight = height;
+            final int[] fittedSize = new int[2];
+            fitMediaSize(this.maxWidth, w, h, fittedSize);
+            imgWidth = fittedSize[0];
+            imgHeight = fittedSize[1];
             finishLayout();
         }
 
@@ -7241,34 +7327,13 @@ public class RichMessageLayout {
         @Override
         protected boolean computeAutoDownload() {
             if (document == null) return false;
-            return isVideo
-                ? allowAutoplay() && DownloadController.getInstance(root.currentAccount).canDownloadMedia(DownloadController.AUTODOWNLOAD_TYPE_VIDEO, document.size)
-                : true;
+            return computeVideoAutoDownload(root.currentAccount, document, isVideo, allowAutoplay());
         }
 
         @Override
         protected void applyImage(boolean allowMedia) {
             if (document == null) return;
-            final ImageLocation thumbLoc = strippedThumb != null ? ImageLocation.getForDocument(strippedThumb, document) : null;
-            final ImageLocation imageLoc = previewThumb != null ? ImageLocation.getForDocument(previewThumb, document) : null;
-            imageReceiver.setStrippedLocation(ImageLocation.getForDocument(document));
-            if (allowMedia && isVideo && (allowAutoplay() || mediaForced)) {
-                imageReceiver.setAllowStartAnimation(true);
-                imageReceiver.setAutoRepeat(1);
-                imageReceiver.setImage(
-                    ImageLocation.getForDocument(document), ImageLoader.AUTOPLAY_FILTER,
-                    imageLoc, null,
-                    thumbLoc, "b1",
-                    null, document.size, "mp4", root.messageObject, 1
-                );
-            } else {
-                imageReceiver.setImage(
-                    null, null,
-                    imageLoc, null,
-                    thumbLoc, "b1",
-                    null, document.size, "mp4", root.messageObject, 1
-                );
-            }
+            applyVideoMediaImage(imageReceiver, root.messageObject, document, previewThumb, strippedThumb, isVideo, allowAutoplay(), mediaForced, allowMedia);
         }
 
         @Override
@@ -7278,10 +7343,7 @@ public class RichMessageLayout {
 
         @Override
         protected boolean fileExists() {
-            if (document == null) return true;
-            final File p1 = FileLoader.getInstance(root.currentAccount).getPathToAttach(document);
-            final File p2 = FileLoader.getInstance(root.currentAccount).getPathToAttach(document, true);
-            return (p1 != null && p1.exists()) || (p2 != null && p2.exists());
+            return document == null || documentMediaFileExists(root.currentAccount, document);
         }
 
         @Override
@@ -7315,19 +7377,10 @@ public class RichMessageLayout {
             this.block = block;
             imageReceiver.setAllowLoadingOnAttachedOnly(true);
 
-            int w = block.w > 0 ? block.w : 100;
-            int h = block.h > 0 ? block.h : 100;
-            int width = this.maxWidth;
-            float scale = width / (float) Math.max(1, w);
-            int height = (int) (scale * h);
-            final int maxH = (int) (Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * 0.55f);
-            if (height > maxH) {
-                height = maxH;
-                scale = height / (float) Math.max(1, h);
-                width = (int) (scale * w);
-            }
-            imgWidth = width;
-            imgHeight = height;
+            final int[] fittedSize = new int[2];
+            fitMediaSize(this.maxWidth, block.w > 0 ? block.w : 100, block.h > 0 ? block.h : 100, fittedSize);
+            imgWidth = fittedSize[0];
+            imgHeight = fittedSize[1];
             imageReceiver.setImageCoords(0, 0, imgWidth, imgHeight);
             applyImage();
         }
@@ -7490,13 +7543,11 @@ public class RichMessageLayout {
         private int seekBarWidth;
         private int layoutWidth = -1;
         private boolean layoutHasOptions;
-        private final RectF optionsHit = new RectF();
 
         private int buttonState;
         private int miniButtonState = -1;
         private boolean buttonPressed;
         private boolean miniButtonPressed;
-        private boolean optionsPressed;
         private final int observerTag;
 
         public RichAudioBlock(RichMessageLayout root, Rect padding, int maxWidth, TL_iv.pageBlockAudio block) {
@@ -7524,7 +7575,7 @@ public class RichMessageLayout {
 
         private void layoutInner() {
             layoutWidth = this.maxWidth + root.padLeft + root.padRight;
-            layoutHasOptions = canShowOptions();
+            layoutHasOptions = canShowDocumentOptions(currentDocument);
             seekBarX = buttonX + dp(50) + size;
             seekBarWidth = Math.max(0, layoutWidth - seekBarX - dp(layoutHasOptions ? 42 : 18));
 
@@ -7733,20 +7784,14 @@ public class RichMessageLayout {
         @Override
         protected void onDraw(Canvas canvas) {
             if (currentMessageObject == null || currentDocument == null) return;
-            if (layoutWidth != this.maxWidth + root.padLeft + root.padRight || layoutHasOptions != canShowOptions()) {
+            if (layoutWidth != this.maxWidth + root.padLeft + root.padRight || layoutHasOptions != canShowDocumentOptions(currentDocument)) {
                 layoutInner();
             }
 
             canvas.save();
             canvas.translate(-root.padLeft, 0);
 
-            radialProgress.setColorKeys(
-                root.isOut() ? Theme.key_chat_outLoader : Theme.key_chat_inLoader,
-                root.isOut() ? Theme.key_chat_outLoaderSelected : Theme.key_chat_inLoaderSelected,
-                root.isOut() ? Theme.key_chat_outMediaIcon : Theme.key_chat_inMediaIcon,
-                root.isOut() ? Theme.key_chat_outMediaIconSelected : Theme.key_chat_inMediaIconSelected
-            );
-            radialProgress.setProgressColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileProgress : Theme.key_chat_inFileProgress));
+            configureFileRadialProgressColors(radialProgress);
             radialProgress.setResourcesProvider(root.resourcesProvider);
             radialProgress.setMiniProgressBackgroundColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outLoader : Theme.key_chat_inLoader));
             radialProgress.draw(canvas);
@@ -7803,28 +7848,9 @@ public class RichMessageLayout {
                 canvas.restore();
             }
 
-            if (layoutHasOptions) {
-                final Drawable menuDrawable = root.isOut()
-                    ? root.getThemedDrawable(Theme.key_drawable_msgOutMenu)
-                    : Theme.chat_msgInMenuDrawable;
-                final int menuX = getMenuX();
-                final int menuY = dp(7);
-                menuDrawable.setBounds(menuX, menuY, menuX + menuDrawable.getIntrinsicWidth(), menuY + menuDrawable.getIntrinsicHeight());
-                menuDrawable.draw(canvas);
-                optionsHit.set(menuX - dp(8), 0, menuX + menuDrawable.getIntrinsicWidth() + dp(8), dp(54));
-            } else {
-                optionsHit.setEmpty();
-            }
+            drawDocumentOptionsMenu(canvas, layoutHasOptions, layoutWidth);
 
             canvas.restore();
-        }
-
-        private boolean canShowOptions() {
-            return currentDocument != null && root.cell != null && root.delegate != null && root.delegate.canSaveRichDocument(root.cell);
-        }
-
-        private int getMenuX() {
-            return layoutWidth + padding.right - dp(32);
         }
 
         @Override
@@ -7833,25 +7859,8 @@ public class RichMessageLayout {
             final float x = event.getX() + root.padLeft;
             final float y = event.getY();
 
-            final boolean insideOptions = optionsHit.contains(x, y);
-            if (act == MotionEvent.ACTION_DOWN && insideOptions) {
-                optionsPressed = true;
+            if (handleDocumentOptionsTouch(event, x, y, currentDocument, canShowDocumentOptions(currentDocument))) {
                 return true;
-            }
-            if (optionsPressed) {
-                if (act == MotionEvent.ACTION_MOVE && !insideOptions) {
-                    optionsPressed = false;
-                    return true;
-                }
-                if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                    final boolean openOptions = act == MotionEvent.ACTION_UP && insideOptions;
-                    optionsPressed = false;
-                    if (openOptions && canShowOptions()) {
-                        if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
-                        root.delegate.didPressRichDocumentOptions(root.cell, currentDocument, getCellBounds());
-                    }
-                    return true;
-                }
             }
 
             if (act == MotionEvent.ACTION_DOWN && miniButtonState >= 0 && Math.abs(x - (buttonX + size / 2f + dp(18))) <= dp(16) && Math.abs(y - (buttonY + size / 2f + dp(18))) <= dp(16)) {
@@ -7970,11 +7979,9 @@ public class RichMessageLayout {
         private final int buttonY = dp(9);
         private final int buttonSize = dp(42);
         private final int buttonTextSpacing = dp(14);
-        private final RectF optionsHit = new RectF();
         private final boolean hasPreview;
         private int buttonState;
         private boolean pressed;
-        private boolean optionsPressed;
         private int layoutWidth = -1;
         private final int observerTag;
 
@@ -8062,12 +8069,7 @@ public class RichMessageLayout {
                 radialProgress.setColorKeys(Theme.key_chat_mediaLoaderPhoto, Theme.key_chat_mediaLoaderPhotoSelected, Theme.key_chat_mediaLoaderPhotoIcon, Theme.key_chat_mediaLoaderPhotoIconSelected);
                 radialProgress.setProgressColor(root.getThemedColor(Theme.key_chat_mediaProgress));
             } else {
-                radialProgress.setColorKeys(
-                        root.isOut() ? Theme.key_chat_outLoader : Theme.key_chat_inLoader,
-                        root.isOut() ? Theme.key_chat_outLoaderSelected : Theme.key_chat_inLoaderSelected,
-                        root.isOut() ? Theme.key_chat_outMediaIcon : Theme.key_chat_inMediaIcon,
-                        root.isOut() ? Theme.key_chat_outMediaIconSelected : Theme.key_chat_inMediaIconSelected);
-                radialProgress.setProgressColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileProgress : Theme.key_chat_inFileProgress));
+                configureFileRadialProgressColors(radialProgress);
             }
             final String fileName = FileLoader.getAttachFileName(document);
             final File file = path();
@@ -8136,43 +8138,15 @@ public class RichMessageLayout {
             final int sizeY = titleY + titleLayout.getHeight() + dp(2);
             canvas.save(); canvas.translate(textX, titleY); titleLayout.draw(canvas); canvas.restore();
             canvas.save(); canvas.translate(textX, sizeY); sizeLayout.draw(canvas); canvas.restore();
-            if (canShowOptions()) {
-                final Drawable menuDrawable = root.isOut()
-                    ? root.getThemedDrawable(Theme.key_drawable_msgOutMenu)
-                    : Theme.chat_msgInMenuDrawable;
-                final int menuX = getMenuX();
-                final int menuY = dp(7);
-                menuDrawable.setBounds(menuX, menuY, menuX + menuDrawable.getIntrinsicWidth(), menuY + menuDrawable.getIntrinsicHeight());
-                menuDrawable.draw(canvas);
-                optionsHit.set(menuX - dp(8), 0, menuX + menuDrawable.getIntrinsicWidth() + dp(8), dp(54));
-            } else {
-                optionsHit.setEmpty();
-            }
+            drawDocumentOptionsMenu(canvas, canShowDocumentOptions(document), layoutWidth);
             canvas.restore();
         }
 
         @Override public boolean onTouchEvent(MotionEvent event) {
             final float x = event.getX() + root.padLeft;
             final float y = event.getY();
-            final boolean insideOptions = optionsHit.contains(x, y);
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && insideOptions) {
-                optionsPressed = true;
+            if (handleDocumentOptionsTouch(event, x, y, document, canShowDocumentOptions(document))) {
                 return true;
-            }
-            if (optionsPressed) {
-                if (event.getActionMasked() == MotionEvent.ACTION_MOVE && !insideOptions) {
-                    optionsPressed = false;
-                    return true;
-                }
-                if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                    final boolean openOptions = event.getActionMasked() == MotionEvent.ACTION_UP && insideOptions;
-                    optionsPressed = false;
-                    if (openOptions && document != null && canShowOptions()) {
-                        if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
-                        root.delegate.didPressRichDocumentOptions(root.cell, document, getCellBounds());
-                    }
-                    return true;
-                }
             }
             final boolean inside = x >= (hasPreview ? previewX : buttonX) && x <= layoutWidth - dp(12) && y >= dp(10) && y <= dp(hasPreview ? 96 : 53);
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN && inside) { pressed = true; return true; }
@@ -8183,14 +8157,6 @@ public class RichMessageLayout {
             }
             if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) pressed = false;
             return pressed;
-        }
-
-        private boolean canShowOptions() {
-            return document != null && root.cell != null && root.delegate != null && root.delegate.canSaveRichDocument(root.cell);
-        }
-
-        private int getMenuX() {
-            return layoutWidth + padding.right - dp(32);
         }
 
         @Override protected void onAttachedToWindow() { if (view != null) { radialProgress.setParent(view); radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT); previewImage.setParentView(view); } previewImage.onAttachedToWindow(); updateButtonState(false); }
@@ -8212,7 +8178,6 @@ public class RichMessageLayout {
         public final ImageReceiver imageReceiver = new ImageReceiver();
         public final ImageReceiver blurImageReceiver = new ImageReceiver();
         private Bitmap blurSource;
-        private static ColorMatrixColorFilter fancyBlurFilter;
         public RadialProgress2 radialProgress;
 
         public final TLRPC.Photo photo;
@@ -8327,23 +8292,17 @@ public class RichMessageLayout {
 
         private boolean computeAutoDownload() {
             if (document != null) {
-                return isVideo
-                    ? allowAutoplay() && DownloadController.getInstance(root.currentAccount).canDownloadMedia(DownloadController.AUTODOWNLOAD_TYPE_VIDEO, document.size)
-                    : true;
+                return computeVideoAutoDownload(root.currentAccount, document, isVideo, allowAutoplay());
             }
             return (DownloadController.getInstance(root.currentAccount).getCurrentDownloadMask() & DownloadController.AUTODOWNLOAD_TYPE_PHOTO) != 0;
         }
 
         public boolean fileExists() {
             if (sizeFull != null) {
-                final File p1 = FileLoader.getInstance(root.currentAccount).getPathToAttach(sizeFull, true);
-                final File p2 = FileLoader.getInstance(root.currentAccount).getPathToAttach(sizeFull, false);
-                return p1.exists() || (p2 != null && p2.exists());
+                return photoMediaFileExists(root.currentAccount, sizeFull);
             }
             if (document != null) {
-                final File p1 = FileLoader.getInstance(root.currentAccount).getPathToAttach(document);
-                final File p2 = FileLoader.getInstance(root.currentAccount).getPathToAttach(document, true);
-                return (p1 != null && p1.exists()) || (p2 != null && p2.exists());
+                return documentMediaFileExists(root.currentAccount, document);
             }
             return true;
         }
@@ -8356,59 +8315,14 @@ public class RichMessageLayout {
 
         private void applyImage(boolean allowMedia) {
             if (photo != null && sizeFull != null) {
-                final ImageLocation thumbLoc = strippedSize != null ? ImageLocation.getForPhoto(strippedSize, photo) : null;
-                // same stripped thumb key with and without the full image, so starting a download keeps the thumb
-                imageReceiver.setStrippedLocation(ImageLocation.getForPhoto(sizeFull, photo));
-                if (allowMedia) {
-                    imageReceiver.setImage(
-                        null, null,
-                        ImageLocation.getForPhoto(sizeFull, photo), null,
-                        thumbLoc, "b1",
-                        null, sizeFull.size, null, root.messageObject, 1
-                    );
-                } else {
-                    imageReceiver.setImage(
-                        null, null,
-                        null, null,
-                        thumbLoc, "b1",
-                        null, sizeFull.size, null, root.messageObject, 1
-                    );
-                }
+                applyPhotoMediaImage(imageReceiver, root.messageObject, photo, sizeFull, strippedSize, allowMedia);
             } else if (document != null) {
-                final ImageLocation thumbLoc = strippedThumb != null ? ImageLocation.getForDocument(strippedThumb, document) : null;
-                final ImageLocation imageLoc = previewThumb != null ? ImageLocation.getForDocument(previewThumb, document) : null;
-                imageReceiver.setStrippedLocation(ImageLocation.getForDocument(document));
-                if (allowMedia && isVideo && (allowAutoplay() || mediaForced)) {
-                    imageReceiver.setAllowStartAnimation(true);
-                    imageReceiver.setAutoRepeat(1);
-                    imageReceiver.setImage(
-                        ImageLocation.getForDocument(document), ImageLoader.AUTOPLAY_FILTER,
-                        imageLoc, null,
-                        thumbLoc, "b1",
-                        null, document.size, "mp4", root.messageObject, 1
-                    );
-                } else {
-                    imageReceiver.setImage(
-                        null, null,
-                        imageLoc, null,
-                        thumbLoc, "b1",
-                        null, document.size, "mp4", root.messageObject, 1
-                    );
-                }
+                applyVideoMediaImage(imageReceiver, root.messageObject, document, previewThumb, strippedThumb, isVideo, allowAutoplay(), mediaForced, allowMedia);
             }
         }
 
         public void ensureProgress(View view) {
-            if (radialProgress == null && view != null) {
-                radialProgress = new RadialProgress2(view);
-                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
-                radialProgress.setProgressColor(0xffffffff);
-                radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
-                radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
-            } else if (radialProgress != null && view != null) {
-                radialProgress.setParent(view);
-                radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
-            }
+            radialProgress = ensureMediaProgress(radialProgress, view, buttonX, buttonY, buttonSize);
         }
 
         public void attach(View view) {
@@ -8434,90 +8348,25 @@ public class RichMessageLayout {
             return false;
         }
 
-        private void prepareBlurImage() {
-            if (blurImageReceiver.getBitmap() != null && imageReceiver.getAnimation() != null) return;
-            final Bitmap bitmap = imageReceiver.getBitmap();
-            if (bitmap == null || bitmap.isRecycled()) return;
-            if (bitmap == blurSource && blurImageReceiver.getBitmap() != null) return;
-            blurSource = bitmap;
-            blurImageReceiver.setImageBitmap(Utilities.stackBlurBitmapMax(bitmap, false));
-            if (fancyBlurFilter == null) {
-                final ColorMatrix colorMatrix = new ColorMatrix();
-                AndroidUtilities.multiplyBrightnessColorMatrix(colorMatrix, .9f);
-                AndroidUtilities.adjustSaturationColorMatrix(colorMatrix, +.6f);
-                fancyBlurFilter = new ColorMatrixColorFilter(colorMatrix);
-            }
-            blurImageReceiver.setColorFilter(fancyBlurFilter);
-        }
-
         public void updateButtonState(View view, boolean animated) {
             if (view == null) view = parentView;
             ensureProgress(view);
-            final String fileName = getFileName();
-            if (TextUtils.isEmpty(fileName)) {
-                buttonState = -1;
-                if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, false);
-                return;
-            }
-            final AnimatedFileDrawable animation = imageReceiver.getAnimation();
-            final boolean animationActive = animation != null && (animation.hasBitmap() || imageReceiver.isAnimationRunning());
-            if (fileExists() || isVideo && animationActive) {
-                DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
-                if (realVideo && !animationActive) {
-                    buttonState = 3;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, false, animated);
-                } else if (isVideo && !animationActive && !allowAutoplay() && !mediaForced) {
-                    buttonState = 2;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_GIF, false, animated);
-                } else {
-                    buttonState = -1;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
-                }
-            } else {
-                DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
-                float setProgress = 0;
-                if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
-                    buttonState = 1;
-                    Float progress = ImageLoader.getInstance().getFileProgress(fileName);
-                    setProgress = progress != null ? progress : 0;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
-                } else if (realVideo) {
-                    buttonState = 3;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_PLAY, true, animated);
-                } else {
-                    buttonState = 0;
-                    if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, true, animated);
-                }
-                if (radialProgress != null) radialProgress.setProgress(setProgress, false);
-            }
-            if (view != null) view.invalidate();
+            buttonState = updateMediaDownloadButtonState(
+                root, view, this, imageReceiver, radialProgress,
+                getFileName(), fileExists(), isVideo, realVideo, allowAutoplay(), autoDownload, mediaForced, animated
+            );
         }
 
         private void didPressButton(View view, boolean animated) {
-            if (buttonState == 0) {
-                mediaForced = true;
-                if (radialProgress != null) radialProgress.setProgress(0, animated);
-                applyImage(true);
-                buttonState = 1;
-                if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_CANCEL, true, animated);
-                if (view != null) view.invalidate();
-            } else if (buttonState == 1) {
-                mediaForced = false;
-                imageReceiver.cancelLoadImage();
-                buttonState = 0;
-                if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_DOWNLOAD, false, animated);
-                if (view != null) view.invalidate();
-            } else if (buttonState == 2) {
-                mediaForced = true;
-                imageReceiver.setAllowStartAnimation(true);
-                applyImage(true);
-                imageReceiver.startAnimation();
-                buttonState = -1;
-                if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
-                if (view != null) view.invalidate();
-            } else if (buttonState == 3) {
-                if (root.delegate != null) root.delegate.openArticlePhoto(root.cell, pageBlock);
-            }
+            final int nextState = handleMediaButtonPress(
+                root, view, imageReceiver, radialProgress, buttonState, animated, pageBlock, () -> {
+                    // applyImage reads mediaForced, so it has to be set first
+                    mediaForced = true;
+                    applyImage(true);
+                }
+            );
+            if (nextState == 0) mediaForced = false;
+            buttonState = nextState;
         }
 
         public boolean isInside(float lx, float ly) {
@@ -8555,9 +8404,7 @@ public class RichMessageLayout {
                     if (inside) {
                         if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
                         if (isSpoiler() && !spoilerReveal.isRevealing()) {
-                            final float w = imageReceiver.getImageWidth();
-                            final float h = imageReceiver.getImageHeight();
-                            spoilerReveal.start(view, imageReceiver.getImageX() + w / 2f, imageReceiver.getImageY() + h / 2f, w, h);
+                            startMediaSpoilerReveal(spoilerReveal, view, imageReceiver);
                         } else if (root.delegate != null) {
                             root.delegate.openArticlePhoto(root.cell, pageBlock);
                         }
@@ -8573,18 +8420,12 @@ public class RichMessageLayout {
         }
 
         public CharSequence getAccessibilityText() {
-            final CharSequence type = LocaleController.getString(isVideo ? R.string.AttachVideo : R.string.AttachPhoto);
-            if (isSpoiler() && !spoilerReveal.fullyRevealed()) {
-                return TextUtils.concat(type, ", ", LocaleController.getString(R.string.Spoiler));
-            }
-            return type;
+            return getMediaAccessibilityText(isVideo, isSpoiler(), spoilerReveal);
         }
 
         public boolean onAccessibilityClick(View view) {
             if (isSpoiler() && !spoilerReveal.isRevealing()) {
-                final float w = imageReceiver.getImageWidth();
-                final float h = imageReceiver.getImageHeight();
-                spoilerReveal.start(view, imageReceiver.getImageX() + w / 2f, imageReceiver.getImageY() + h / 2f, w, h);
+                startMediaSpoilerReveal(spoilerReveal, view, imageReceiver);
                 return true;
             }
             if (root.delegate != null) {
@@ -8606,27 +8447,8 @@ public class RichMessageLayout {
         }
 
         private void drawSpoiler(Canvas canvas) {
-            prepareBlurImage();
-            final float x = imageReceiver.getImageX();
-            final float y = imageReceiver.getImageY();
-            final float w = imageReceiver.getImageWidth();
-            final float h = imageReceiver.getImageHeight();
-            if (w <= 0 || h <= 0) return;
-            canvas.save();
-            canvas.clipRect(x, y, x + w, y + h);
-            spoilerReveal.clipOut(canvas);
-            if (blurImageReceiver.getBitmap() != null) {
-                blurImageReceiver.setImageCoords(x, y, w, h);
-                blurImageReceiver.setAlpha(imageReceiver.getCurrentAlpha());
-                blurImageReceiver.draw(canvas);
-            }
-            final SpoilerEffect2 effect = root.getMediaSpoilerEffect();
-            if (effect != null) {
-                canvas.translate(x, y);
-                effect.draw(canvas, parentView, Math.round(w), Math.round(h), imageReceiver.getCurrentAlpha());
-            }
-            canvas.restore();
-            if (parentView != null) parentView.invalidate();
+            blurSource = prepareMediaBlurImage(imageReceiver, blurImageReceiver, blurSource);
+            drawMediaSpoilerOverlay(root, canvas, parentView, imageReceiver, blurImageReceiver, spoilerReveal);
         }
 
         @Override public int getObserverTag() { return observerTag; }
@@ -8768,19 +8590,13 @@ public class RichMessageLayout {
                 imageReceiver.setRoundRadius(top && left ? rad : 0, top && right ? rad : 0, bottom && right ? rad : 0, bottom && left ? rad : 0);
                 return;
             }
-            int rad;
-            if (SharedConfig.bubbleRadius > 2) {
-                rad = dp(SharedConfig.bubbleRadius - 2);
-            } else {
-                rad = dp(SharedConfig.bubbleRadius);
-            }
-            final int nearRad = Math.min(dp(3), rad);
             if (root.isCompactIn()) {
                 imageReceiver.setRoundRadius(dp(COMPACT_MEDIA_RADIUS));
                 return;
             }
-            final int tl = top && left ? (first && !root.hasNameOffset() && (root.isOut() || !root.isPinnedTop()) ? rad : nearRad) : 0;
-            final int tr = top && right ? (first && !root.hasNameOffset() && (!root.isOut() || !root.isPinnedTop()) ? rad : nearRad) : 0;
+            final int nearRad = Math.min(dp(3), root.getBubbleMediaRadius());
+            final int tl = top && left ? root.getTopCornerRadius(first, true) : 0;
+            final int tr = top && right ? root.getTopCornerRadius(first, false) : 0;
             final int br = bottom && right ? nearRad : 0;
             final int bl = bottom && left ? nearRad : 0;
             imageReceiver.setRoundRadius(tl, tr, br, bl);
@@ -8877,7 +8693,6 @@ public class RichMessageLayout {
         public final ArrayList<MediaCell> cells = new ArrayList<>();
 
         private int slideWidth, slideHeight;
-        private int dotsHeight;
         private int currentPage;
         private float pageOffset;
         private boolean dragging, verticalDragging;
@@ -8910,7 +8725,6 @@ public class RichMessageLayout {
             final int maxH = (int) (Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * 0.55f);
             if (h > maxH) h = maxH;
             slideHeight = h;
-            dotsHeight = 0;
             for (MediaCell c : cells) c.setRect(0, 0, slideWidth, slideHeight);
         }
 
@@ -8941,15 +8755,9 @@ public class RichMessageLayout {
                 clipPath.addRoundRect(0, 0, this.slideWidth, slideHeight, clipTl, clipTl, Path.Direction.CW);
                 canvas.clipPath(clipPath);
             } else if (first) {
-                int rad;
-                if (SharedConfig.bubbleRadius > 2) {
-                    rad = dp(SharedConfig.bubbleRadius - 2);
-                } else {
-                    rad = dp(SharedConfig.bubbleRadius);
-                }
-                final int nearRad = Math.min(dp(3), rad);
-                clipTl = (root.isOut() || !root.isPinnedTop()) && !root.hasNameOffset() ? rad : nearRad;
-                clipTr = (!root.isOut() || !root.isPinnedTop()) && !root.hasNameOffset() ? rad : nearRad;
+                final int nearRad = Math.min(dp(3), root.getBubbleMediaRadius());
+                clipTl = root.getTopCornerRadius(true, true);
+                clipTr = root.getTopCornerRadius(true, false);
                 clipBr = clipBl = nearRad;
                 final float[] radii = { clipTl, clipTl, clipTr, clipTr, clipBr, clipBr, clipBl, clipBl };
                 clipPath.rewind();
@@ -9021,7 +8829,7 @@ public class RichMessageLayout {
             }
         }
 
-        @Override public int getHeight() { return slideHeight + dotsHeight; }
+        @Override public int getHeight() { return slideHeight; }
         @Override public int getMinWidth() { return padding.left + this.maxWidth + padding.right; }
         @Override public int getLastLineWidth() { return getMinWidth(); }
 
@@ -9049,6 +8857,15 @@ public class RichMessageLayout {
             if (cells.isEmpty()) return false;
             final int page = Math.max(0, Math.min(currentPage, cells.size() - 1));
             return cells.get(page).onAccessibilityClick(host);
+        }
+
+        private void cancelCurrentPageTouch(MotionEvent event) {
+            if (currentPage >= 0 && currentPage < cells.size()) {
+                final MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                cells.get(currentPage).onTouchEvent(cancel, view);
+                cancel.recycle();
+            }
         }
 
         @Override
@@ -9083,23 +8900,13 @@ public class RichMessageLayout {
                     final float ddy = event.getY() - downY;
                     if (!dragging && Math.abs(ddy) > touchSlop && Math.abs(ddy) > Math.abs(ddx)) {
                         verticalDragging = true;
-                        if (currentPage >= 0 && currentPage < cells.size()) {
-                            final MotionEvent cancel = MotionEvent.obtain(event);
-                            cancel.setAction(MotionEvent.ACTION_CANCEL);
-                            cells.get(currentPage).onTouchEvent(cancel, view);
-                            cancel.recycle();
-                        }
+                        cancelCurrentPageTouch(event);
                         requestDisallowParentIntercept(false);
                         return true;
                     }
                     if (!dragging && Math.abs(ddx) > touchSlop && Math.abs(ddx) > Math.abs(ddy)) {
                         dragging = true;
-                        if (currentPage >= 0 && currentPage < cells.size()) {
-                            final MotionEvent cancel = MotionEvent.obtain(event);
-                            cancel.setAction(MotionEvent.ACTION_CANCEL);
-                            cells.get(currentPage).onTouchEvent(cancel, view);
-                            cancel.recycle();
-                        }
+                        cancelCurrentPageTouch(event);
                     }
                     if (dragging) {
                         float off = -ddx / (float) slideWidth;
@@ -9425,7 +9232,7 @@ public class RichMessageLayout {
 
         private StaticLayout numLayout;
         private float numLayoutY;
-        private int numLayoutLeft, numLayoutRight;
+        private int numLayoutLeft;
         private int listMarkerWidth;
         private CheckBoxBase checkbox;
         private float checkboxY;
@@ -9667,10 +9474,8 @@ public class RichMessageLayout {
             numLayout = new StaticLayout(number, root.numTextPaint, markerWidth,
                 root.isRtl() ? Layout.Alignment.ALIGN_NORMAL : Layout.Alignment.ALIGN_OPPOSITE, 1.0f, 0, false);
             numLayoutLeft = dp(4 + root.fontSize);
-            numLayoutRight = 0;
             for (int line = 0; line < numLayout.getLineCount(); ++line) {
                 numLayoutLeft = Math.min(numLayoutLeft, (int) numLayout.getLineLeft(line));
-                numLayoutRight = Math.max(numLayoutRight, (int) numLayout.getLineRight(line));
             }
             updateListMarkerY();
         }
@@ -9818,10 +9623,74 @@ public class RichMessageLayout {
             else if (checkboxItem instanceof TLGen_PageListOrderedItem) ((TLGen_PageListOrderedItem) checkboxItem).checked = value;
         }
 
+        private void applyCheckboxState(boolean checked) {
+            setCheckboxChecked(checked);
+            if (root.view != null) checkbox.setParentView(root.view);
+            checkbox.setChecked(checked, true);
+            invalidateCell();
+        }
+
         private boolean canToggleCheckbox() {
             return checkbox != null && checkboxItem != null
                 && root.getCell() != null && root.getDelegate() != null
                 && root.getDelegate().canToggleRichMessageCheckbox(root.getCell());
+        }
+
+        private final RectF documentOptionsHit = new RectF();
+        private boolean documentOptionsPressed;
+
+        protected boolean canShowDocumentOptions(TLRPC.Document document) {
+            return document != null && root.cell != null && root.delegate != null && root.delegate.canSaveRichDocument(root.cell);
+        }
+
+        protected void drawDocumentOptionsMenu(Canvas canvas, boolean show, int layoutWidth) {
+            if (show) {
+                final Drawable menuDrawable = root.isOut()
+                    ? root.getThemedDrawable(Theme.key_drawable_msgOutMenu)
+                    : Theme.chat_msgInMenuDrawable;
+                final int menuX = layoutWidth + padding.right - dp(32);
+                final int menuY = dp(7);
+                menuDrawable.setBounds(menuX, menuY, menuX + menuDrawable.getIntrinsicWidth(), menuY + menuDrawable.getIntrinsicHeight());
+                menuDrawable.draw(canvas);
+                documentOptionsHit.set(menuX - dp(8), 0, menuX + menuDrawable.getIntrinsicWidth() + dp(8), dp(54));
+            } else {
+                documentOptionsHit.setEmpty();
+            }
+        }
+
+        protected boolean handleDocumentOptionsTouch(MotionEvent event, float x, float y, TLRPC.Document document, boolean canShow) {
+            final int act = event.getActionMasked();
+            final boolean insideOptions = documentOptionsHit.contains(x, y);
+            if (act == MotionEvent.ACTION_DOWN && insideOptions) {
+                documentOptionsPressed = true;
+                return true;
+            }
+            if (documentOptionsPressed) {
+                if (act == MotionEvent.ACTION_MOVE && !insideOptions) {
+                    documentOptionsPressed = false;
+                    return true;
+                }
+                if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                    final boolean openOptions = act == MotionEvent.ACTION_UP && insideOptions;
+                    documentOptionsPressed = false;
+                    if (openOptions && document != null && canShow) {
+                        if (view != null) view.playSoundEffect(SoundEffectConstants.CLICK);
+                        root.delegate.didPressRichDocumentOptions(root.cell, document, getCellBounds());
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        protected void configureFileRadialProgressColors(RadialProgress2 progress) {
+            progress.setColorKeys(
+                root.isOut() ? Theme.key_chat_outLoader : Theme.key_chat_inLoader,
+                root.isOut() ? Theme.key_chat_outLoaderSelected : Theme.key_chat_inLoaderSelected,
+                root.isOut() ? Theme.key_chat_outMediaIcon : Theme.key_chat_inMediaIcon,
+                root.isOut() ? Theme.key_chat_outMediaIconSelected : Theme.key_chat_inMediaIconSelected
+            );
+            progress.setProgressColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileProgress : Theme.key_chat_inFileProgress));
         }
 
         private void toggleCheckbox() {
@@ -9831,19 +9700,11 @@ public class RichMessageLayout {
                 return;
             }
             final boolean newChecked = !getCheckboxChecked();
-            setCheckboxChecked(newChecked);
-            if (root.view != null) checkbox.setParentView(root.view);
-            checkbox.setChecked(newChecked, true);
-            invalidateCell();
+            applyCheckboxState(newChecked);
             if (root.view != null) {
                 root.view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             }
-            final Runnable revertOnError = () -> {
-                setCheckboxChecked(!newChecked);
-                if (root.view != null) checkbox.setParentView(root.view);
-                checkbox.setChecked(!newChecked, true);
-                invalidateCell();
-            };
+            final Runnable revertOnError = () -> applyCheckboxState(!newChecked);
             root.getDelegate().didToggleRichMessageCheckbox(root.getCell(), newChecked, revertOnError);
         }
         public boolean isHorizontallyDragging() { return false; }
