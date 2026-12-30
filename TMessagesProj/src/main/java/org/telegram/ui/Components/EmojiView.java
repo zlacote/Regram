@@ -6153,6 +6153,8 @@ public class EmojiView extends FrameLayout implements
         onOpen(false, false);
     }
 
+    private Runnable openGroupEmojiRunnable;
+
     public void onOpen(boolean forceEmoji, boolean groupEmojiHintWasVisible) {
         if (currentPage != 0 && stickersBanned) {
             currentPage = 0;
@@ -6167,7 +6169,14 @@ public class EmojiView extends FrameLayout implements
                 pager.setCurrentItem(0, !forceEmoji);
             }
             if (groupEmojiHintWasVisible) {
-                AndroidUtilities.runOnUIThread(() -> {
+                if (openGroupEmojiRunnable != null) {
+                    AndroidUtilities.cancelRunOnUIThread(openGroupEmojiRunnable);
+                }
+                AndroidUtilities.runOnUIThread(openGroupEmojiRunnable = () -> {
+                    openGroupEmojiRunnable = null;
+                    if (emojiAdapter == null || emojiGridView == null) {
+                        return;
+                    }
                     ArrayList<EmojiPack> packs = getEmojipacks();
                     for (int i = 0; i < packs.size(); i++) {
                         EmojiPack pack = packs.get(i);
@@ -6197,7 +6206,9 @@ public class EmojiView extends FrameLayout implements
                     stickersTab.selectTab(stickersTabOffset);
                 }
                 firstTabUpdate = false;
-                stickersLayoutManager.scrollToPositionWithOffset(0, 0);
+                if (stickersLayoutManager != null) {
+                    stickersLayoutManager.scrollToPositionWithOffset(0, 0);
+                }
             }
         } else if (currentPage == 2) {
             showBackspaceButton(false, false);
