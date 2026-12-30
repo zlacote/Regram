@@ -83,9 +83,12 @@ public class ApplicationLoader extends Application implements Provider {
     public static volatile NetworkInfo currentNetworkInfo;
     public static volatile Handler applicationHandler;
 
-    private static ConnectivityManager connectivityManager;
+    private static volatile ConnectivityManager connectivityManager;
     private static volatile boolean applicationInited = false;
-    private static volatile  ConnectivityManager.NetworkCallback networkCallback;
+    private static final Object initLock = new Object();
+    private static final Object networkCallbackLock = new Object();
+    private static volatile ConnectivityManager.NetworkCallback networkCallback;
+    private static volatile File cachedFilesDir;
     private static long lastNetworkCheckTypeTime;
     private static int lastKnownNetworkType = -1;
     private static final String PREF_PROXY_AUTO_DISABLED = "proxy_auto_disabled_by_vpn";
@@ -191,29 +194,46 @@ public class ApplicationLoader extends Application implements Provider {
     }
 
     public static File getFilesDirFixed() {
-        for (int a = 0; a < 10; a++) {
-            File path = ApplicationLoader.applicationContext.getFilesDir();
-            if (path != null) {
-                return path;
-            }
+        File cached = cachedFilesDir;
+        if (cached != null) {
+            return cached;
         }
-        try {
-            ApplicationInfo info = applicationContext.getApplicationInfo();
-            File path = new File(info.dataDir, "files");
-            path.mkdirs();
-            return path;
-        } catch (Exception e) {
-            FileLog.e(e);
+        Context context = ApplicationLoader.applicationContext;
+        if (context != null) {
+            for (int a = 0; a < 10; a++) {
+                File path = context.getFilesDir();
+                if (path != null) {
+                    cachedFilesDir = path;
+                    return path;
+                }
+            }
+            try {
+                ApplicationInfo info = context.getApplicationInfo();
+                if (info != null && info.dataDir != null) {
+                    File path = new File(info.dataDir, "files");
+                    if (!path.exists()) {
+                        path.mkdirs();
+                    }
+                    cachedFilesDir = path;
+                    return path;
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
         }
         return new File("/data/data/com.exteragram.messenger/files");
     }
 
     public static File getFilesDirFixed(String child) {
+        if (child == null) {
+            return null;
+        }
         try {
             File path = getFilesDirFixed();
             File dir = new File(path, child);
-            dir.mkdirs();
-
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
             return dir;
         } catch (Exception e) {
             FileLog.e(e);
@@ -225,7 +245,12 @@ public class ApplicationLoader extends Application implements Provider {
         if (applicationInited || applicationContext == null) {
             return;
         }
-        applicationInited = true;
+        synchronized (initLock) {
+            if (applicationInited || applicationContext == null) {
+                return;
+            }
+            applicationInited = true;
+        }
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
         try {
@@ -237,12 +262,15 @@ public class ApplicationLoader extends Application implements Provider {
         IconManager.INSTANCE.initialize(false);
 
         try {
-            connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+            getConnectivityManager();
             BroadcastReceiver networkStateReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     try {
-                        currentNetworkInfo = connectivityManager.getActiveNetworkInfo();
+                        ConnectivityManager cm = getConnectivityManager();
+                        currentNetworkInfo = cm != null ? cm.getActiveNetworkInfo() : null;
+                        lastKnownNetworkType = -1;
+                        lastNetworkCheckTypeTime = 0;
                     } catch (Throwable ignore) {
 
                     }
@@ -274,7 +302,9 @@ public class ApplicationLoader extends Application implements Provider {
 
         try {
             PowerManager pm = (PowerManager) ApplicationLoader.applicationContext.getSystemService(Context.POWER_SERVICE);
-            isScreenOn = pm.isScreenOn();
+            if (pm != null) {
+                isScreenOn = Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH ? pm.isInteractive() : pm.isScreenOn();
+            }
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("screen state = " + isScreenOn);
             }
@@ -301,8 +331,12 @@ public class ApplicationLoader extends Application implements Provider {
         }
         checkProxyForNetworkState();
 
-        ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
-        app.initPushServices();
+        ApplicationLoader app = applicationContext instanceof ApplicationLoader
+                ? (ApplicationLoader) applicationContext
+                : applicationLoaderInstance;
+        if (app != null) {
+            app.initPushServices();
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("app initied");
         }
@@ -316,8 +350,16 @@ public class ApplicationLoader extends Application implements Provider {
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
         // frame does not wait for it.
         AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(() -> {
-            org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
-            org.telegram.ui.Dictation.DictationLid.ensureOnStartup(applicationContext);
+            try {
+                org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
+            try {
+                org.telegram.ui.Dictation.DictationLid.ensureOnStartup(applicationContext);
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
         }), 3000);
     }
 
@@ -473,7 +515,7 @@ public class ApplicationLoader extends Application implements Provider {
             });
         }
 
-        applicationHandler = new Handler(applicationContext.getMainLooper());
+        applicationHandler = new Handler(applicationContext != null ? applicationContext.getMainLooper() : android.os.Looper.getMainLooper());
 
         RemoteUtils.initCached();
         AndroidUtilities.runOnUIThread(ApplicationLoader::startPushService);
@@ -520,6 +562,10 @@ public class ApplicationLoader extends Application implements Provider {
     });
 
     public static void startPushService() {
+        Context context = applicationContext;
+        if (context == null) {
+            return;
+        }
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
         boolean enabled;
         if (preferences.contains("pushService")) {
@@ -529,12 +575,16 @@ public class ApplicationLoader extends Application implements Provider {
         }
         if (enabled) {
             try {
-                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+                context.startService(new Intent(context, NotificationsService.class));
             } catch (Throwable ignore) {
 
             }
         } else {
-            applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));
+            try {
+                context.stopService(new Intent(context, NotificationsService.class));
+            } catch (Throwable ignore) {
+
+            }
         }
     }
 
@@ -603,42 +653,81 @@ public class ApplicationLoader extends Application implements Provider {
         return true;
     }
 
+    private static ConnectivityManager getConnectivityManager() {
+        ConnectivityManager cm = connectivityManager;
+        if (cm == null) {
+            Context context = ApplicationLoader.applicationContext;
+            if (context != null) {
+                cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+                connectivityManager = cm;
+            }
+        }
+        return cm;
+    }
+
+    private static boolean isWifiOrEthernet(NetworkInfo netInfo) {
+        int type = netInfo.getType();
+        return type == ConnectivityManager.TYPE_WIFI || type == ConnectivityManager.TYPE_ETHERNET;
+    }
+
+    private static boolean isFallbackNetworkConnected(ConnectivityManager cm) {
+        if (cm == null) {
+            return false;
+        }
+        NetworkInfo netInfo = cm.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
+        if (netInfo != null && netInfo.isConnectedOrConnecting()) {
+            return true;
+        }
+        netInfo = cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+        return netInfo != null && netInfo.isConnectedOrConnecting();
+    }
+
     private static long lastNetworkCheck = -1;
     private static void ensureCurrentNetworkGet() {
-        final long now = System.currentTimeMillis();
-        ensureCurrentNetworkGet(now - lastNetworkCheck > 5000);
-        lastNetworkCheck = now;
+        final long now = SystemClock.elapsedRealtime();
+        boolean force = lastNetworkCheck < 0 || now - lastNetworkCheck > 5000;
+        ensureCurrentNetworkGet(force);
+        if (force) {
+            lastNetworkCheck = now;
+        }
     }
 
     private static void ensureCurrentNetworkGet(boolean force) {
         if (force || currentNetworkInfo == null) {
             try {
-                if (connectivityManager == null) {
-                    connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+                ConnectivityManager cm = getConnectivityManager();
+                if (cm == null) {
+                    return;
                 }
                 currentNetworkInfo = connectivityManager.getActiveNetworkInfo();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    if (networkCallback == null) {
-                        networkCallback = new ConnectivityManager.NetworkCallback() {
-                            @Override
-                            public void onAvailable(@NonNull Network network) {
-                                lastKnownNetworkType = -1;
-                                checkProxyForNetworkState();
-                            }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && networkCallback == null) {
+                    synchronized (networkCallbackLock) {
+                        if (networkCallback == null) {
+                            ConnectivityManager.NetworkCallback cb = new ConnectivityManager.NetworkCallback() {
+                                @Override
+                                public void onAvailable(@NonNull Network network) {
+                                    lastKnownNetworkType = -1;
+                                    lastNetworkCheckTypeTime = 0;
+                                    checkProxyForNetworkState();
+                                }
 
-                            @Override
-                            public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
-                                lastKnownNetworkType = -1;
-                                checkProxyForNetworkState();
-                            }
+                                @Override
+                                public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
+                                    lastKnownNetworkType = -1;
+                                    lastNetworkCheckTypeTime = 0;
+                                    checkProxyForNetworkState();
+                                }
 
-                            @Override
-                            public void onLost(@NonNull Network network) {
-                                lastKnownNetworkType = -1;
-                                checkProxyForNetworkState();
-                            }
-                        };
-                        connectivityManager.registerDefaultNetworkCallback(networkCallback);
+                                @Override
+                                public void onLost(@NonNull Network network) {
+                                    lastKnownNetworkType = -1;
+                                    lastNetworkCheckTypeTime = 0;
+                                    checkProxyForNetworkState();
+                                }
+                            };
+                            connectivityManager.registerDefaultNetworkCallback(cb);
+                            networkCallback = cb;
+                        }
                     }
                 }
             } catch (Throwable ignore) {
@@ -742,7 +831,8 @@ public class ApplicationLoader extends Application implements Provider {
     public static boolean isRoaming() {
         try {
             ensureCurrentNetworkGet(false);
-            return currentNetworkInfo != null && currentNetworkInfo.isRoaming();
+            NetworkInfo netInfo = currentNetworkInfo;
+            return netInfo != null && netInfo.isRoaming();
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -752,8 +842,9 @@ public class ApplicationLoader extends Application implements Provider {
     public static boolean isConnectedOrConnectingToWiFi() {
         try {
             ensureCurrentNetworkGet(false);
-            if (currentNetworkInfo != null && (currentNetworkInfo.getType() == ConnectivityManager.TYPE_WIFI || currentNetworkInfo.getType() == ConnectivityManager.TYPE_ETHERNET)) {
-                NetworkInfo.State state = currentNetworkInfo.getState();
+            NetworkInfo netInfo = currentNetworkInfo;
+            if (netInfo != null && isWifiOrEthernet(netInfo)) {
+                NetworkInfo.State state = netInfo.getState();
                 if (state == NetworkInfo.State.CONNECTED || state == NetworkInfo.State.CONNECTING || state == NetworkInfo.State.SUSPENDED) {
                     return true;
                 }
@@ -767,7 +858,8 @@ public class ApplicationLoader extends Application implements Provider {
     public static boolean isConnectedToWiFi() {
         try {
             ensureCurrentNetworkGet(false);
-            if (currentNetworkInfo != null && (currentNetworkInfo.getType() == ConnectivityManager.TYPE_WIFI || currentNetworkInfo.getType() == ConnectivityManager.TYPE_ETHERNET) && currentNetworkInfo.getState() == NetworkInfo.State.CONNECTED) {
+            NetworkInfo netInfo = currentNetworkInfo;
+            if (netInfo != null && isWifiOrEthernet(netInfo) && netInfo.getState() == NetworkInfo.State.CONNECTED) {
                 return true;
             }
         } catch (Exception e) {
@@ -779,8 +871,9 @@ public class ApplicationLoader extends Application implements Provider {
     public static boolean isConnectionSlow() {
         try {
             ensureCurrentNetworkGet(false);
-            if (currentNetworkInfo != null && currentNetworkInfo.getType() == ConnectivityManager.TYPE_MOBILE) {
-                switch (currentNetworkInfo.getSubtype()) {
+            NetworkInfo netInfo = currentNetworkInfo;
+            if (netInfo != null && netInfo.getType() == ConnectivityManager.TYPE_MOBILE) {
+                switch (netInfo.getSubtype()) {
                     case TelephonyManager.NETWORK_TYPE_1xRTT:
                     case TelephonyManager.NETWORK_TYPE_CDMA:
                     case TelephonyManager.NETWORK_TYPE_EDGE:
@@ -798,22 +891,25 @@ public class ApplicationLoader extends Application implements Provider {
     public static int getAutodownloadNetworkType() {
         try {
             ensureCurrentNetworkGet(false);
-            if (currentNetworkInfo == null) {
+            NetworkInfo netInfo = currentNetworkInfo;
+            if (netInfo == null) {
                 return StatsController.TYPE_MOBILE;
             }
-            if (currentNetworkInfo.getType() == ConnectivityManager.TYPE_WIFI || currentNetworkInfo.getType() == ConnectivityManager.TYPE_ETHERNET) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (lastKnownNetworkType == StatsController.TYPE_MOBILE || lastKnownNetworkType == StatsController.TYPE_WIFI) && System.currentTimeMillis() - lastNetworkCheckTypeTime < 5000) {
+            if (isWifiOrEthernet(netInfo)) {
+                long now = SystemClock.elapsedRealtime();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (lastKnownNetworkType == StatsController.TYPE_MOBILE || lastKnownNetworkType == StatsController.TYPE_WIFI) && now - lastNetworkCheckTypeTime < 5000) {
                     return lastKnownNetworkType;
                 }
-                if (connectivityManager.isActiveNetworkMetered()) {
+                ConnectivityManager cm = getConnectivityManager();
+                if (cm != null && cm.isActiveNetworkMetered()) {
                     lastKnownNetworkType = StatsController.TYPE_MOBILE;
                 } else {
                     lastKnownNetworkType = StatsController.TYPE_WIFI;
                 }
-                lastNetworkCheckTypeTime = System.currentTimeMillis();
+                lastNetworkCheckTypeTime = now;
                 return lastKnownNetworkType;
             }
-            if (currentNetworkInfo.isRoaming()) {
+            if (netInfo.isRoaming()) {
                 return StatsController.TYPE_ROAMING;
             }
         } catch (Exception e) {
@@ -835,52 +931,35 @@ public class ApplicationLoader extends Application implements Provider {
     public static boolean isNetworkOnlineFast() {
         try {
             ensureCurrentNetworkGet(false);
-            if (currentNetworkInfo == null) {
+            NetworkInfo netInfo = currentNetworkInfo;
+            if (netInfo == null) {
                 return true;
             }
-            if (currentNetworkInfo.isConnectedOrConnecting() || currentNetworkInfo.isAvailable()) {
+            if (netInfo.isConnectedOrConnecting() || netInfo.isAvailable()) {
                 return true;
             }
-
-            NetworkInfo netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
-            if (netInfo != null && netInfo.isConnectedOrConnecting()) {
-                return true;
-            } else {
-                netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
-                if (netInfo != null && netInfo.isConnectedOrConnecting()) {
-                    return true;
-                }
-            }
+            return isFallbackNetworkConnected(getConnectivityManager());
         } catch (Exception e) {
             FileLog.e(e);
             return true;
         }
-        return false;
     }
 
     public static boolean isNetworkOnlineRealtime() {
         try {
-            ConnectivityManager connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-            NetworkInfo netInfo = connectivityManager.getActiveNetworkInfo();
+            ConnectivityManager cm = getConnectivityManager();
+            if (cm == null) {
+                return true;
+            }
+            NetworkInfo netInfo = cm.getActiveNetworkInfo();
             if (netInfo != null && (netInfo.isConnectedOrConnecting() || netInfo.isAvailable())) {
                 return true;
             }
-
-            netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
-
-            if (netInfo != null && netInfo.isConnectedOrConnecting()) {
-                return true;
-            } else {
-                netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
-                if (netInfo != null && netInfo.isConnectedOrConnecting()) {
-                    return true;
-                }
-            }
+            return isFallbackNetworkConnected(cm);
         } catch (Exception e) {
             FileLog.e(e);
             return true;
         }
-        return false;
     }
 
     public static boolean isNetworkOnline() {
