@@ -6068,15 +6068,12 @@ public class MediaDataController extends BaseController {
                             avatarDrawable.draw(canvas);
                         } else {
                             BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                            if (roundPaint == null) {
-                                roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                                bitmapRect = new RectF();
-                            }
+                            Paint roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                            RectF bitmapRect = new RectF(0, 0, bitmap.getWidth(), bitmap.getHeight());
                             float scale = size / (float) bitmap.getWidth();
                             canvas.save();
                             canvas.scale(scale, scale);
                             roundPaint.setShader(shader);
-                            bitmapRect.set(0, 0, bitmap.getWidth(), bitmap.getHeight());
                             int roundRadius = ExteraConfig.getSquareFab() ? AndroidUtilities.dp(16) : size;
                             canvas.drawRoundRect(bitmapRect, roundRadius, roundRadius, roundPaint);
                             canvas.restore();
