@@ -276,6 +276,7 @@ public class FileLoadOperation {
 
     private String ext;
     private RandomAccessFile fileOutputStream;
+    private FileChannel fileOutputChannel;
     private RandomAccessFile fiv;
     private RandomAccessFile filePartsStream;
     private File storePath;
@@ -861,7 +862,7 @@ public class FileLoadOperation {
                     FileLog.d("debug_loading: " + cacheFileFinal.getName() + " pause operation, clear requests");
                 }
                 clearOperation(null, false, true);
-            } else {
+            } else if (requestInfos != null) {
                 for (int i = 0; i < requestInfos.size(); i++) {
                     ConnectionsManager.getInstance(currentAccount).failNotRunningRequest(requestInfos.get(i).requestToken);
                 }
@@ -1133,7 +1134,7 @@ public class FileLoadOperation {
                 cacheFilePreload = new File(tempPath, fileNamePreload);
                 boolean closeStream = false;
                 try {
-                    preloadStream = new RandomAccessFile(cacheFilePreload, "rws");
+                    preloadStream = new RandomAccessFile(cacheFilePreload, "rw");
                     long len = preloadStream.length();
                     long readOffset = 0;
                     preloadStreamFileOffset = 1;
@@ -1210,7 +1211,7 @@ public class FileLoadOperation {
                     cacheFileParts.delete();
                 }
                 try {
-                    filePartsStream = new RandomAccessFile(cacheFileParts, "rws");
+                    filePartsStream = new RandomAccessFile(cacheFileParts, "rw");
                     long len = filePartsStream.length();
                     if (len % 8 == 4) {
                         len -= 4;
@@ -1276,7 +1277,7 @@ public class FileLoadOperation {
             if (fileNameIv != null) {
                 cacheIvTemp = new File(tempPath, fileNameIv);
                 try {
-                    fiv = new RandomAccessFile(cacheIvTemp, "rws");
+                    fiv = new RandomAccessFile(cacheIvTemp, "rw");
                     if (downloadedBytes != 0 && !newKeyGenerated) {
                         long len = cacheIvTemp.length();
                         if (len > 0 && len % 64 == 0) {
@@ -1303,7 +1304,8 @@ public class FileLoadOperation {
             }
             updateProgress();
             try {
-                fileOutputStream = new RandomAccessFile(cacheFileTemp, "rws");
+                fileOutputStream = new RandomAccessFile(cacheFileTemp, "rw");
+                fileOutputChannel = fileOutputStream.getChannel();
                 if (downloadedBytes != 0) {
                     fileOutputStream.seek(downloadedBytes);
                 }
@@ -1350,7 +1352,7 @@ public class FileLoadOperation {
                 if (AndroidUtilities.isENOSPC(e)) {
                     LaunchActivity.checkFreeDiscSpaceStatic(1);
                     onFail(true, -1);
-                } if (AndroidUtilities.isEROFS(e)) {
+                } else if (AndroidUtilities.isEROFS(e)) {
                     SharedConfig.checkSdCard(cacheFileFinal);
                     onFail(true, -1);
                     return false;
@@ -1518,6 +1520,8 @@ public class FileLoadOperation {
     }
 
     private void cleanup() {
+        Utilities.stageQueue.cancelRunnable(pacedDownloadRequest);
+        referenceAttempt++;
         try {
             if (fileOutputStream != null) {
                 try {
@@ -1527,6 +1531,7 @@ public class FileLoadOperation {
                 }
                 fileOutputStream.close();
                 fileOutputStream = null;
+                fileOutputChannel = null;
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -1688,7 +1693,7 @@ public class FileLoadOperation {
                             try {
                                 renameResult = AndroidUtilities.copyFile(cacheFileTempLocal, cacheFileFinal);
                                 if (renameResult) {
-                                    cacheFileFinal.delete();
+                                    cacheFileTempLocal.delete();
                                 }
                             } catch (Throwable e) {
                                 FileLog.e(e);
@@ -2101,14 +2106,20 @@ public class FileLoadOperation {
                         Utilities.aesCtrDecryption(bytes.buffer, encryptKey, encryptIv, 0, bytes.limit());
                     }
 
+                    FileChannel channel = fileOutputChannel != null ? fileOutputChannel : fileOutputStream.getChannel();
                     if (notLoadedBytesRanges != null) {
-                        fileOutputStream.seek(requestInfo.offset);
                         if (BuildVars.DEBUG_VERSION) {
                             FileLog.d("save file part " + fileName + " offset=" + requestInfo.offset + " chunk_size=" + currentDownloadChunkSize + " isCdn=" + isCdn);
                         }
+                        long writePos = requestInfo.offset;
+                        while (bytes.buffer.hasRemaining()) {
+                            writePos += channel.write(bytes.buffer, writePos);
+                        }
+                    } else {
+                        while (bytes.buffer.hasRemaining()) {
+                            channel.write(bytes.buffer);
+                        }
                     }
-                    FileChannel channel = fileOutputStream.getChannel();
-                    channel.write(bytes.buffer);
                     addPart(notLoadedBytesRanges, requestInfo.offset, requestInfo.offset + currentBytesSize, true);
                     if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
                         FileLog.d(fileName + " add part " + requestInfo.offset + " " + (requestInfo.offset + currentBytesSize));
@@ -2161,7 +2172,7 @@ public class FileLoadOperation {
                 }
             }
         } else {
-            if (error.text.contains("LIMIT_INVALID") && !requestInfo.forceSmallChunk) {
+            if (error.text != null && error.text.contains("LIMIT_INVALID") && !requestInfo.forceSmallChunk) {
                 if (requestInfo.whenCancelled != null) {
                     requestInfo.whenCancelled.run();
                 }
@@ -2172,7 +2183,7 @@ public class FileLoadOperation {
                     currentMaxDownloadRequests = 4;
                 }
                 startDownloadRequest(requestInfo.connectionType);
-            } else if (!requestInfo.isCdn && error.text.contains("FILE_MIGRATE_")) {
+            } else if (!requestInfo.isCdn && error.text != null && error.text.contains("FILE_MIGRATE_")) {
                 String errorMsg = error.text.replace("FILE_MIGRATE_", "");
                 Scanner scanner = new Scanner(errorMsg);
                 scanner.useDelimiter("");
@@ -2189,7 +2200,7 @@ public class FileLoadOperation {
                     requestedBytesCount = downloadedBytes = 0;
                     startDownloadRequest(requestInfo.connectionType);
                 }
-            } else if (error.text.contains("OFFSET_INVALID")) {
+            } else if (error.text != null && error.text.contains("OFFSET_INVALID")) {
                 if (downloadedBytes % currentDownloadChunkSize == 0 && canFinishAt(requestInfo)) {
                     try {
                         onFinishLoadingFile(true, FINISH_CODE_DEFAULT, false);
@@ -2200,7 +2211,7 @@ public class FileLoadOperation {
                 } else {
                     onFail(false, 0);
                 }
-            } else if (error.text.contains("RETRY_LIMIT")) {
+            } else if (error.text != null && error.text.contains("RETRY_LIMIT")) {
                 onFail(false, 2);
             } else {
                 if (BuildVars.LOGS_ENABLED) {
@@ -2652,7 +2663,7 @@ public class FileLoadOperation {
                         requestReference(requestInfo);
                         return;
                     } else if (request instanceof TLMethod_upload_getCdnFile) {
-                        if (error.text.equals("FILE_TOKEN_INVALID")) {
+                        if ("FILE_TOKEN_INVALID".equals(error.text)) {
                             isCdn = false;
                             clearOperation(requestInfo, false, false);
                             startDownloadRequest(connectionType);
@@ -2718,7 +2729,7 @@ public class FileLoadOperation {
                                 }
                                 startDownloadRequest(connectionType);
                             } else if (error1 != null) {
-                                if (error1.text.equals("FILE_TOKEN_INVALID") || error1.text.equals("REQUEST_TOKEN_INVALID")) {
+                                if ("FILE_TOKEN_INVALID".equals(error1.text) || "REQUEST_TOKEN_INVALID".equals(error1.text)) {
                                     isCdn = false;
                                     clearOperation(requestInfo, false, false);
                                     startDownloadRequest(connectionType);
