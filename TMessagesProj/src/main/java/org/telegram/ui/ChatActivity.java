@@ -8,6 +8,7 @@
 
 package org.telegram.ui;
 
+import android.text.style.ForegroundColorSpan;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
@@ -8704,7 +8705,7 @@ public class ChatActivity extends BaseFragment implements
                     MessageObject message = messages.get(i);
                     if (message == null) continue;
 
-                    if (msgId > begin && msgId < end && selectedMessagesIds[0].indexOfKey(msgId) < 0 && message.contentType == 0) {
+                    if (msgId > begin && msgId < end && selectedMessagesIds[0].indexOfKey(msgId) < 0 && message.contentType == ChatItemType.MESSAGE) {
                         addToSelectedMessages(message, false);
                     }
                 }
@@ -21911,7 +21912,7 @@ public class ChatActivity extends BaseFragment implements
                         Integer end = ids.get(ids.size() - 1);
                         for (int i = 0; i < messages.size(); i++) {
                             int msgId = messages.get(i).getId();
-                            if (msgId > begin && msgId < end && selectedMessagesIds[0].indexOfKey(msgId) < 0 && messages.get(i).contentType == 0) {
+                            if (msgId > begin && msgId < end && selectedMessagesIds[0].indexOfKey(msgId) < 0 && messages.get(i).contentType == ChatItemType.MESSAGE) {
                                 showSelect = true;
                                 break;
                             }

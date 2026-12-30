@@ -1252,7 +1252,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 if (view instanceof PhotoAttachPhotoCell) {
                     ((PhotoAttachPhotoCell) view).callDelegate();
                 } else {
-                    photoViewerProvider.setPhotoChecked(adapter.getPhotoPosition(index), null);
+                    photoViewerProvider.setPhotoChecked(adapter.photoIndexOf(index), null);
                 }
             }
 
@@ -5372,10 +5372,6 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 position--;
             }
             return position;
-        }
-
-        private MediaController.PhotoEntry getPhoto(int position) {
-            return getPhotoEntryAtPosition(getPhotoPosition(position));
         }
 
         @Override

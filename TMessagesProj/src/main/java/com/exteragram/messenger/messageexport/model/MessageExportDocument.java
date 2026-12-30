@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.messageexport.model;
 
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.tlgen.TLGen_RichMessage;
 import org.telegram.tlgen.TLGen_MessageFwdHeader;
 import org.telegram.tlgen.TLGen_Peer_peerChannel;
@@ -333,7 +334,7 @@ public final class MessageExportDocument {
         owner.date = day;
         object = new MessageObject(context.account, owner, false, false);
         object.type = 10;
-        object.contentType = 1;
+        object.contentType = ChatItemType.ACTION;
         object.isDateObject = true;
         object.stableId = ChatActivity.lastStableId++;
         dateObjects.put(day, object);
@@ -351,7 +352,7 @@ public final class MessageExportDocument {
     }
 
     public static boolean isAction(MessageObject message) {
-        return message.contentType == 1 && !message.isDateObject;
+        return message.contentType == ChatItemType.ACTION && !message.isDateObject;
     }
 
     private static MessageObject snapshot(int account, MessageObject source) {

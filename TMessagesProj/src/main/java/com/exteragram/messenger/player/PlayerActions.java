@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.player;
 
+import org.telegram.tlgen.TLGen_InputMessage;
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_InputDocument_inputDocument;
 import org.telegram.tlgen.TLGen_UserFull;
@@ -418,12 +420,12 @@ public class PlayerActions {
         final TLObject request;
         if (messageObject.getDialogId() >= 0) {
             final TLMethod_messages_getMessages req = new TLMethod_messages_getMessages();
-            req.id.add(messageId);
+            req.id.add(inputMessage(messageId));
             request = req;
         } else {
             final TLMethod_channels_getMessages req = new TLMethod_channels_getMessages();
             req.channel = MessagesController.getInstance(currentAccount).getInputChannel(-messageObject.getDialogId());
-            req.id.add(messageId);
+            req.id.add(inputMessage(messageId));
             request = req;
         }
         ConnectionsManager.getInstance(currentAccount).sendRequest(request, (res, err) -> {
@@ -553,5 +555,11 @@ public class PlayerActions {
                 onRemoved.run();
             }
         });
+    }
+
+    private static TLGen_InputMessage inputMessage(int id) {
+        final TLGen_InputMessage_inputMessageID message = new TLGen_InputMessage_inputMessageID();
+        message.id = id;
+        return message;
     }
 }

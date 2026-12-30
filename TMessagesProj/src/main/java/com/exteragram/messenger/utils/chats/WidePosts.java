@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.utils.chats;
 
+import org.telegram.tlgen.TLGen_InputMessage;
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_MessageFwdHeader;
 import org.telegram.tlgen.TLGen_messages_Messages;
@@ -638,7 +640,7 @@ public final class WidePosts {
         public int load(int messageId, BooleanSupplier cancelled) {
             TLMethod_channels_getMessages req = new TLMethod_channels_getMessages();
             req.channel = MessagesController.getInputChannel(channel);
-            req.id.add(messageId);
+            req.id.add(inputMessage(messageId));
             return ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) ->
                     AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount).doOnIdle(() -> {
                         if (cancelled != null && cancelled.getAsBoolean()) {
@@ -734,5 +736,11 @@ public final class WidePosts {
     }
 
     private WidePosts() {
+    }
+
+    private static TLGen_InputMessage inputMessage(int id) {
+        final TLGen_InputMessage_inputMessageID message = new TLGen_InputMessage_inputMessageID();
+        message.id = id;
+        return message;
     }
 }

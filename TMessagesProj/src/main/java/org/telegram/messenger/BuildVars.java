@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import java.util.Objects;
+import com.android.billingclient.api.ProductDetails;
 import android.os.Build;
 
 import com.exteragram.messenger.ExteraConfig;

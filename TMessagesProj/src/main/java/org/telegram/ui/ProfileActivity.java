@@ -847,7 +847,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private View transitionOnlineText;
     private View transitionTitleText;
     private float transitionOnlineTextOffsetX;
-    private SimpleTextView transitionTitleText;
     private int actionBarAnimationColorFrom = 0;
     private int navigationBarAnimationColorFrom = 0;
     private int reportReactionMessageId = 0;

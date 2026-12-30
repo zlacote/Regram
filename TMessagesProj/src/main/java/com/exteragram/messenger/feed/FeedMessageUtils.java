@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.feed;
 
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.tlgen.TLGen_Chat;
 import org.telegram.tlgen.TLGen_ExportedMessageLink;
 import org.telegram.tlgen.TLGen_InputPeer;
@@ -89,7 +90,7 @@ public final class FeedMessageUtils {
         dateMsg.id = 0;
         MessageObject dateObj = new MessageObject(currentAccount, dateMsg, false, false);
         dateObj.type = MessageObject.TYPE_LOADING;
-        dateObj.contentType = 2;
+        dateObj.contentType = ChatItemType.UNREAD;
         dateObj.stableId = stableId;
         return dateObj;
     }
@@ -107,7 +108,7 @@ public final class FeedMessageUtils {
         dateMsg.date = (int) (calendar.getTimeInMillis() / 1000);
         MessageObject dateObj = new MessageObject(currentAccount, dateMsg, false, false);
         dateObj.type = MessageObject.TYPE_DATE;
-        dateObj.contentType = 1;
+        dateObj.contentType = ChatItemType.ACTION;
         dateObj.isDateObject = true;
         dateObj.stableId = stableId;
         return dateObj;

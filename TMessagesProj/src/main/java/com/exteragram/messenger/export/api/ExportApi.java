@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.export.api;
 
+import org.telegram.tlgen.TLGen_InputMessage;
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID;
 import org.telegram.tlgen.TLGen_MessageRange;
 import org.telegram.tlgen.TLGen_account_Authorizations;
 import org.telegram.tlgen.TLGen_account_WebAuthorizations;
@@ -1197,7 +1199,7 @@ public class ExportApi {
         channel.channel_id = input.channel_id;
         channel.access_hash = input.access_hash;
         rootRequest.channel = channel;
-        rootRequest.id.add(topicRootId);
+        rootRequest.id.add(inputMessage(topicRootId));
         mainRequest(rootRequest, rootResponse -> {
             ExportData.MessagesSlice root = rootResponse instanceof TLGen_messages_Messages messages && !(rootResponse instanceof TLGen_messages_Messages_messagesNotModified)
                     ? ExportParser.parseMessagesSlice(chatProcess.context, messages, info.relativePath)
@@ -1847,11 +1849,11 @@ public class ExportApi {
                     channel.channel_id = peer.channel_id;
                     request.channel = channel;
                 }
-                request.id.add(origin.messageId());
+                request.id.add(inputMessage(origin.messageId()));
                 fileProcess.requestId = mainRequest(request, extract, unavailable);
             } else {
                 TLMethod_messages_getMessages request = new TLMethod_messages_getMessages();
-                request.id.add(origin.messageId());
+                request.id.add(inputMessage(origin.messageId()));
                 fileProcess.requestId = splitRequest(origin.split(), request, extract, unavailable);
             }
         }
@@ -1890,5 +1892,11 @@ public class ExportApi {
             });
             takeoutId = null;
         }
+    }
+
+    private static TLGen_InputMessage inputMessage(int id) {
+        final TLGen_InputMessage_inputMessageID message = new TLGen_InputMessage_inputMessageID();
+        message.id = id;
+        return message;
     }
 }

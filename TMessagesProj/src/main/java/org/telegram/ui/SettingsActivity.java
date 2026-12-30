@@ -282,6 +282,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         updateMainTabsVisibility();
+        GramWalletStaking.getInstance(currentAccount).load(false);
         if (listView != null && listView.adapter != null) {
             listView.adapter.update(false);
         }
@@ -694,15 +695,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             actionBarVisibleAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
             actionBarVisibleAnimator.setDuration(420);
             actionBarVisibleAnimator.start();
-        }
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        GramWalletStaking.getInstance(currentAccount).load(false);
-        if (listView.adapter != null) {
-            listView.adapter.update(false);
         }
     }
 

@@ -314,7 +314,7 @@ final class JsonMessageSerializer {
         } else if (action instanceof TLGen_MessageAction_messageActionChatJoinedByLink) {
             pushActor();
             pushAction("join_group_by_link");
-            pushBare("inviter", wrapUserName(action.inviter_id));
+            pushBare("inviter", wrapUserName(((TLGen_MessageAction_messageActionChatJoinedByLink) action).inviter_id));
         } else if (action instanceof TLGen_MessageAction_messageActionChannelCreate) {
             pushActor();
             pushAction("create_channel");
@@ -343,7 +343,7 @@ final class JsonMessageSerializer {
             push("amount", action.total_amount);
             push("currency", action.currency);
             pushReplyToMsgId("invoice_message_id");
-            if (action.recurring_used) {
+            if (((TLGen_MessageAction_messageActionPaymentSent) action).recurring_used) {
                 push("recurring", "used");
             } else if (action.recurring_init) {
                 push("recurring", "init");
@@ -368,7 +368,7 @@ final class JsonMessageSerializer {
             pushAction("take_screenshot");
         } else if (action instanceof TLGen_MessageAction_messageActionCustomAction) {
             pushActor();
-            push("information_text", action.message);
+            push("information_text", ((TLGen_MessageAction_messageActionCustomAction) action).message);
         } else if (action instanceof TLGen_MessageAction_messageActionBotAllowed allowed) {
             if (allowed.attach_menu) {
                 pushAction("attach_menu_bot_allowed");
@@ -443,8 +443,8 @@ final class JsonMessageSerializer {
             }
             if (action.days != 0) {
                 push("days", action.days);
-            } else if (action.months != 0) {
-                push("months", action.months);
+            } else if ((((TLGen_MessageAction_messageActionGiftPremium) action).days / 30) != 0) {
+                push("months", (((TLGen_MessageAction_messageActionGiftPremium) action).days / 30));
             }
         } else if (action instanceof TLGen_MessageAction_messageActionTopicCreate) {
             pushActor();
@@ -739,31 +739,31 @@ final class JsonMessageSerializer {
     }
 
     private static String secureValueType(TLGen_SecureValueType type) {
-        if (type instanceof TLRPC.TL_secureValueTypePersonalDetails) {
+        if (type == TLGen_SecureValueType.secureValueTypePersonalDetails) {
             return "personal_details";
-        } else if (type instanceof TLRPC.TL_secureValueTypePassport) {
+        } else if (type == TLGen_SecureValueType.secureValueTypePassport) {
             return "passport";
-        } else if (type instanceof TLRPC.TL_secureValueTypeDriverLicense) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeDriverLicense) {
             return "driver_license";
-        } else if (type instanceof TLRPC.TL_secureValueTypeIdentityCard) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeIdentityCard) {
             return "identity_card";
-        } else if (type instanceof TLRPC.TL_secureValueTypeInternalPassport) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeInternalPassport) {
             return "internal_passport";
-        } else if (type instanceof TLRPC.TL_secureValueTypeAddress) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeAddress) {
             return "address_information";
-        } else if (type instanceof TLRPC.TL_secureValueTypeUtilityBill) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeUtilityBill) {
             return "utility_bill";
-        } else if (type instanceof TLRPC.TL_secureValueTypeBankStatement) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeBankStatement) {
             return "bank_statement";
-        } else if (type instanceof TLRPC.TL_secureValueTypeRentalAgreement) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeRentalAgreement) {
             return "rental_agreement";
-        } else if (type instanceof TLRPC.TL_secureValueTypePassportRegistration) {
+        } else if (type == TLGen_SecureValueType.secureValueTypePassportRegistration) {
             return "passport_registration";
-        } else if (type instanceof TLRPC.TL_secureValueTypeTemporaryRegistration) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeTemporaryRegistration) {
             return "temporary_registration";
-        } else if (type instanceof TLRPC.TL_secureValueTypePhone) {
+        } else if (type == TLGen_SecureValueType.secureValueTypePhone) {
             return "phone_number";
-        } else if (type instanceof TLRPC.TL_secureValueTypeEmail) {
+        } else if (type == TLGen_SecureValueType.secureValueTypeEmail) {
             return "email";
         }
         return "";
