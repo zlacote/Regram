@@ -9327,10 +9327,10 @@ public class MediaDataController extends BaseController {
         req2.hash = 0;
         previewStickersLoading = true;
         ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (error != null) {
+            previewStickersLoading = false;
+            if (error != null || !(response instanceof TLGen_messages_Stickers_stickers)) {
                 return;
             }
-            previewStickersLoading = false;
             TLGen_messages_Stickers_stickers res = (TLGen_messages_Stickers_stickers) response;
             premiumPreviewStickers.clear();
             premiumPreviewStickers.addAll(res.stickers);
@@ -9439,26 +9439,28 @@ public class MediaDataController extends BaseController {
         for (int a = 0; a < langCodes.length; a++) {
             String langCode = langCodes[a];
             if (TextUtils.isEmpty(langCode)) {
-                return;
+                continue;
             }
             if (currentFetchingEmoji.get(langCode) != null || doNotFetchTwice && fetchedEmoji.contains(langCode)) {
-                return;
+                continue;
             }
             currentFetchingEmoji.put(langCode, true);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 int version = -1;
                 String alias = null;
                 long date = 0;
+                SQLiteCursor cursor = null;
                 try {
-                    SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias, version, date FROM emoji_keywords_info_v2 WHERE lang = ?", langCode);
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias, version, date FROM emoji_keywords_info_v2 WHERE lang = ?", langCode);
                     if (cursor.next()) {
                         alias = cursor.stringValue(0);
                         version = cursor.intValue(1);
                         date = cursor.longValue(2);
                     }
-                    cursor.dispose();
                 } catch (Exception e) {
                     FileLog.e(e);
+                } finally {
+                    closeQuietly(cursor);
                 }
                 if (!BuildVars.DEBUG_VERSION && Math.abs(System.currentTimeMillis() - date) < 60 * 60 * 1000) {
                     AndroidUtilities.runOnUIThread(() -> {
@@ -9482,25 +9484,26 @@ public class MediaDataController extends BaseController {
                 String aliasFinal = alias;
                 int versionFinal = version;
                 getConnectionsManager().sendRequest(request, (response, error) -> {
-                    if (response != null) {
+                    if (response instanceof TLGen_EmojiKeywordsDifference) {
                         TLGen_EmojiKeywordsDifference res = (TLGen_EmojiKeywordsDifference) response;
-                        if (versionFinal != -1 && !res.lang_code.equals(aliasFinal)) {
+                        if (versionFinal != -1 && !TextUtils.equals(res.lang_code, aliasFinal)) {
                             getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                                SQLitePreparedStatement deleteState = null;
                                 try {
-                                    SQLitePreparedStatement deleteState = getMessagesStorage().getDatabase().executeFast("DELETE FROM emoji_keywords_info_v2 WHERE lang = ?");
+                                    deleteState = getMessagesStorage().getDatabase().executeFast("DELETE FROM emoji_keywords_info_v2 WHERE lang = ?");
                                     deleteState.bindString(1, langCode);
                                     deleteState.step();
-                                    deleteState.dispose();
-
-                                    AndroidUtilities.runOnUIThread(() -> {
-                                        currentFetchingEmoji.remove(langCode);
-                                        fetchedEmoji.add(langCode);
-                                        fetchNewEmojiKeywords(new String[]{langCode});
-                                        getNotificationCenter().postNotificationName(NotificationCenter.emojiKeywordsLoaded);
-                                    });
                                 } catch (Exception e) {
                                     FileLog.e(e);
+                                } finally {
+                                    closeQuietly(deleteState);
                                 }
+                                AndroidUtilities.runOnUIThread(() -> {
+                                    currentFetchingEmoji.remove(langCode);
+                                    fetchedEmoji.add(langCode);
+                                    fetchNewEmojiKeywords(new String[]{langCode});
+                                    getNotificationCenter().postNotificationName(NotificationCenter.emojiKeywordsLoaded);
+                                });
                             });
                         } else {
                             putEmojiKeywords(langCode, res);
@@ -9522,18 +9525,28 @@ public class MediaDataController extends BaseController {
 
     private void putEmojiKeywords(String lang, TLGen_EmojiKeywordsDifference res) {
         if (res == null) {
+            AndroidUtilities.runOnUIThread(() -> currentFetchingEmoji.remove(lang));
             return;
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement insertState = null;
+            SQLitePreparedStatement deleteState = null;
+            SQLitePreparedStatement infoState = null;
+            boolean inDbTransaction = false;
+            SQLiteDatabase db = getMessagesStorage().getDatabase();
             try {
-                if (!res.keywords.isEmpty()) {
-                    SQLitePreparedStatement insertState = getMessagesStorage().getDatabase().executeFast("REPLACE INTO emoji_keywords_v2 VALUES(?, ?, ?)");
-                    SQLitePreparedStatement deleteState = getMessagesStorage().getDatabase().executeFast("DELETE FROM emoji_keywords_v2 WHERE lang = ? AND keyword = ? AND emoji = ?");
-                    getMessagesStorage().getDatabase().beginTransaction();
+                if (res.keywords != null && !res.keywords.isEmpty()) {
+                    insertState = db.executeFast("REPLACE INTO emoji_keywords_v2 VALUES(?, ?, ?)");
+                    deleteState = db.executeFast("DELETE FROM emoji_keywords_v2 WHERE lang = ? AND keyword = ? AND emoji = ?");
+                    db.beginTransaction();
+                    inDbTransaction = true;
                     for (int a = 0, N = res.keywords.size(); a < N; a++) {
                         TLGen_EmojiKeyword keyword = res.keywords.get(a);
                         if (keyword instanceof TLGen_EmojiKeyword_emojiKeyword) {
                             TLGen_EmojiKeyword_emojiKeyword emojiKeyword = (TLGen_EmojiKeyword_emojiKeyword) keyword;
+                            if (emojiKeyword.keyword == null || emojiKeyword.emoticons == null) {
+                                continue;
+                            }
                             String key = emojiKeyword.keyword.toLowerCase();
                             for (int b = 0, N2 = emojiKeyword.emoticons.size(); b < N2; b++) {
                                 insertState.requery();
@@ -9544,6 +9557,9 @@ public class MediaDataController extends BaseController {
                             }
                         } else if (keyword instanceof TLGen_EmojiKeyword_emojiKeywordDeleted) {
                             TLGen_EmojiKeyword_emojiKeywordDeleted keywordDeleted = (TLGen_EmojiKeyword_emojiKeywordDeleted) keyword;
+                            if (keywordDeleted.keyword == null || keywordDeleted.emoticons == null) {
+                                continue;
+                            }
                             String key = keywordDeleted.keyword.toLowerCase();
                             for (int b = 0, N2 = keywordDeleted.emoticons.size(); b < N2; b++) {
                                 deleteState.requery();
@@ -9554,27 +9570,54 @@ public class MediaDataController extends BaseController {
                             }
                         }
                     }
-                    getMessagesStorage().getDatabase().commitTransaction();
-                    insertState.dispose();
-                    deleteState.dispose();
+                    db.commitTransaction();
+                    inDbTransaction = false;
                 }
 
-                SQLitePreparedStatement infoState = getMessagesStorage().getDatabase().executeFast("REPLACE INTO emoji_keywords_info_v2 VALUES(?, ?, ?, ?)");
+                infoState = db.executeFast("REPLACE INTO emoji_keywords_info_v2 VALUES(?, ?, ?, ?)");
                 infoState.bindString(1, lang);
                 infoState.bindString(2, res.lang_code);
                 infoState.bindInteger(3, res.version);
                 infoState.bindLong(4, System.currentTimeMillis());
                 infoState.step();
-                infoState.dispose();
-
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (inDbTransaction) {
+                    db.commitTransaction();
+                }
+                closeQuietly(insertState);
+                closeQuietly(deleteState);
+                closeQuietly(infoState);
                 AndroidUtilities.runOnUIThread(() -> {
                     currentFetchingEmoji.remove(lang);
                     getNotificationCenter().postNotificationName(NotificationCenter.newEmojiSuggestionsAvailable, lang);
                 });
-            } catch (Exception e) {
-                FileLog.e(e);
             }
         });
+    }
+
+    private static void matchStickerKeywords(ArrayList<TLGen_StickerKeyword> keywords, String queryLowercased, ArrayList<Long> fullMatch, ArrayList<Long> halfMatch) {
+        if (keywords == null) {
+            return;
+        }
+        for (int j = 0, size = keywords.size(); j < size; ++j) {
+            TLGen_StickerKeyword stickerKeyword = keywords.get(j);
+            if (stickerKeyword == null || stickerKeyword.keyword == null) {
+                continue;
+            }
+            for (int k = 0, kSize = stickerKeyword.keyword.size(); k < kSize; ++k) {
+                String keyword = stickerKeyword.keyword.get(k);
+                if (keyword == null) {
+                    continue;
+                }
+                if (queryLowercased.equals(keyword)) {
+                    fullMatch.add(stickerKeyword.document_id);
+                } else if (queryLowercased.contains(keyword) || keyword.contains(queryLowercased)) {
+                    halfMatch.add(stickerKeyword.document_id);
+                }
+            }
+        }
     }
 
     public void getAnimatedEmojiByKeywords(String query, Utilities.Callback<ArrayList<Long>> onResult) {
@@ -9591,35 +9634,16 @@ public class MediaDataController extends BaseController {
             ArrayList<Long> halfMatch = new ArrayList<>();
             String queryLowercased = query.toLowerCase();
             for (int i = 0; i < stickerSets.size(); ++i) {
-                if (stickerSets.get(i).keywords != null) {
-                    ArrayList<TLGen_StickerKeyword> keywords = stickerSets.get(i).keywords;
-                    for (int j = 0; j < keywords.size(); ++j) {
-                        for (int k = 0; k < keywords.get(j).keyword.size(); ++k) {
-                            String keyword = keywords.get(j).keyword.get(k);
-                            if (queryLowercased.equals(keyword)) {
-                                fullMatch.add(keywords.get(j).document_id);
-                            } else if (queryLowercased.contains(keyword) || keyword.contains(queryLowercased)) {
-                                halfMatch.add(keywords.get(j).document_id);
-                            }
-                        }
-                    }
+                TLRPC.TL_messages_stickerSet set = stickerSets.get(i);
+                if (set != null) {
+                    matchStickerKeywords(set.keywords, queryLowercased, fullMatch, halfMatch);
                 }
             }
 
             for (int i = 0; i < featuredStickerSets.size(); ++i) {
-                if (featuredStickerSets.get(i) instanceof TLGen_StickerSetCovered_stickerSetFullCovered &&
-                    ((TLGen_StickerSetCovered_stickerSetFullCovered) featuredStickerSets.get(i)).keywords != null) {
-                    ArrayList<TLGen_StickerKeyword> keywords = ((TLGen_StickerSetCovered_stickerSetFullCovered) featuredStickerSets.get(i)).keywords;
-                    for (int j = 0; j < keywords.size(); ++j) {
-                        for (int k = 0; k < keywords.get(j).keyword.size(); ++k) {
-                            String keyword = keywords.get(j).keyword.get(k);
-                            if (queryLowercased.equals(keyword)) {
-                                fullMatch.add(keywords.get(j).document_id);
-                            } else if (queryLowercased.contains(keyword) || keyword.contains(queryLowercased)) {
-                                halfMatch.add(keywords.get(j).document_id);
-                            }
-                        }
-                    }
+                TLGen_StickerSetCovered covered = featuredStickerSets.get(i);
+                if (covered instanceof TLGen_StickerSetCovered_stickerSetFullCovered) {
+                    matchStickerKeywords(((TLGen_StickerSetCovered_stickerSetFullCovered) covered).keywords, queryLowercased, fullMatch, halfMatch);
                 }
             }
 
@@ -9632,23 +9656,39 @@ public class MediaDataController extends BaseController {
 
     public void getEmojiNames(String[] langCodes, String emoji, Utilities.Callback<ArrayList<String>> whenDone) {
         if (whenDone == null || emoji == null) return;
+        if (langCodes == null) {
+            whenDone.run(new ArrayList<>());
+            return;
+        }
+        final String[] langCodesCopy = langCodes.clone();
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             SQLiteCursor cursor = null;
+            SQLitePreparedStatement stmt = null;
             try {
-                Object[] args = new Object[1 + langCodes.length];
+                Object[] args = new Object[1 + langCodesCopy.length];
                 args[0] = emoji;
-                String langQuery = "1 = 1";
-                for (int i = 0; i < langCodes.length; ++i) {
-                    if (i == 0) langQuery = "lang = ?";
-                    else langQuery = langQuery + " OR lang = ?";
-                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias FROM emoji_keywords_info_v2 WHERE lang = ?", langCodes[i]);
-                    if (cursor.next()) {
-                        langCodes[i] = cursor.stringValue(0);
+                StringBuilder langQuery = new StringBuilder();
+                if (langCodesCopy.length == 0) {
+                    langQuery.append("1 = 1");
+                } else {
+                    for (int i = 0; i < langCodesCopy.length; ++i) {
+                        if (i > 0) langQuery.append(" OR ");
+                        langQuery.append("lang = ?");
+                        String resolvedLang = langCodesCopy[i];
+                        SQLiteCursor aliasCursor = null;
+                        try {
+                            aliasCursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias FROM emoji_keywords_info_v2 WHERE lang = ?", resolvedLang);
+                            if (aliasCursor.next()) {
+                                resolvedLang = aliasCursor.stringValue(0);
+                            }
+                        } finally {
+                            closeQuietly(aliasCursor);
+                        }
+                        args[1 + i] = resolvedLang;
                     }
-                    cursor.dispose();
-                    args[1 + i] = langCodes[i];
                 }
-                cursor = getMessagesStorage().getDatabase().executeFast("SELECT keyword FROM emoji_keywords_v2 WHERE emoji = ? AND (" + langQuery + ")").query(args);
+                stmt = getMessagesStorage().getDatabase().executeFast("SELECT keyword FROM emoji_keywords_v2 WHERE emoji = ? AND (" + langQuery + ")");
+                cursor = stmt.query(args);
                 ArrayList<String> names = new ArrayList<>();
                 while (cursor.next()) {
                     String name = cursor.stringValue(0);
@@ -9660,10 +9700,8 @@ public class MediaDataController extends BaseController {
             } catch (Exception e) {
                 FileLog.e(e);
             } finally {
-                if (cursor != null) {
-                    cursor.dispose();
-                    cursor = null;
-                }
+                closeQuietly(cursor);
+                closeQuietly(stmt);
             }
         });
     }
@@ -9682,39 +9720,53 @@ public class MediaDataController extends BaseController {
 
     public void getEmojiSuggestions(String[] langCodes, String keyword, boolean fullMatch, KeywordResultCallback callback, final CountDownLatch sync, boolean allowAnimated, boolean allowTopicIcons, boolean includeSingleEmoji, boolean forcePremium, Integer maxAnimatedPerEmoji, boolean includeOnlyTextColor) {
         if (callback == null) {
+            if (sync != null) {
+                sync.countDown();
+            }
             return;
         }
         if (TextUtils.isEmpty(keyword) || langCodes == null) {
             callback.run(new ArrayList<>(), null);
+            if (sync != null) {
+                sync.countDown();
+            }
             return;
         }
-        ArrayList<String> recentEmoji = new ArrayList<>(Emoji.recentEmoji);
+        final ArrayList<String> recentEmoji = new ArrayList<>(Emoji.recentEmoji);
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             ArrayList<KeywordResult> result = new ArrayList<>();
-            HashMap<String, Boolean> resultMap = new HashMap<>();
+            HashSet<String> resultSet = new HashSet<>();
             String alias = null;
+            boolean hasAny = false;
             try {
-                SQLiteCursor cursor;
-                boolean hasAny = false;
                 for (int a = 0; a < langCodes.length; a++) {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias FROM emoji_keywords_info_v2 WHERE lang = ?", langCodes[a]);
-                    if (cursor.next()) {
-                        alias = cursor.stringValue(0);
+                    SQLiteCursor cursor = null;
+                    try {
+                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT alias FROM emoji_keywords_info_v2 WHERE lang = ?", langCodes[a]);
+                        if (cursor.next()) {
+                            alias = cursor.stringValue(0);
+                        }
+                    } finally {
+                        closeQuietly(cursor);
                     }
-                    cursor.dispose();
                     if (alias != null) {
                         hasAny = true;
                     }
                 }
                 if (!hasAny) {
-                    AndroidUtilities.runOnUIThread(() -> {
-                        for (int a = 0; a < langCodes.length; a++) {
-                            if (currentFetchingEmoji.get(langCodes[a]) != null) {
-                                return;
-                            }
-                        }
+                    if (sync != null) {
                         callback.run(result, null);
-                    });
+                        sync.countDown();
+                    } else {
+                        AndroidUtilities.runOnUIThread(() -> {
+                            for (int a = 0; a < langCodes.length; a++) {
+                                if (currentFetchingEmoji.get(langCodes[a]) != null) {
+                                    return;
+                                }
+                            }
+                            callback.run(result, null);
+                        });
+                    }
                     return;
                 }
 
@@ -9764,55 +9816,66 @@ public class MediaDataController extends BaseController {
                         }
                     }
 
-                    if (fullMatch) {
-                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword = ?", key);
-                    } else if (key2 != null) {
-                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword >= ? AND keyword < ?", key, key2);
-                    } else {
-                        key += "%";
-                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword LIKE ?", key);
-                    }
-                    while (cursor.next()) {
-                        String value = cursor.stringValue(0).replace("\ufe0f", "");
-                        if (resultMap.get(value) != null) {
-                            continue;
+                    SQLiteCursor cursor = null;
+                    try {
+                        if (fullMatch) {
+                            cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword = ?", key);
+                        } else if (key2 != null) {
+                            cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword >= ? AND keyword < ?", key, key2);
+                        } else {
+                            key += "%";
+                            cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT emoji, keyword FROM emoji_keywords_v2 WHERE keyword LIKE ?", key);
                         }
-                        resultMap.put(value, true);
-                        KeywordResult keywordResult = new KeywordResult();
-                        keywordResult.emoji = value;
-                        keywordResult.keyword = cursor.stringValue(1);
-                        result.add(keywordResult);
+                        while (cursor.next()) {
+                            String rawValue = cursor.stringValue(0);
+                            if (rawValue == null) {
+                                continue;
+                            }
+                            String value = stripVariationSelector(rawValue);
+                            if (!resultSet.add(value)) {
+                                continue;
+                            }
+                            KeywordResult keywordResult = new KeywordResult();
+                            keywordResult.emoji = value;
+                            keywordResult.keyword = cursor.stringValue(1);
+                            result.add(keywordResult);
+                        }
+                    } finally {
+                        closeQuietly(cursor);
                     }
-                    cursor.dispose();
                 }
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            Collections.sort(result, (o1, o2) -> {
-                int idx1 = recentEmoji.indexOf(o1.emoji);
-                if (idx1 < 0) {
-                    idx1 = Integer.MAX_VALUE;
-                }
-                int idx2 = recentEmoji.indexOf(o2.emoji);
-                if (idx2 < 0) {
-                    idx2 = Integer.MAX_VALUE;
-                }
-                if (idx1 < idx2) {
-                    return -1;
-                } else if (idx1 > idx2) {
-                    return 1;
-                } else {
-                    int len1 = o1.keyword.length();
-                    int len2 = o2.keyword.length();
-
-                    if (len1 < len2) {
-                        return -1;
-                    } else if (len1 > len2) {
-                        return 1;
+            if (result.size() > 1) {
+                final HashMap<String, Integer> recentIndexMap;
+                if (!recentEmoji.isEmpty()) {
+                    recentIndexMap = new HashMap<>(recentEmoji.size());
+                    for (int i = 0, size = recentEmoji.size(); i < size; i++) {
+                        String emojiCode = recentEmoji.get(i);
+                        if (emojiCode != null && !recentIndexMap.containsKey(emojiCode)) {
+                            recentIndexMap.put(emojiCode, i);
+                        }
                     }
-                    return 0;
+                } else {
+                    recentIndexMap = null;
                 }
-            });
+                Collections.sort(result, (o1, o2) -> {
+                    Integer idxObj1 = recentIndexMap != null ? recentIndexMap.get(o1.emoji) : null;
+                    Integer idxObj2 = recentIndexMap != null ? recentIndexMap.get(o2.emoji) : null;
+                    int idx1 = idxObj1 != null ? idxObj1 : Integer.MAX_VALUE;
+                    int idx2 = idxObj2 != null ? idxObj2 : Integer.MAX_VALUE;
+                    if (idx1 < idx2) {
+                        return -1;
+                    } else if (idx1 > idx2) {
+                        return 1;
+                    } else {
+                        int len1 = o1.keyword != null ? o1.keyword.length() : 0;
+                        int len2 = o2.keyword != null ? o2.keyword.length() : 0;
+                        return Integer.compare(len1, len2);
+                    }
+                });
+            }
             String aliasFinal = alias;
             if (allowAnimated) {
                 fillWithAnimatedEmoji(result, maxAnimatedPerEmoji, allowTopicIcons, forcePremium, includeOnlyTextColor, () -> {
@@ -9843,6 +9906,72 @@ public class MediaDataController extends BaseController {
 
     private boolean triedLoadingEmojipacks = false;
 
+    private static void addMatchingAnimatedEmojiDocuments(ArrayList<TLRPC.Document> documents, boolean isTopicSet, String emoji, boolean isPremium, HashSet<Long> foundEmojis, ArrayList<TLRPC.Document> animatedEmoji, int maxAnimatedPerEmoji) {
+        if (documents == null || animatedEmoji.size() >= maxAnimatedPerEmoji) {
+            return;
+        }
+        for (int d = 0, size = documents.size(); d < size; ++d) {
+            TLRPC.Document document = documents.get(d);
+            if (document != null && document.attributes != null && !foundEmojis.contains(document.id)) {
+                TLRPC.TL_documentAttributeCustomEmoji attribute = null;
+                for (int k = 0, attrSize = document.attributes.size(); k < attrSize; ++k) {
+                    TLRPC.DocumentAttribute attr = document.attributes.get(k);
+                    if (attr instanceof TLRPC.TL_documentAttributeCustomEmoji) {
+                        attribute = (TLRPC.TL_documentAttributeCustomEmoji) attr;
+                        break;
+                    }
+                }
+
+                if (attribute != null && !TextUtils.isEmpty(attribute.alt) && stripVariationSelector(attribute.alt).contains(emoji) && (isPremium || attribute.free || isTopicSet)) {
+                    if (foundEmojis.add(document.id)) {
+                        animatedEmoji.add(document);
+                        if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void addMatchingPackAnimatedEmoji(TLRPC.TL_messages_stickerSet set, LongSparseArray<TLRPC.Document> docsById, String emoji, boolean isPremium, String topicIconsName, HashSet<Long> foundEmojis, ArrayList<TLRPC.Document> animatedEmoji, int maxAnimatedPerEmoji) {
+        if (set == null || animatedEmoji.size() >= maxAnimatedPerEmoji) {
+            return;
+        }
+        if (set.packs != null) {
+            for (int k = 0, packsSize = set.packs.size(); k < packsSize; ++k) {
+                TLGen_StickerPack pack = set.packs.get(k);
+                if (pack != null && pack.emoticon != null && pack.documents != null && stripVariationSelector(pack.emoticon).contains(emoji)) {
+                    for (int d = 0, docsSize = pack.documents.size(); d < docsSize; ++d) {
+                        long documentId = pack.documents.get(d);
+                        if (foundEmojis.contains(documentId)) {
+                            continue;
+                        }
+                        TLRPC.Document document = docsById != null ? docsById.get(documentId) : null;
+                        if (document == null && set.documents != null) {
+                            for (int d2 = 0, setDocsSize = set.documents.size(); d2 < setDocsSize; ++d2) {
+                                TLRPC.Document doc = set.documents.get(d2);
+                                if (doc != null && doc.id == documentId) {
+                                    document = doc;
+                                    break;
+                                }
+                            }
+                        }
+                        if (document != null && document.attributes != null && foundEmojis.add(document.id)) {
+                            animatedEmoji.add(document);
+                            if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (set.documents != null) {
+            boolean isTopicSet = set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName);
+            addMatchingAnimatedEmojiDocuments(set.documents, isTopicSet, emoji, isPremium, foundEmojis, animatedEmoji, maxAnimatedPerEmoji);
+        }
+    }
+
     public void fillWithAnimatedEmoji(ArrayList<KeywordResult> result, Integer maxAnimatedPerEmojiInput, boolean allowTopicIcons, boolean forcePremium, boolean includeOnlyTextColor, Runnable onDone) {
         if (result == null || result.isEmpty()) {
             if (onDone != null) {
@@ -9861,112 +9990,78 @@ public class MediaDataController extends BaseController {
             int len = maxAnimatedPerEmojiInput == null ? Math.min(15, result.size()) : result.size();
             boolean isPremium = UserConfig.getInstance(currentAccount).isPremium() || forcePremium;
             String topicIconsName = null;
+            TLRPC.TL_messages_stickerSet topicIconsSet = null;
             if (allowTopicIcons) {
                 topicIconsName = UserConfig.getInstance(currentAccount).defaultTopicIcons;
-                if (emojiPacks[0] != null) {
-                    TLRPC.TL_messages_stickerSet set = null;
-                    if (topicIconsName != null) {
-                        set = MediaDataController.getInstance(currentAccount).getStickerSetByName(topicIconsName);
-                        if (set == null) {
-                            set = MediaDataController.getInstance(currentAccount).getStickerSetByEmojiOrName(topicIconsName);
-                        }
-                    }
-                    if (set != null) {
-                        emojiPacks[0].add(set);
+                if (topicIconsName != null) {
+                    topicIconsSet = getStickerSetByName(topicIconsName);
+                    if (topicIconsSet == null) {
+                        topicIconsSet = getStickerSetByEmojiOrName(topicIconsName);
                     }
                 }
             }
+
+            ArrayList<TLRPC.Document> recentAnimatedDocs = null;
+            ArrayList<String> recentAnimatedEmoticons = null;
+            if (maxAnimatedPerEmoji > 0 && Emoji.recentEmoji != null && !Emoji.recentEmoji.isEmpty()) {
+                for (int j = 0, size = Emoji.recentEmoji.size(); j < size; ++j) {
+                    String recentCode = Emoji.recentEmoji.get(j);
+                    if (recentCode != null && recentCode.startsWith("animated_")) {
+                        try {
+                            long documentId = Long.parseLong(recentCode.substring(9));
+                            TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, documentId);
+                            if (document != null && (isPremium || MessageObject.isFreeEmoji(document))) {
+                                String emoticon = MessageObject.findAnimatedEmojiEmoticon(document, null);
+                                if (emoticon != null) {
+                                    if (recentAnimatedDocs == null) {
+                                        recentAnimatedDocs = new ArrayList<>();
+                                        recentAnimatedEmoticons = new ArrayList<>();
+                                    }
+                                    recentAnimatedDocs.add(document);
+                                    recentAnimatedEmoticons.add(stripVariationSelector(emoticon));
+                                }
+                            }
+                        } catch (Exception ignore) {
+                        }
+                    }
+                }
+            }
+
+            LongSparseArray<TLRPC.Document> emojiById = getStickerByIds(TYPE_EMOJIPACKS);
             for (int i = 0; i < len; ++i) {
                 // installed packs keep emoticons without U+FE0F, so match ignoring variation selectors
-                String emoji = result.get(i).emoji == null ? null : result.get(i).emoji.replace("\uFE0F", "");
-                if (TextUtils.isEmpty(emoji)) {
+                KeywordResult item = result.get(i);
+                String emoji = stripVariationSelector(item.emoji);
+                if (TextUtils.isEmpty(emoji) || maxAnimatedPerEmoji <= 0) {
                     continue;
                 }
                 animatedEmoji.clear();
-                if (Emoji.recentEmoji != null) {
-                    for (int j = 0; j < Emoji.recentEmoji.size(); ++j) {
-                        if (Emoji.recentEmoji.get(j).startsWith("animated_")) {
-                            try {
-                                long documentId = Long.parseLong(Emoji.recentEmoji.get(j).substring(9));
-                                TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, documentId);
-                                String emoticon = MessageObject.findAnimatedEmojiEmoticon(document, null);
-                                if (document != null &&
-                                    emoticon != null && emoticon.replace("\uFE0F", "").contains(emoji) &&
-                                    (isPremium || MessageObject.isFreeEmoji(document)) &&
-                                    !foundEmojis.contains(document.id)
-                                ) {
-                                    foundEmojis.add(document.id);
-                                    animatedEmoji.add(document);
+                if (recentAnimatedDocs != null) {
+                    for (int j = 0, size = recentAnimatedDocs.size(); j < size; ++j) {
+                        if (recentAnimatedEmoticons.get(j).contains(emoji)) {
+                            TLRPC.Document document = recentAnimatedDocs.get(j);
+                            if (foundEmojis.add(document.id)) {
+                                animatedEmoji.add(document);
+                                if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
+                                    break;
                                 }
-                            } catch (Exception ignore) {
                             }
-                        }
-                        if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
-                            break;
                         }
                     }
                 }
                 if (animatedEmoji.size() < maxAnimatedPerEmoji && emojiPacks[0] != null) {
-                    for (int j = 0; j < emojiPacks[0].size(); ++j) {
-                        TLRPC.TL_messages_stickerSet set = emojiPacks[0].get(j);
-                        if (set != null && set.packs != null) {
-                            for (int k = 0; k < set.packs.size(); ++k) {
-                                TLGen_StickerPack pack = set.packs.get(k);
-                                if (pack != null && pack.emoticon != null && pack.emoticon.replace("\uFE0F", "").contains(emoji)) {
-                                    for (int d = 0; d < pack.documents.size(); ++d) {
-                                        long documentId = pack.documents.get(d);
-                                        TLRPC.Document document = null;
-                                        for (int d2 = 0; d2 < set.documents.size(); ++d2) {
-                                            TLRPC.Document doc = set.documents.get(d2);
-                                            if (doc != null && doc.id == documentId) {
-                                                document = doc;
-                                                break;
-                                            }
-                                        }
-                                        if (document != null && document.attributes != null && !animatedEmoji.contains(document)) {
-                                            if (!foundEmojis.contains(document.id)) {
-                                                foundEmojis.add(document.id);
-                                                animatedEmoji.add(document);
-                                                if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else if (set != null && set.documents != null) {
-                            for (int d = 0; d < set.documents.size(); ++d) {
-                                TLRPC.Document document = set.documents.get(d);
-                                if (document != null && document.attributes != null && !animatedEmoji.contains(document)) {
-                                    TLRPC.TL_documentAttributeCustomEmoji attribute = null;
-                                    for (int k = 0; k < document.attributes.size(); ++k) {
-                                        TLRPC.DocumentAttribute attr = document.attributes.get(k);
-                                        if (attr instanceof TLRPC.TL_documentAttributeCustomEmoji) {
-                                            attribute = (TLRPC.TL_documentAttributeCustomEmoji) attr;
-                                            break;
-                                        }
-                                    }
-
-                                    if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.replace("\uFE0F", "").contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
-                                        if (!foundEmojis.contains(document.id)) {
-                                            foundEmojis.add(document.id);
-                                            animatedEmoji.add(document);
-                                            if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    for (int j = 0, size = emojiPacks[0].size(); j < size; ++j) {
+                        addMatchingPackAnimatedEmoji(emojiPacks[0].get(j), emojiById, emoji, isPremium, topicIconsName, foundEmojis, animatedEmoji, maxAnimatedPerEmoji);
                         if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
                             break;
                         }
                     }
                 }
+                if (animatedEmoji.size() < maxAnimatedPerEmoji && topicIconsSet != null) {
+                    addMatchingPackAnimatedEmoji(topicIconsSet, null, emoji, isPremium, topicIconsName, foundEmojis, animatedEmoji, maxAnimatedPerEmoji);
+                }
                 if (animatedEmoji.size() < maxAnimatedPerEmoji && featuredSets != null) {
-                    for (int j = 0; j < featuredSets.size(); ++j) {
+                    for (int j = 0, size = featuredSets.size(); j < size; ++j) {
                         TLGen_StickerSetCovered set = featuredSets.get(j);
                         if (set == null) {
                             continue;
@@ -9975,29 +10070,8 @@ public class MediaDataController extends BaseController {
                         if (documents == null) {
                             continue;
                         }
-                        for (int d = 0; d < documents.size(); ++d) {
-                            TLRPC.Document document = documents.get(d);
-                            if (document != null && document.attributes != null && !animatedEmoji.contains(document)) {
-                                TLRPC.TL_documentAttributeCustomEmoji attribute = null;
-                                for (int k = 0; k < document.attributes.size(); ++k) {
-                                    TLRPC.DocumentAttribute attr = document.attributes.get(k);
-                                    if (attr instanceof TLRPC.TL_documentAttributeCustomEmoji) {
-                                        attribute = (TLRPC.TL_documentAttributeCustomEmoji) attr;
-                                        break;
-                                    }
-                                }
-
-                                if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.replace("\uFE0F", "").contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
-                                    if (!foundEmojis.contains(document.id)) {
-                                        foundEmojis.add(document.id);
-                                        animatedEmoji.add(document);
-                                        if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        boolean isTopicSet = set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName);
+                        addMatchingAnimatedEmojiDocuments(documents, isTopicSet, emoji, isPremium, foundEmojis, animatedEmoji, maxAnimatedPerEmoji);
                         if (animatedEmoji.size() >= maxAnimatedPerEmoji) {
                             break;
                         }
@@ -10005,8 +10079,8 @@ public class MediaDataController extends BaseController {
                 }
 
                 if (!animatedEmoji.isEmpty()) {
-                    String keyword = result.get(i).keyword;
-                    for (int p = 0; p < animatedEmoji.size(); ++p) {
+                    String keyword = item.keyword;
+                    for (int p = 0, size = animatedEmoji.size(); p < size; ++p) {
                         TLRPC.Document document = animatedEmoji.get(p);
                         if (document != null) {
                             KeywordResult keywordResult = new KeywordResult();
@@ -10052,31 +10126,38 @@ public class MediaDataController extends BaseController {
         previewItems.add(new ChatThemeBottomSheet.ChatThemeItem(EmojiThemes.createHomePreviewTheme(currentAccount)));
         for (int i = 0; i < count; ++i) {
             String value = preferences.getString("theme_" + i, "");
-            SerializedData serializedData = new SerializedData(Utilities.hexToBytes(value));
+            if (TextUtils.isEmpty(value)) {
+                continue;
+            }
+            SerializedData serializedData = null;
             try {
+                serializedData = new SerializedData(Utilities.hexToBytes(value));
                 TLRPC.TL_theme theme = TLRPC.Theme.TLdeserialize(serializedData, serializedData.readInt32(true), true);
-                EmojiThemes fullTheme = EmojiThemes.createPreviewFullTheme(currentAccount, theme);
-                if (fullTheme.items.size() >= 4) {
-                    previewItems.add(new ChatThemeBottomSheet.ChatThemeItem(fullTheme));
-                }
-
-                ChatThemeController.chatThemeQueue.postRunnable(new Runnable() {
-                    @Override
-                    public void run() {
-                        for (int i = 0; i < previewItems.size(); i++) {
-                            if (previewItems.get(i) != null && previewItems.get(i).chatTheme != null) {
-                                previewItems.get(i).chatTheme.loadPreviewColors(0);
-                            }
-                        }
-                        AndroidUtilities.runOnUIThread(() -> {
-                            defaultEmojiThemes.clear();
-                            defaultEmojiThemes.addAll(previewItems);
-                        });
+                if (theme != null) {
+                    EmojiThemes fullTheme = EmojiThemes.createPreviewFullTheme(currentAccount, theme);
+                    if (fullTheme != null && fullTheme.items.size() >= 4) {
+                        previewItems.add(new ChatThemeBottomSheet.ChatThemeItem(fullTheme));
                     }
-                });
+                }
             } catch (Throwable e) {
                 FileLog.e(e);
+            } finally {
+                cleanupQuietly(serializedData);
             }
+        }
+        if (count > 0) {
+            ChatThemeController.chatThemeQueue.postRunnable(() -> {
+                for (int i = 0; i < previewItems.size(); i++) {
+                    ChatThemeBottomSheet.ChatThemeItem item = previewItems.get(i);
+                    if (item != null && item.chatTheme != null) {
+                        item.chatTheme.loadPreviewColors(0);
+                    }
+                }
+                AndroidUtilities.runOnUIThread(() -> {
+                    defaultEmojiThemes.clear();
+                    defaultEmojiThemes.addAll(previewItems);
+                });
+            });
         }
     }
 
@@ -10087,34 +10168,34 @@ public class MediaDataController extends BaseController {
         for (int i = 0; i < emojiPreviewThemes.size(); ++i) {
             TLRPC.TL_theme tlChatTheme = emojiPreviewThemes.get(i);
             SerializedData data = new SerializedData(tlChatTheme.getObjectSize());
-            tlChatTheme.serializeToStream(data);
-            editor.putString("theme_" + i, Utilities.bytesToHex(data.toByteArray()));
+            try {
+                tlChatTheme.serializeToStream(data);
+                editor.putString("theme_" + i, Utilities.bytesToHex(data.toByteArray()));
+            } finally {
+                cleanupQuietly(data);
+            }
         }
         editor.apply();
 
         if (!emojiPreviewThemes.isEmpty()) {
-            final ArrayList<ChatThemeBottomSheet.ChatThemeItem> previewItems = new ArrayList<>();
+            final ArrayList<ChatThemeBottomSheet.ChatThemeItem> previewItems = new ArrayList<>(emojiPreviewThemes.size() + 1);
             previewItems.add(new ChatThemeBottomSheet.ChatThemeItem(EmojiThemes.createHomePreviewTheme(currentAccount)));
             for (int i = 0; i < emojiPreviewThemes.size(); i++) {
                 TLRPC.TL_theme theme = emojiPreviewThemes.get(i);
                 EmojiThemes chatTheme = EmojiThemes.createPreviewFullTheme(currentAccount, theme);
-                ChatThemeBottomSheet.ChatThemeItem item = new ChatThemeBottomSheet.ChatThemeItem(chatTheme);
-                if (chatTheme.items.size() >= 4) {
-                    previewItems.add(item);
+                if (chatTheme != null && chatTheme.items.size() >= 4) {
+                    previewItems.add(new ChatThemeBottomSheet.ChatThemeItem(chatTheme));
                 }
             }
-            ChatThemeController.chatThemeQueue.postRunnable(new Runnable() {
-                @Override
-                public void run() {
-                    for (int i = 0; i < previewItems.size(); i++) {
-                        previewItems.get(i).chatTheme.loadPreviewColors(currentAccount);
-                    }
-                    AndroidUtilities.runOnUIThread(() -> {
-                        defaultEmojiThemes.clear();
-                        defaultEmojiThemes.addAll(previewItems);
-                        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.emojiPreviewThemesChanged);
-                    });
+            ChatThemeController.chatThemeQueue.postRunnable(() -> {
+                for (int i = 0; i < previewItems.size(); i++) {
+                    previewItems.get(i).chatTheme.loadPreviewColors(currentAccount);
                 }
+                AndroidUtilities.runOnUIThread(() -> {
+                    defaultEmojiThemes.clear();
+                    defaultEmojiThemes.addAll(previewItems);
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.emojiPreviewThemesChanged);
+                });
             });
         } else {
             defaultEmojiThemes.clear();
@@ -10162,7 +10243,7 @@ public class MediaDataController extends BaseController {
         emojiStatusesHash[type] = 0;
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             try {
-                getMessagesStorage().getDatabase().executeFast("DELETE FROM emoji_statuses WHERE type = " + type).stepThis().dispose();
+                executeFastStepAndDispose(getMessagesStorage().getDatabase(), "DELETE FROM emoji_statuses WHERE type = " + type);
             } catch (Exception e) {}
         });
         return emojiStatuses[type];
@@ -10201,10 +10282,12 @@ public class MediaDataController extends BaseController {
         if (cache) {
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 boolean done = false;
+                SQLiteCursor cursor = null;
+                NativeByteBuffer data = null;
                 try {
-                    SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT data FROM emoji_statuses WHERE type = " + type + " LIMIT 1");
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT data FROM emoji_statuses WHERE type = " + type + " LIMIT 1");
                     if (cursor.next() && cursor.getColumnCount() > 0 && !cursor.isNull(0)) {
-                        NativeByteBuffer data = cursor.byteBufferValue(0);
+                        data = cursor.byteBufferValue(0);
                         if (data != null) {
                             TLGen_account_EmojiStatuses response = TLGen_account_EmojiStatuses.TLdeserialize(data, data.readInt32(false), false);
                             if (response instanceof TLGen_account_EmojiStatuses_emojiStatuses) {
@@ -10213,11 +10296,14 @@ public class MediaDataController extends BaseController {
                                 done = true;
                             }
                             data.reuse();
+                            data = null;
                         }
                     }
-                    cursor.dispose();
                 } catch (Exception e) {
                     FileLog.e(e);
+                } finally {
+                    reuseQuietly(data);
+                    closeQuietly(cursor);
                 }
                 emojiStatusesFromCacheFetched[type] = true;
                 emojiStatusesFetching[type] = false;
@@ -10246,9 +10332,7 @@ public class MediaDataController extends BaseController {
             }
             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
                 emojiStatusesFetchDate[type] = System.currentTimeMillis() / 1000;
-                if (res instanceof TLGen_account_EmojiStatuses_emojiStatusesNotModified) {
-                    emojiStatusesFetching[type] = false;
-                } else if (res instanceof TLGen_account_EmojiStatuses_emojiStatuses) {
+                if (res instanceof TLGen_account_EmojiStatuses_emojiStatuses) {
                     TLGen_account_EmojiStatuses_emojiStatuses response = (TLGen_account_EmojiStatuses_emojiStatuses) res;
                     emojiStatusesHash[type] = response.hash;
                     emojiStatuses[type] = response.statuses;
@@ -10256,6 +10340,8 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.recentEmojiStatusesUpdate);
                     });
+                } else {
+                    emojiStatusesFetching[type] = false;
                 }
             });
         }
@@ -10263,21 +10349,24 @@ public class MediaDataController extends BaseController {
 
     private void updateEmojiStatuses(int type, TLGen_account_EmojiStatuses_emojiStatuses response) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            SQLitePreparedStatement state = null;
+            NativeByteBuffer data = null;
             try {
-                getMessagesStorage().getDatabase().executeFast("DELETE FROM emoji_statuses WHERE type = " + type).stepThis().dispose();
-                SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("INSERT INTO emoji_statuses VALUES(?, ?)");
+                executeFastStepAndDispose(getMessagesStorage().getDatabase(), "DELETE FROM emoji_statuses WHERE type = " + type);
+                state = getMessagesStorage().getDatabase().executeFast("INSERT INTO emoji_statuses VALUES(?, ?)");
                 state.requery();
-                NativeByteBuffer data = new NativeByteBuffer(response.getObjectSize());
+                data = new NativeByteBuffer(response.getObjectSize());
                 response.serializeToStream(data);
                 state.bindByteBuffer(1, data);
                 state.bindInteger(2, type);
                 state.step();
-                data.reuse();
-                state.dispose();
             } catch (Exception e) {
                 FileLog.e(e);
+            } finally {
+                reuseQuietly(data);
+                closeQuietly(state);
+                emojiStatusesFetching[type] = false;
             }
-            emojiStatusesFetching[type] = false;
         });
     }
 
@@ -10423,32 +10512,73 @@ public class MediaDataController extends BaseController {
         for (int i = 0; i < object.size(); ++i) {
             TLObject tlObject = object.get(i);
             SerializedData data = new SerializedData(tlObject.getObjectSize());
-            tlObject.serializeToStream(data);
-            editor.putString("object_" + i, Utilities.bytesToHex(data.toByteArray()));
+            try {
+                tlObject.serializeToStream(data);
+                editor.putString("object_" + i, Utilities.bytesToHex(data.toByteArray()));
+            } finally {
+                cleanupQuietly(data);
+            }
         }
         editor.apply();
     }
 
     public static ArrayList<TLRPC.Reaction> loadReactionsFromPref(SharedPreferences preferences) {
         int count = preferences.getInt("count", 0);
-        ArrayList<TLRPC.Reaction> objects = new ArrayList<>(count);
+        ArrayList<TLRPC.Reaction> objects = new ArrayList<>(Math.max(0, count));
         if (count > 0) {
             for (int i = 0; i < count; ++i) {
                 String value = preferences.getString("object_" + i, "");
-                SerializedData serializedData = new SerializedData(Utilities.hexToBytes(value));
+                if (TextUtils.isEmpty(value)) {
+                    continue;
+                }
+                SerializedData serializedData = null;
                 try {
-                    objects.add(TLRPC.Reaction.TLdeserialize(serializedData, serializedData.readInt32(true), true));
+                    serializedData = new SerializedData(Utilities.hexToBytes(value));
+                    TLRPC.Reaction reaction = TLRPC.Reaction.TLdeserialize(serializedData, serializedData.readInt32(true), true);
+                    if (reaction != null) {
+                        objects.add(reaction);
+                    }
                 } catch (Throwable e) {
                     FileLog.e(e);
+                } finally {
+                    cleanupQuietly(serializedData);
                 }
             }
-
         }
         return objects;
     }
 
     public TLGen_EmojiList_emojiList profileAvatarConstructorDefault;
     public TLGen_EmojiList_emojiList groupAvatarConstructorDefault;
+
+    private static TLGen_EmojiList_emojiList deserializeEmojiList(String value) {
+        if (TextUtils.isEmpty(value)) {
+            return null;
+        }
+        SerializedData serializedData = null;
+        try {
+            serializedData = new SerializedData(Utilities.hexToBytes(value));
+            return (TLGen_EmojiList_emojiList) TLGen_EmojiList_emojiList.TLdeserialize(serializedData, serializedData.readInt32(true), true);
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
+        } finally {
+            cleanupQuietly(serializedData);
+        }
+    }
+
+    private static void saveEmojiListToPref(SharedPreferences preferences, String valueKey, String lastCheckKey, TLGen_EmojiList_emojiList emojiList) {
+        SerializedData data = new SerializedData(emojiList.getObjectSize());
+        try {
+            emojiList.serializeToStream(data);
+            preferences.edit()
+                .putString(valueKey, Utilities.bytesToHex(data.toByteArray()))
+                .putLong(lastCheckKey, System.currentTimeMillis())
+                .apply();
+        } finally {
+            cleanupQuietly(data);
+        }
+    }
 
     private void loadAvatarConstructor(boolean profile) {
         SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("avatar_constructor" + currentAccount, Context.MODE_PRIVATE);
@@ -10463,18 +10593,12 @@ public class MediaDataController extends BaseController {
         }
 
 
-        TLGen_EmojiList_emojiList emojiList = null;
-        if (value != null) {
-            SerializedData serializedData = new SerializedData(Utilities.hexToBytes(value));
-            try {
-                emojiList = (TLGen_EmojiList_emojiList) TLGen_EmojiList_emojiList.TLdeserialize(serializedData, serializedData.readInt32(true), true);
-                if (profile) {
-                    profileAvatarConstructorDefault = emojiList;
-                } else {
-                    groupAvatarConstructorDefault = emojiList;
-                }
-            } catch (Throwable e) {
-                FileLog.e(e);
+        TLGen_EmojiList_emojiList emojiList = deserializeEmojiList(value);
+        if (emojiList != null) {
+            if (profile) {
+                profileAvatarConstructorDefault = emojiList;
+            } else {
+                groupAvatarConstructorDefault = emojiList;
             }
         }
 
@@ -10485,19 +10609,14 @@ public class MediaDataController extends BaseController {
             }
             getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 if (response instanceof TLGen_EmojiList_emojiList) {
-                    SerializedData data = new SerializedData(response.getObjectSize());
-                    response.serializeToStream(data);
-                    SharedPreferences.Editor editor = preferences.edit();
+                    TLGen_EmojiList_emojiList list = (TLGen_EmojiList_emojiList) response;
                     if (profile) {
-                        profileAvatarConstructorDefault = (TLGen_EmojiList_emojiList) response;
-                        editor.putString("profile",  Utilities.bytesToHex(data.toByteArray()));
-                        editor.putLong("profile_last_check", System.currentTimeMillis());
+                        profileAvatarConstructorDefault = list;
+                        saveEmojiListToPref(preferences, "profile", "profile_last_check", list);
                     } else {
-                        groupAvatarConstructorDefault = (TLGen_EmojiList_emojiList) response;
-                        editor.putString("group",  Utilities.bytesToHex(data.toByteArray()));
-                        editor.putLong("group_last_check", System.currentTimeMillis());
+                        groupAvatarConstructorDefault = list;
+                        saveEmojiListToPref(preferences, "group", "group_last_check", list);
                     }
-                    editor.apply();
                 }
             }));
         }
@@ -10510,15 +10629,9 @@ public class MediaDataController extends BaseController {
         String value = preferences.getString("replyicons", null);
         long lastCheckTime = preferences.getLong("replyicons_last_check", 0);
 
-        TLGen_EmojiList_emojiList emojiList = null;
-        if (value != null) {
-            SerializedData serializedData = new SerializedData(Utilities.hexToBytes(value));
-            try {
-                emojiList = (TLGen_EmojiList_emojiList) TLGen_EmojiList_emojiList.TLdeserialize(serializedData, serializedData.readInt32(true), true);
-                replyIconsDefault = emojiList;
-            } catch (Throwable e) {
-                FileLog.e(e);
-            }
+        TLGen_EmojiList_emojiList emojiList = deserializeEmojiList(value);
+        if (emojiList != null) {
+            replyIconsDefault = emojiList;
         }
 
         if (emojiList == null || (System.currentTimeMillis() - lastCheckTime) > 24 * 60 * 60 * 1000 || BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -10528,14 +10641,9 @@ public class MediaDataController extends BaseController {
             }
             getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 if (response instanceof TLGen_EmojiList_emojiList) {
-                    SerializedData data = new SerializedData(response.getObjectSize());
-                    response.serializeToStream(data);
-                    SharedPreferences.Editor editor = preferences.edit();
-                    replyIconsDefault = (TLGen_EmojiList_emojiList) response;
-                    editor.putString("replyicons",  Utilities.bytesToHex(data.toByteArray()));
-                    editor.putLong("replyicons_last_check", System.currentTimeMillis());
-
-                    editor.apply();
+                    TLGen_EmojiList_emojiList list = (TLGen_EmojiList_emojiList) response;
+                    replyIconsDefault = list;
+                    saveEmojiListToPref(preferences, "replyicons", "replyicons_last_check", list);
                 }
             }));
         }
@@ -10588,10 +10696,14 @@ public class MediaDataController extends BaseController {
         draftVoices.clear();
         for (Map.Entry<String, ?> entry : entries) {
             String key = entry.getKey();
-            String value = (String) entry.getValue();
-            DraftVoice draft = DraftVoice.fromString(value);
+            Object rawValue = entry.getValue();
+            if (!(rawValue instanceof String)) continue;
+            DraftVoice draft = DraftVoice.fromString((String) rawValue);
             if (draft == null) continue;
-            draftVoices.put(Long.parseLong(key), draft);
+            try {
+                draftVoices.put(Long.parseLong(key), draft);
+            } catch (NumberFormatException ignore) {
+            }
         }
         draftVoicesLoaded = true;
     }
@@ -10739,9 +10851,11 @@ public class MediaDataController extends BaseController {
             MediaDataController.getInstance(currentAccount).getEmojiSuggestions(new String[]{lang_code}, q, true, (result, a) -> {
                 if (!loadingSearchStickersKeys.containsKey(key)) return;
                 StringBuilder s = new StringBuilder();
-                for (KeywordResult r : result) {
-                    if (!TextUtils.isEmpty(r.emoji) && !r.emoji.startsWith("animated_")) {
-                        s.append(r.emoji);
+                if (result != null) {
+                    for (KeywordResult r : result) {
+                        if (r != null && !TextUtils.isEmpty(r.emoji) && !r.emoji.startsWith("animated_")) {
+                            s.append(r.emoji);
+                        }
                     }
                 }
                 TLMethod_messages_searchStickers req = new TLMethod_messages_searchStickers();
@@ -10780,6 +10894,9 @@ public class MediaDataController extends BaseController {
     }
 
     public void searchStickerSets(boolean emojis, String query, Utilities.Callback<ArrayList<TLGen_StickerSetCovered>> callback) {
+        if (callback == null) {
+            return;
+        }
         TLMethod<TLGen_messages_FoundStickerSets> r;
         if (emojis) {
             TLMethod_messages_searchEmojiStickerSets req = new TLMethod_messages_searchEmojiStickerSets();
@@ -10795,8 +10912,6 @@ public class MediaDataController extends BaseController {
             if (res instanceof TLGen_messages_FoundStickerSets_foundStickerSets) {
                 final TLGen_messages_FoundStickerSets_foundStickerSets foundStickerSets = (TLGen_messages_FoundStickerSets_foundStickerSets) res;
                 final ArrayList<TLGen_StickerSetCovered> stickerSetsCovereds = foundStickerSets.sets;
-                final long hash = foundStickerSets.hash;
-
                 callback.run(stickerSetsCovereds);
             } else {
                 callback.run(new ArrayList<>());
