@@ -9379,6 +9379,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         });
         // [AI-REWRITE-HINT] Auto-Rewrite on and the user starts a new message (empty → typed): the ON tooltip
+        messageEditText.addTextChangedListener(new com.regram.messenger.ListContinuation());
         messageEditText.addTextChangedListener(new TextWatcher() {
             private boolean wasEmpty = true;
             @Override public void beforeTextChanged(CharSequence cs, int a, int b, int c) {

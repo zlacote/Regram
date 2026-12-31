@@ -2,6 +2,7 @@ package com.regram.messenger
 
 import android.content.Context
 import android.view.View
+import com.exteragram.messenger.continueLists
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import org.telegram.messenger.AndroidUtilities
@@ -17,6 +18,11 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
 
     private lateinit var header: HeaderSettingsCell
 
+    override fun onResume() {
+        super.onResume()
+        listView?.adapter?.update(true) // back from the system battery dialog
+    }
+
     override fun getTitle(): String = "Regram"
     override fun needHideTitle(): Boolean = true
 
@@ -28,8 +34,16 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(header, 198))
         items.add(UItem.asHeader(getString(R.string.Categories)))
+        items.add(UItem.asButton(APPEARANCE, R.drawable.msg_theme, getString(R.string.RegramAppearance)))
         items.add(UItem.asButton(DOWNLOADS, R.drawable.msg_download, getString(R.string.RegramDownloads)))
         items.add(UItem.asShadow())
+        items.add(UItem.asCheck(LISTS, getString(R.string.RegramContinueLists)).setChecked(continueLists))
+        items.add(UItem.asShadow(getString(R.string.RegramContinueListsInfo)))
+        items.add(UItem.asCheck(BACKGROUND, getString(R.string.RegramBackground)).setChecked(BackgroundWork.isEnabled))
+        if (!BackgroundWork.isUnrestricted) {
+            items.add(UItem.asButton(BATTERY, R.drawable.msg_settings, getString(R.string.RegramBattery)))
+        }
+        items.add(UItem.asShadow(getString(R.string.RegramBackgroundInfo)))
         items.add(UItem.asHeader(getString(R.string.Links)))
         items.add(UItem.asButton(SOURCE, R.drawable.msg_link2, getString(R.string.SourceCode)))
         items.add(UItem.asButton(BASED_ON, R.drawable.msg_info, "Based on exteraGram"))
@@ -39,6 +53,16 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             DOWNLOADS -> presentFragment(RegramDownloadsActivity())
+            APPEARANCE -> presentFragment(RegramAppearanceActivity())
+            LISTS -> {
+                continueLists = !continueLists
+                listView.adapter?.update(true)
+            }
+            BACKGROUND -> {
+                BackgroundWork.setEnabled(!BackgroundWork.isEnabled)
+                listView.adapter?.update(true)
+            }
+            BATTERY -> BackgroundWork.askUnrestricted(parentActivity)
             SOURCE -> Browser.openUrl(parentActivity, "https://github.com/zlacote/regram")
             BASED_ON -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
@@ -51,5 +75,9 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
         const val DOWNLOADS = 1
         const val SOURCE = 2
         const val BASED_ON = 3
+        const val APPEARANCE = 4
+        const val LISTS = 5
+        const val BACKGROUND = 6
+        const val BATTERY = 7
     }
 }

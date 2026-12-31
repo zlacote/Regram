@@ -547,12 +547,7 @@ public class ApplicationLoader extends Application implements Provider {
             return;
         }
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        boolean enabled;
-        if (preferences.contains("pushService")) {
-            enabled = preferences.getBoolean("pushService", true);
-        } else {
-            enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
-        }
+        final boolean enabled = preferences.getBoolean("pushService", true);
         if (enabled) {
             try {
                 final Intent intent = new Intent(context, NotificationsService.class);
