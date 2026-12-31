@@ -20,6 +20,9 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
             if (SystemTheme.isSupported) R.string.RegramSystemThemeInfo else R.string.RegramSystemThemeUnsupported
         )))
 
+        items.add(UItem.asCheck(AMOLED, getString(R.string.RegramAmoled)).setChecked(RegramPrefs.amoled))
+        items.add(UItem.asShadow(getString(R.string.RegramAmoledInfo)))
+
         items.add(UItem.asCheck(FULL_SCREEN, getString(R.string.RegramFullScreen)).setChecked(RegramPrefs.fullScreen))
         items.add(UItem.asShadow(getString(R.string.RegramFullScreenInfo)))
 
@@ -28,13 +31,12 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         if (Banner.isSet) {
             items.add(UItem.asButton(BANNER_REMOVE, R.drawable.msg_delete, getString(R.string.RegramBannerRemove)))
             items.add(UItem.asHeader(getString(R.string.RegramBannerBlur)))
-            items.add(UItem.asSlideView(BANNER_BLUR, arrayOf("0", "1", "2", "3"), RegramPrefs.bannerBlur) {
-                RegramPrefs.bannerBlur = it
-                Banner.reload()
+            items.add(UItem.asIntSlideView(1, 0, RegramPrefs.bannerBlur, 25, { "$it" }, { RegramPrefs.bannerBlur = it }).apply {
+                id = BANNER_BLUR
             })
             items.add(UItem.asHeader(getString(R.string.RegramBannerDim)))
-            items.add(UItem.asSlideView(BANNER_DIM, arrayOf("0%", "20%", "40%", "60%", "80%"), RegramPrefs.bannerDim) {
-                RegramPrefs.bannerDim = it
+            items.add(UItem.asIntSlideView(1, 0, RegramPrefs.bannerDim, 100, { "$it%" }, { RegramPrefs.bannerDim = it }).apply {
+                id = BANNER_DIM
             })
         }
         items.add(UItem.asShadow(getString(R.string.RegramBannerInfo)))
@@ -46,12 +48,15 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             SYSTEM_THEME -> if (SystemTheme.isSupported) SystemTheme.setEnabled(!SystemTheme.isEnabled)
+            AMOLED -> SystemTheme.setAmoled(!RegramPrefs.amoled)
             FULL_SCREEN -> {
                 RegramPrefs.fullScreen = !RegramPrefs.fullScreen
                 parentActivity?.let { FullScreen.apply(it) }
             }
             BANNER_PICK -> startActivityForResult(
-                Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK
+                Intent(Intent.ACTION_GET_CONTENT).setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
+                   .addCategory(Intent.CATEGORY_OPENABLE), PICK
             )
             BANNER_REMOVE -> Banner.remove()
             SETTINGS_LAYOUT -> presentFragment(RegramSettingsLayoutActivity())
@@ -76,5 +81,6 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         const val BANNER_BLUR = 5
         const val BANNER_DIM = 6
         const val SETTINGS_LAYOUT = 7
+        const val AMOLED = 8
     }
 }

@@ -10,12 +10,30 @@ object SystemTheme {
 
     private const val LIGHT = "Monet Light"
     private const val DARK = "Monet Dark"
+    private const val BLACK = "Monet Black"
+
+    private val nightName: String get() = if (RegramPrefs.amoled) BLACK else DARK
+
+    /** Switches the night theme between the grey and the black one. */
+    fun setAmoled(amoled: Boolean) {
+        val wasEnabled = isEnabled
+        RegramPrefs.amoled = amoled
+        if (!wasEnabled) return
+        val night = Theme.getTheme(nightName) ?: return
+        val isNightNow = Theme.getActiveTheme().isDark
+        Theme.setCurrentNightTheme(night)
+        Theme.saveAutoNightThemeConfig()
+        if (isNightNow) {
+            NotificationCenter.getGlobalInstance()
+                .postNotificationName(NotificationCenter.needSetDayNightTheme, night, true, null, -1)
+        }
+    }
 
     val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val isEnabled: Boolean
         get() = Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SYSTEM &&
-            Theme.getCurrentTheme()?.name == LIGHT && Theme.getCurrentNightTheme()?.name == DARK
+            Theme.getCurrentTheme()?.name == LIGHT && Theme.getCurrentNightTheme()?.name.let { it == DARK || it == BLACK }
 
     fun setEnabled(enabled: Boolean) {
         val prefs = MessagesController.getGlobalMainSettings()
@@ -29,7 +47,7 @@ object SystemTheme {
                 .putInt("regramPreviousAutoNight", Theme.selectedAutoNightType)
                 .apply()
             day = Theme.getTheme(LIGHT) ?: return
-            night = Theme.getTheme(DARK) ?: return
+            night = Theme.getTheme(nightName) ?: return
             autoNight = Theme.AUTO_NIGHT_TYPE_SYSTEM
         } else {
             day = Theme.getTheme(prefs.getString("regramPreviousDay", "Blue")) ?: Theme.getTheme("Blue") ?: return

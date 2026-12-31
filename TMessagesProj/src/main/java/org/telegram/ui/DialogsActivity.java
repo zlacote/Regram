@@ -993,11 +993,31 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         /** 0 while there is no banner on screen */
         private float regramBannerBottom;
 
+        /** White or black over the banner, 0 for the colors of the theme. */
+        private int regramHeaderColor;
+
+        private void setRegramHeaderColor(int color) {
+            if (regramHeaderColor == color) {
+                return;
+            }
+            regramHeaderColor = color;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (actionBar == null || getParentActivity() == null) {
+                    return;
+                }
+                actionBar.setTitleColor(regramHeaderColor != 0 ? regramHeaderColor : getThemedColor(Theme.key_actionBarDefaultTitle));
+                actionBar.setItemsColor(regramHeaderColor != 0 ? regramHeaderColor : getThemedColor(Theme.key_actionBarDefaultIcon), false);
+                final boolean lightStatusBar = regramHeaderColor != 0 ? regramHeaderColor == Color.BLACK : isLightStatusBar();
+                AndroidUtilities.setLightStatusBar(getParentActivity().getWindow(), lightStatusBar);
+            });
+        }
+
         private void drawRegramBanner(Canvas canvas, float actionBarBottom) {
             regramBannerBottom = 0;
             final float alpha = (1f - Utilities.clamp(searchAnimationProgress, 1f, 0f)) * (1f - progressToActionMode);
             if (inPreviewMode || onlySelect || folderId != 0 || alpha <= 0 || !com.regram.messenger.Banner.isSet()
                     || rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
+                setRegramHeaderColor(0);
                 return;
             }
             float bottom = actionBarBottom;
@@ -1008,7 +1028,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 bottom = Math.max(bottom, filterTabsView.getY() + filterTabsView.getHeight());
             }
             regramBannerBottom = bottom;
-            com.regram.messenger.Banner.draw(canvas, getMeasuredWidth(), bottom, getThemedColor(Theme.key_windowBackgroundWhite), alpha);
+            final int background = getThemedColor(Theme.key_windowBackgroundWhite);
+            com.regram.messenger.Banner.draw(this, canvas, getMeasuredWidth(), bottom, background, alpha);
+            setRegramHeaderColor(alpha > 0.5f ? com.regram.messenger.Banner.contentColor(background) : 0);
         }
 
         @Override
@@ -7472,6 +7494,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        if (fragmentView instanceof ContentView) {
+            ((ContentView) fragmentView).regramHeaderColor = 0; // set again by the next frame
+            fragmentView.invalidate();
+        }
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         checkUi_mainTabsVisible();

@@ -1486,5 +1486,8 @@
     <string name="RegramBannerDim">Dimming</string>
     <string name="RegramBannerInfo">Shown behind the header of the chat list. Dimming uses the background colour of the theme, so the text stays readable.</string>
     <string name="RegramSettingsLayout">Main settings items</string>
-    <string name="RegramSettingsLayoutInfo">Uncheck to hide a row. Hold and drag to reorder the rows above.</string>
+    <string name="RegramSettingsLayoutInfo">Tap a row to hide it, hold and drag to move it. Regram itself can be moved but not hidden.</string>
+    <string name="RegramAmoled">AMOLED background</string>
+    <string name="RegramAmoledInfo">Black instead of grey in the dark theme taken from the phone.</string>
+    <string name="RegramDebugMenu">Debug menu</string>
 </resources>

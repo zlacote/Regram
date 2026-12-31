@@ -56,6 +56,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
 
     public HeaderSettingsCell(Context context) {
         this(context, "exteraGram", R.drawable.extera_foreground, R.drawable.extera_foreground_solid);
+        subtitleTextView.setText("13.2.2");
     }
 
     public HeaderSettingsCell(Context context, CharSequence title, int iconRes, int monetIconRes) {

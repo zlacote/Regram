@@ -3,66 +3,102 @@ package com.regram.messenger
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
-import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.SettingsActivity
 
-/** Which rows the main settings show, and in what order. The ids are those of SettingsActivity. */
+/** Which rows the main settings show, and in what order. The ids are those of SettingsActivity, 0 is a separator. */
 object SettingsLayout {
 
-    /** The only block that can be reordered. */
-    private val ordered = listOf(1, 2, 3, 5, 6, 7, 8, 9, 10)
+    const val DIVIDER = 0
+    const val REGRAM = -2
 
-    val others = listOf(-1, 11, 12, 13, 15, 16, 17, 18, 23, 19)
+    val defaults = listOf(
+        -2, -1, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 0, 25, 0, 11, 12, 13, 15, 29, 16, 0, 17, 18, 23, 19, 0, 20, 21, 22
+    )
 
-    fun orderedIds(): List<Int> {
-        val saved = RegramPrefs.settingsOrder.filter { it in ordered }.distinct()
-        return saved + ordered.filter { it !in saved }
+    fun layout(): List<Int> {
+        val hidden = hidden()
+        val saved = RegramPrefs.settingsLayout.ifEmpty { defaults }.filter { it !in hidden }
+        // rows that appeared after the layout was saved
+        return saved + defaults.filter { it != DIVIDER && it !in saved && it !in hidden }
     }
 
-    fun title(id: Int): String = getString(
-        when (id) {
-            -1 -> R.string.Preferences
-            1 -> R.string.SettingsAccount
-            2 -> R.string.SettingsChat
-            3 -> R.string.SettingsPrivacySecurity
-            5 -> R.string.SettingsNotifications
-            6 -> R.string.SettingsData
-            7 -> R.string.SettingsFolders
-            8 -> R.string.SettingsDevices
-            9 -> R.string.SettingsPowerSaving
-            10 -> R.string.SettingsLanguage
-            11 -> R.string.TelegramPremium
-            12 -> R.string.TelegramStars
-            13 -> R.string.GramEarnings
-            15 -> R.string.TelegramBusiness
-            16 -> R.string.SendAGift
-            17 -> R.string.AskAQuestion
-            18 -> R.string.TelegramFAQ
-            23 -> R.string.TelegramFeatures
-            else -> R.string.PrivacyPolicy
-        }
-    )
+    fun hidden(): List<Int> = RegramPrefs.settingsHidden.filter { it in defaults && it != DIVIDER }
+
+    val isModified: Boolean get() = RegramPrefs.settingsLayout.isNotEmpty() || hidden().isNotEmpty()
+
+    fun reset() {
+        RegramPrefs.settingsLayout = emptyList()
+        RegramPrefs.settingsHidden = emptyList()
+    }
+
+    fun title(id: Int): CharSequence = when (id) {
+        -2 -> "Regram"
+        -1 -> getString(R.string.Preferences)
+        1 -> getString(R.string.SettingsAccount)
+        2 -> getString(R.string.SettingsChat)
+        3 -> getString(R.string.SettingsPrivacySecurity)
+        5 -> getString(R.string.SettingsNotifications)
+        6 -> getString(R.string.SettingsData)
+        7 -> getString(R.string.SettingsFolders)
+        8 -> getString(R.string.SettingsDevices)
+        9 -> getString(R.string.SettingsPowerSaving)
+        10 -> getString(R.string.SettingsLanguage)
+        11 -> getString(R.string.TelegramPremium)
+        12 -> getString(R.string.TelegramStars)
+        13 -> getString(R.string.GramEarnings)
+        15 -> getString(R.string.TelegramBusiness)
+        16 -> getString(R.string.SendAGift)
+        17 -> getString(R.string.AskAQuestion)
+        18 -> getString(R.string.TelegramFAQ)
+        19 -> getString(R.string.PrivacyPolicy)
+        20 -> getString(R.string.DebugSendLogs)
+        21 -> getString(R.string.DebugSendLastLogs)
+        22 -> getString(R.string.DebugClearLogs)
+        23 -> getString(R.string.TelegramFeatures)
+        25 -> getString(R.string.WalletAttachMoney)
+        else -> getString(R.string.WalletOnchainGiftTitle) // Gift Market
+    }
+
+    fun icon(id: Int): Int = when (id) {
+        -2 -> R.drawable.msg_customize
+        1 -> R.drawable.msg_openprofile
+        2 -> R.drawable.msg_discussion
+        3 -> R.drawable.msg_permissions
+        5 -> R.drawable.msg_notifications
+        6 -> R.drawable.msg_data
+        7 -> R.drawable.msg_folders
+        11, 12 -> R.drawable.msg_premium_liststar
+        17, 18 -> R.drawable.msg_help
+        else -> R.drawable.msg_settings_old
+    }
 
     @JvmStatic
     fun apply(items: ArrayList<UItem>) {
-        val hidden = RegramPrefs.settingsHidden
-        val order = orderedIds()
+        if (!isModified) return
         fun isRow(item: UItem) = item.instanceOf(SettingsActivity.SettingCell.Factory::class.java)
+        val first = items.indexOfFirst { isRow(it) }
+        val last = items.indexOfLast { isRow(it) }
+        if (first < 0) return
 
-        items.removeAll { isRow(it) && it.id in hidden }
-        val places = items.indices.filter { isRow(items[it]) && items[it].id in ordered }
-        val rows = places.map { items[it] }.sortedBy { order.indexOf(it.id) }
-        places.forEachIndexed { i, place -> items[place] = rows[i] }
-
-        // headers and separators left without rows
-        var i = items.size - 1
-        while (i >= 0) {
-            val type = items[i].viewType
-            val next = items.getOrNull(i + 1)?.viewType
-            val orphan = type == UniversalAdapter.VIEW_TYPE_HEADER && (next == null || next == UniversalAdapter.VIEW_TYPE_SHADOW)
-            val doubled = type == UniversalAdapter.VIEW_TYPE_SHADOW && next == UniversalAdapter.VIEW_TYPE_SHADOW
-            if (orphan || doubled) items.removeAt(i)
-            i--
+        val rows = items.filter { isRow(it) }.associateBy { it.id }
+        val result = ArrayList<UItem>(items.subList(0, first))
+        var pendingDivider = false
+        var added = false
+        for (id in layout()) {
+            if (id == DIVIDER) {
+                pendingDivider = added
+                continue
+            }
+            val row = rows[id] ?: continue
+            if (pendingDivider) result.add(UItem.asShadow(null))
+            pendingDivider = false
+            added = true
+            result.add(row)
         }
+        // rows this list does not know yet stay visible
+        result.addAll(rows.filterKeys { it !in defaults }.values)
+        result.addAll(items.subList(last + 1, items.size))
+        items.clear()
+        items.addAll(result)
     }
 }

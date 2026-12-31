@@ -7,13 +7,12 @@ import com.exteragram.messenger.continueLists
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.UItem
+import org.telegram.ui.DebugSettingsActivity
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
@@ -31,14 +30,12 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
 
     override fun createView(context: Context): View {
         header = HeaderSettingsCell(context, "Regram", R.drawable.ic_foreground, R.drawable.ic_foreground_solid)
-        val code = ApplicationLoader.applicationContext.packageManager
-            .getPackageInfo(ApplicationLoader.applicationContext.packageName, 0).versionCode
-        header.subtitleTextView.text = "Regram 1.0 ($code)\nTelegram ${BuildVars.BUILD_VERSION_STRING} · exteraGram 13.2.2"
+        header.subtitleTextView.text = "1.0"
         return super.createView(context)
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asCustomShadow(header, 218))
+        items.add(UItem.asCustomShadow(header, 198))
         items.add(UItem.asHeader(getString(R.string.Categories)))
         items.add(UItem.asButton(APPEARANCE, R.drawable.msg_theme, getString(R.string.RegramAppearance)))
         items.add(UItem.asButton(DOWNLOADS, R.drawable.msg_download, getString(R.string.RegramDownloads)))
@@ -53,6 +50,8 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
             items.add(UItem.asButton(HIDE_NOTIFICATION, R.drawable.msg_mute, getString(R.string.RegramHideNotification)))
         }
         items.add(UItem.asShadow(getString(R.string.RegramBackgroundInfo)))
+        items.add(UItem.asButton(DEBUG, R.drawable.msg_log, getString(R.string.RegramDebugMenu)))
+        items.add(UItem.asShadow())
         items.add(UItem.asHeader(getString(R.string.Links)))
         items.add(UItem.asButton(SOURCE, R.drawable.msg_link2, getString(R.string.SourceCode)))
         items.add(UItem.asButton(BASED_ON, R.drawable.msg_info, "Based on exteraGram"))
@@ -73,6 +72,7 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
             }
             BATTERY -> BackgroundWork.askUnrestricted(parentActivity)
             HIDE_NOTIFICATION -> BackgroundWork.openNotificationSettings(parentActivity)
+            DEBUG -> presentFragment(DebugSettingsActivity())
             SOURCE -> Browser.openUrl(parentActivity, "https://github.com/zlacote/regram")
             BASED_ON -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
@@ -90,5 +90,6 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
         const val BACKGROUND = 6
         const val BATTERY = 7
         const val HIDE_NOTIFICATION = 8
+        const val DEBUG = 9
     }
 }
