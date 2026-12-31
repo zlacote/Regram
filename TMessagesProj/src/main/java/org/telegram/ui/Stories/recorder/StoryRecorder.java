@@ -6176,7 +6176,15 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             final Bitmap maskBitmap = createMessageVideoMaskBitmap(paintView, outputEntry);
             if (maskBitmap != null) {
                 final File maskFile = messageVideoMaskFile = StoryEntry.makeCacheFile(currentAccount, "webp");
-                postponedSaves.add(() -> compressAndRecycleBitmap(maskBitmap, Bitmap.CompressFormat.WEBP, 100, maskFile));
+                postponedSaves.add(() -> {
+                    try {
+                        maskBitmap.compress(Bitmap.CompressFormat.WEBP, 100, new FileOutputStream(maskFile));
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    } finally {
+                        AndroidUtilities.recycleBitmap(maskBitmap);
+                    }
+                });
             }
             final File finalMessageVideoMaskFile = messageVideoMaskFile;
 
