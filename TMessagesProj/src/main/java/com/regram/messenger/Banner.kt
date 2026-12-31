@@ -43,6 +43,8 @@ object Banner {
     private var receiver: ImageReceiver? = null
     private var parent: WeakReference<View>? = null
     private var frame: Bitmap? = null
+    private var frameKey = 0L
+    private var paused = false
 
     private var luminance = -1f
     private var fadeColor = 0
@@ -76,6 +78,16 @@ object Banner {
         false
     }
 
+    /** No frames are decoded while the chat list is not the screen in front. */
+    @JvmStatic
+    fun setPaused(value: Boolean) {
+        paused = value
+        receiver?.let {
+            it.allowStartAnimation = !value
+            if (value) it.stopAnimation() else it.startAnimation()
+        }
+    }
+
     fun remove() {
         file.delete()
         reload()
@@ -91,6 +103,7 @@ object Banner {
         receiver = null
         animation = null
         frame = null
+        frameKey = 0
         luminance = -1f
     }
 
@@ -153,13 +166,14 @@ object Banner {
 
     private fun drawAnimated(view: View, canvas: Canvas, width: Int, alpha: Float) {
         val drawable = animation ?: AnimatedFileDrawable(
-            file, true, 0, 0, null, null, null, 0, UserConfig.selectedAccount, false, null
+            file, true, 0, 0, null, null, null, 0, UserConfig.selectedAccount, false, 720, 720, null
         ).also { animation = it }
         var target = receiver
         if (target == null || parent?.get() !== view) {
             target?.onDetachedFromWindow()
             target = ImageReceiver(view)
             target.onAttachedToWindow()
+            target.allowStartAnimation = !paused
             target.setImageBitmap(drawable)
             receiver = target
             parent = WeakReference(view)
@@ -173,14 +187,31 @@ object Banner {
         } else {
             val w = maxOf(1, width / 4)
             val h = maxOf(1, (AndroidUtilities.statusBarHeight + AndroidUtilities.dp(200f)) / 4)
-            val buffer = frame?.takeIf { it.width == w && it.height == h }
-                ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { frame = it }
-            buffer.eraseColor(0)
-            val small = Canvas(buffer)
-            small.scale(0.25f, 0.25f)
+            var buffer = frame?.takeIf { it.width == w && it.height == h }
+            if (buffer == null) {
+                buffer = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                frame = buffer
+                frameKey = 0
+            }
+            // the list redraws far more often than the animation changes: blur each frame once
+            val shownFrame = drawable.animatedBitmap
+            val key = if (shownFrame == null) 0L else
+                (System.identityHashCode(shownFrame).toLong() shl 32) or (shownFrame.generationId.toLong() shl 8) or blur.toLong()
             target.alpha = 1f
-            target.draw(small)
-            Utilities.stackBlurBitmap(buffer, blur)
+            if (key == 0L || key != frameKey) {
+                buffer.eraseColor(0)
+                val small = Canvas(buffer)
+                small.scale(0.25f, 0.25f)
+                target.draw(small)
+                Utilities.stackBlurBitmap(buffer, blur)
+                frameKey = key
+            } else {
+                // drawn outside the screen, so that the animation goes on to its next frame
+                canvas.save()
+                canvas.clipRect(0f, 0f, 1f, 1f)
+                target.draw(canvas)
+                canvas.restore()
+            }
             rect.set(0f, 0f, w * 4f, h * 4f)
             canvas.drawBitmap(buffer, null, rect, paint)
         }

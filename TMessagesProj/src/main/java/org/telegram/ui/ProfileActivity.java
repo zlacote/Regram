@@ -3606,7 +3606,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (imageUpdater != null) {
                             otherItem.showSubItem(edit_avatar);
                             otherItem.showSubItem(delete_avatar);
-                            otherItem.hideSubItem(logout);
                         }
                     }
                     currentExpanAnimatorFracture = 1.0f;
@@ -4352,8 +4351,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         itemOptions.translate(x - dp(8), actionsView.getMeasuredHeight() - dp(16));
                         itemOptions.show();
                         break;
-                    case ProfileActionsView.KEY_SETTINGS:
-                        presentFragment(new SettingsActivity());
+                    case ProfileActionsView.KEY_SETTINGS: // Regram: copies the link to the profile
+                        final String username = UserObject.getPublicUsername(getUserConfig().getCurrentUser());
+                        if (username == null) {
+                            presentFragment(new ChangeUsernameActivity());
+                        } else if (AndroidUtilities.addToClipboard(getMessagesController().linkPrefix + "/" + username)) {
+                            BulletinFactory.of(ProfileActivity.this).createCopyLinkBulletin().show();
+                        }
                         break;
                 }
             });
@@ -9463,7 +9467,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 otherItem.showSubItem(edit_avatar);
                                 otherItem.showSubItem(delete_avatar);
                                 otherItem.hideSubItem(set_as_main);
-                                otherItem.hideSubItem(logout);
                             }
                         }
                         if (searchItem != null) {
@@ -9560,7 +9563,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 otherItem.hideSubItem(edit_avatar);
                                 otherItem.hideSubItem(delete_avatar);
                                 otherItem.showSubItem(add_photo);
-                                otherItem.showSubItem(logout);
 //                                otherItem.showSubItem(edit_name);
                             }
                         }
@@ -13412,7 +13414,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         editItemVisible = true;
                     }
                 }
-                if (!hasMainTabs) {
+                if (!hasMainTabs && !myProfile) { // my profile has these as buttons
                     otherItem.addSubItem(edit_info, R.drawable.msg_edit, LocaleController.getString(R.string.EditInfo));
                     if (imageUpdater != null) {
                         otherItem.addSubItem(add_photo, R.drawable.msg_addphoto, LocaleController.getString(R.string.AddPhoto));
@@ -13420,11 +13422,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
                 updateEditColorIcon();
-                if (myProfile) {
-                    setUsernameItem = otherItem.addSubItem(set_username, R.drawable.menu_username_change, getString(R.string.ProfileUsernameEdit));
-                    linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));
-                    updateItemsUsername();
-                }
                 selfUser = true;
             } else {
                 if (user.bot && user.bot_can_edit) {
@@ -13681,7 +13678,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             otherItem.addSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportBot)).setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
         }
 
-        if (selfUser && !myProfile) {
+        if (selfUser) {
             otherItem.addSubItem(logout, R.drawable.msg_leave, LocaleController.getString(R.string.LogOut));
         }
 

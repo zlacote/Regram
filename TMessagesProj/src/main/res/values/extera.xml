@@ -1490,4 +1490,8 @@
     <string name="RegramAmoled">AMOLED background</string>
     <string name="RegramAmoledInfo">Black instead of grey in the dark theme taken from the phone.</string>
     <string name="RegramDebugMenu">Debug menu</string>
+    <string name="RegramHideAiButton">Hide the AI button</string>
+    <string name="RegramMoveEmoji">Move the emoji button up</string>
+    <string name="RegramMoveEmojiInfo">In a tall message field the emoji button goes above the send button.</string>
+    <string name="RegramCopyLink">Copy link</string>
 </resources>

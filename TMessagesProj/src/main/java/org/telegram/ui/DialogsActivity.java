@@ -7494,6 +7494,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        com.regram.messenger.Banner.setPaused(false);
         if (fragmentView instanceof ContentView) {
             ((ContentView) fragmentView).regramHeaderColor = 0; // set again by the next frame
             fragmentView.invalidate();
@@ -7750,6 +7751,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        com.regram.messenger.Banner.setPaused(true);
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();

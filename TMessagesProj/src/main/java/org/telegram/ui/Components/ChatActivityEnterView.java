@@ -4374,6 +4374,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         };
         textFieldContainer.setClipChildren(false);
+        textFieldContainer.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeEmojiButton());
         textFieldContainer.setClipToPadding(false);
         textFieldContainer.setPadding(0, dp(1), 0, 0);
         addView(textFieldContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 0, 1, 0, 0));
@@ -7664,7 +7665,39 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private float botEmojiOffset;
+    private android.view.TouchDelegate movedEmojiTouch;
+
+    /** A tall field keeps the emoji button above the send button instead of the bottom left corner. */
+    private void placeEmojiButton() {
+        if (emojiButton == null || emojiButton.getWidth() == 0) {
+            return;
+        }
+        final boolean moved = com.regram.messenger.RegramPrefs.getMoveEmoji() && botEmojiOffset == 0
+                && textFieldContainer.getHeight() >= dp(3 * DEFAULT_HEIGHT);
+        float x = botEmojiOffset;
+        float y = 0;
+        if (moved) {
+            // over the send button, whose column starts 2 * SIDE_MARGIN from the right edge
+            final int centerX = textFieldContainer.getWidth() - dp(2 * SIDE_MARGIN) - dp(DEFAULT_HEIGHT) / 2;
+            x = centerX - (messageEditTextContainer.getLeft() + emojiButton.getLeft() + emojiButton.getWidth() / 2f);
+            y = -dp(DEFAULT_HEIGHT);
+            // the button is now outside its parent, which gets no touches there
+            final int bottom = messageEditTextContainer.getTop() + emojiButton.getBottom() - dp(DEFAULT_HEIGHT);
+            final int half = dp(DEFAULT_HEIGHT) / 2;
+            movedEmojiTouch = new android.view.TouchDelegate(
+                    new android.graphics.Rect(centerX - half, bottom - 2 * half, centerX + half, bottom), emojiButton);
+            textFieldContainer.setTouchDelegate(movedEmojiTouch);
+        } else if (movedEmojiTouch != null) {
+            movedEmojiTouch = null;
+            textFieldContainer.setTouchDelegate(null);
+        }
+        emojiButton.setTranslationX(x);
+        emojiButton.setTranslationY(y);
+    }
+
     public void setBotWebViewButtonOffsetX(float offset) {
+        botEmojiOffset = offset;
         emojiButton.setTranslationX(offset);
         if (messageEditText != null) {
             messageTextTranslationX = offset;

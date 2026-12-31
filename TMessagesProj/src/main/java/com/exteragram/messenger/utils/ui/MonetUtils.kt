@@ -108,6 +108,14 @@ object MonetUtils {
 
             var colorValue = ApplicationLoader.applicationContext.getColor(resId)
 
+            // Regram: the system accents are too loud over the whole app
+            if (colorKey.length > 2 && colorKey[0] == 'a') {
+                val neutral = COLOR_MAP["n1" + colorKey.substring(2)]
+                if (neutral != null && neutral != 0) {
+                    colorValue = ColorUtils.blendARGB(colorValue, ApplicationLoader.applicationContext.getColor(neutral), 0.35f)
+                }
+            }
+
             if (saturation != 100) {
                 colorValue = ColorUtils.blendARGB(Color.WHITE, colorValue, saturation / 100f)
             }

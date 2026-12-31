@@ -26,6 +26,11 @@ object RegramPrefs {
         get() = prefs.getBoolean("regramBannerAnimated", false)
         set(value) = prefs.edit().putBoolean("regramBannerAnimated", value).apply()
 
+    @JvmStatic
+    var moveEmoji: Boolean
+        get() = prefs.getBoolean("regramMoveEmoji", true)
+        set(value) = prefs.edit().putBoolean("regramMoveEmoji", value).apply()
+
     var amoled: Boolean
         get() = prefs.getBoolean("regramAmoled", false)
         set(value) = prefs.edit().putBoolean("regramAmoled", value).apply()

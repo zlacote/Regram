@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.telegramAiEditor
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
@@ -25,6 +26,10 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
 
         items.add(UItem.asCheck(FULL_SCREEN, getString(R.string.RegramFullScreen)).setChecked(RegramPrefs.fullScreen))
         items.add(UItem.asShadow(getString(R.string.RegramFullScreenInfo)))
+
+        items.add(UItem.asCheck(AI_BUTTON, getString(R.string.RegramHideAiButton)).setChecked(!telegramAiEditor))
+        items.add(UItem.asCheck(MOVE_EMOJI, getString(R.string.RegramMoveEmoji)).setChecked(RegramPrefs.moveEmoji))
+        items.add(UItem.asShadow(getString(R.string.RegramMoveEmojiInfo)))
 
         items.add(UItem.asHeader(getString(R.string.RegramBanner)))
         items.add(UItem.asButton(BANNER_PICK, R.drawable.msg_photos, getString(R.string.RegramBannerPick)))
@@ -48,6 +53,8 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             SYSTEM_THEME -> if (SystemTheme.isSupported) SystemTheme.setEnabled(!SystemTheme.isEnabled)
+            AI_BUTTON -> telegramAiEditor = !telegramAiEditor
+            MOVE_EMOJI -> RegramPrefs.moveEmoji = !RegramPrefs.moveEmoji
             AMOLED -> SystemTheme.setAmoled(!RegramPrefs.amoled)
             FULL_SCREEN -> {
                 RegramPrefs.fullScreen = !RegramPrefs.fullScreen
@@ -82,5 +89,7 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         const val BANNER_DIM = 6
         const val SETTINGS_LAYOUT = 7
         const val AMOLED = 8
+        const val AI_BUTTON = 9
+        const val MOVE_EMOJI = 10
     }
 }
