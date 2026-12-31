@@ -23651,8 +23651,12 @@ public class MessagesController extends BaseController implements NotificationCe
                     if (data != null) {
                         SQLitePreparedStatement state = database.executeFast("INSERT INTO " + table + " VALUES(?)");
                         state.requery();
-                        state.bindTlObject(1, data);
+                        // bound with SQLITE_STATIC: the buffer must stay ours until step()
+                        NativeByteBuffer buffer = new NativeByteBuffer(data.getObjectSize());
+                        data.serializeToStream(buffer);
+                        state.bindByteBuffer(1, buffer);
                         state.step();
+                        buffer.reuse();
                         state.dispose();
                     }
                 }
