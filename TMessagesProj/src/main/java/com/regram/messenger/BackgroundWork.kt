@@ -33,6 +33,20 @@ object BackgroundWork {
         ApplicationLoader.startPushService()
     }
 
+    /** The service goes on working with its notification category turned off. */
+    fun openNotificationSettings(activity: Activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        try {
+            activity.startActivity(
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, "regram_keep_alive")
+            )
+        } catch (e: Exception) {
+            FileLog.e(e)
+        }
+    }
+
     val isUnrestricted: Boolean
         get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
             ApplicationLoader.applicationContext.getSystemService(PowerManager::class.java)

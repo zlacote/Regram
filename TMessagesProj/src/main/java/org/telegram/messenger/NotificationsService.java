@@ -41,7 +41,7 @@ public class NotificationsService extends Service {
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
             Notification notification = new Notification.Builder(this, channelId)
                     .setSmallIcon(R.drawable.notification)
-                    .setContentTitle(getString(R.string.RegramKeepAliveText))
+                    .setContentTitle(com.regram.messenger.Jokes.random())
                     .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, LaunchActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .setOngoing(true)
                     .setShowWhen(false)

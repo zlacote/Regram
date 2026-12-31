@@ -1,5 +1,7 @@
 package com.regram.messenger
 
+import android.app.Activity
+import android.content.Intent
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.LocaleController.getString
@@ -17,16 +19,62 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(getString(
             if (SystemTheme.isSupported) R.string.RegramSystemThemeInfo else R.string.RegramSystemThemeUnsupported
         )))
+
+        items.add(UItem.asCheck(FULL_SCREEN, getString(R.string.RegramFullScreen)).setChecked(RegramPrefs.fullScreen))
+        items.add(UItem.asShadow(getString(R.string.RegramFullScreenInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.RegramBanner)))
+        items.add(UItem.asButton(BANNER_PICK, R.drawable.msg_photos, getString(R.string.RegramBannerPick)))
+        if (Banner.isSet) {
+            items.add(UItem.asButton(BANNER_REMOVE, R.drawable.msg_delete, getString(R.string.RegramBannerRemove)))
+            items.add(UItem.asHeader(getString(R.string.RegramBannerBlur)))
+            items.add(UItem.asSlideView(BANNER_BLUR, arrayOf("0", "1", "2", "3"), RegramPrefs.bannerBlur) {
+                RegramPrefs.bannerBlur = it
+                Banner.reload()
+            })
+            items.add(UItem.asHeader(getString(R.string.RegramBannerDim)))
+            items.add(UItem.asSlideView(BANNER_DIM, arrayOf("0%", "20%", "40%", "60%", "80%"), RegramPrefs.bannerDim) {
+                RegramPrefs.bannerDim = it
+            })
+        }
+        items.add(UItem.asShadow(getString(R.string.RegramBannerInfo)))
+
+        items.add(UItem.asButton(SETTINGS_LAYOUT, R.drawable.msg_settings, getString(R.string.RegramSettingsLayout)))
+        items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
-        if (item.id == SYSTEM_THEME && SystemTheme.isSupported) {
-            SystemTheme.setEnabled(!SystemTheme.isEnabled)
+        when (item.id) {
+            SYSTEM_THEME -> if (SystemTheme.isSupported) SystemTheme.setEnabled(!SystemTheme.isEnabled)
+            FULL_SCREEN -> {
+                RegramPrefs.fullScreen = !RegramPrefs.fullScreen
+                parentActivity?.let { FullScreen.apply(it) }
+            }
+            BANNER_PICK -> startActivityForResult(
+                Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK
+            )
+            BANNER_REMOVE -> Banner.remove()
+            SETTINGS_LAYOUT -> presentFragment(RegramSettingsLayoutActivity())
+        }
+        listView.adapter?.update(true)
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        val uri = data?.data
+        if (requestCode == PICK && resultCode == Activity.RESULT_OK && uri != null) {
+            Banner.set(uri)
             listView.adapter?.update(true)
         }
     }
 
     private companion object {
+        const val PICK = 7301
         const val SYSTEM_THEME = 1
+        const val FULL_SCREEN = 2
+        const val BANNER_PICK = 3
+        const val BANNER_REMOVE = 4
+        const val BANNER_BLUR = 5
+        const val BANNER_DIM = 6
+        const val SETTINGS_LAYOUT = 7
     }
 }

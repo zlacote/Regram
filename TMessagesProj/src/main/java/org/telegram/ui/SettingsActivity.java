@@ -936,6 +936,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(UItem.asCustomShadow(versionView));
+        com.regram.messenger.SettingsLayout.apply(items);
     }
 
     private void addWalletItem(ArrayList<UItem> items) {

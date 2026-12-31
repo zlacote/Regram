@@ -7040,9 +7040,10 @@ public class AndroidUtilities {
 
     public static Insets getDefaultWindowInsets(WindowInsetsCompat insets, boolean withIme) {
         final int insetsType = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
-        final Insets systemInsets = Insets.max(
-            insets.getInsetsIgnoringVisibility(insetsType),
-            insets.getInsets(insetsType));
+        // in full screen the place of the hidden status bar is given back, a cutout still counts
+        final Insets systemInsets = com.regram.messenger.RegramPrefs.getFullScreen()
+            ? insets.getInsets(insetsType)
+            : Insets.max(insets.getInsetsIgnoringVisibility(insetsType), insets.getInsets(insetsType));
 
         if (withIme) {
             final Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());

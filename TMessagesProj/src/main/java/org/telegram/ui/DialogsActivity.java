@@ -933,12 +933,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 return true;
             }
             boolean result;
+            if (child == topBubblesFadeView && regramBannerBottom > 0) {
+                return true; // the list is cut at the banner, nothing to fade
+            }
             if (child == viewPages[0] || (viewPages.length > 1 && child == viewPages[1]) || child == topPanelLayout || child == filterTabsView) {
                 canvas.save();
 
                 final boolean doNotClip = child == topPanelLayout || child == filterTabsView;
                 if (!doNotClip) {
-                    canvas.clipRect(0, -getY() + getActionBarTop() + getActionBarFullHeight(), getMeasuredWidth(), getMeasuredHeight());
+                    canvas.clipRect(0, Math.max(-getY() + getActionBarTop() + getActionBarFullHeight(), regramBannerBottom), getMeasuredWidth(), getMeasuredHeight());
                 }
                 if (slideFragmentProgress != 1f) {
                     if (slideFragmentLite) {
@@ -985,6 +988,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             blurScrimPaint.setAlpha(blurAlpha);
             canvas.drawRect(rectTmp, blurScrimPaint);
             blurScrimPaint.setAlpha(oldScrimAlpha);
+        }
+
+        /** 0 while there is no banner on screen */
+        private float regramBannerBottom;
+
+        private void drawRegramBanner(Canvas canvas, float actionBarBottom) {
+            regramBannerBottom = 0;
+            final float alpha = (1f - Utilities.clamp(searchAnimationProgress, 1f, 0f)) * (1f - progressToActionMode);
+            if (inPreviewMode || onlySelect || folderId != 0 || alpha <= 0 || !com.regram.messenger.Banner.isSet()
+                    || rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
+                return;
+            }
+            float bottom = actionBarBottom;
+            if (fragmentSearchField != null && fragmentSearchField.getVisibility() == View.VISIBLE && fragmentSearchField.getAlpha() > 0) {
+                bottom = Math.max(bottom, fragmentSearchField.getY() + fragmentSearchField.getHeight());
+            }
+            if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
+                bottom = Math.max(bottom, filterTabsView.getY() + filterTabsView.getHeight());
+            }
+            regramBannerBottom = bottom;
+            com.regram.messenger.Banner.draw(canvas, getMeasuredWidth(), bottom, getThemedColor(Theme.key_windowBackgroundWhite), alpha);
         }
 
         @Override
@@ -1126,8 +1150,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             updateContextViewPosition();
             updateStoriesViewAlpha(storiesAlpha);
+            drawRegramBanner(canvas, top + actionBarHeight);
             super.dispatchDraw(canvas);
-            drawHeaderShadow(canvas, top + actionBarHeight);
+            if (regramBannerBottom == 0) {
+                drawHeaderShadow(canvas, top + actionBarHeight);
+            }
 
             /*if (fragmentContextView != null && fragmentContextView.isCallStyle()) {
                 canvas.save();

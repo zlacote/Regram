@@ -1475,5 +1475,16 @@
     <string name="RegramContinueListsInfo">A new line after “+ item” or “1. item” gets the next marker. Enter on an empty item ends the list.</string>
     <string name="RegramBackground">Work in background</string>
     <string name="RegramBattery">Allow unrestricted battery use</string>
-    <string name="RegramBackgroundInfo">Keeps a permanent connection, so messages arrive at once. Shows a silent notification and uses more battery than push alone.</string>
+    <string name="RegramBackgroundInfo">Keeps a permanent connection, so messages arrive at once, at the cost of more battery. Android requires a notification for it; turning its category off hides it, and the connection stays.</string>
+    <string name="RegramHideNotification">Hide the background notification</string>
+    <string name="RegramFullScreen">Full screen</string>
+    <string name="RegramFullScreenInfo">Hides the status bar with the clock and battery. Swipe from the top to see it.</string>
+    <string name="RegramBanner">Header banner</string>
+    <string name="RegramBannerPick">Choose a picture</string>
+    <string name="RegramBannerRemove">Remove the picture</string>
+    <string name="RegramBannerBlur">Blur</string>
+    <string name="RegramBannerDim">Dimming</string>
+    <string name="RegramBannerInfo">Shown behind the header of the chat list. Dimming uses the background colour of the theme, so the text stays readable.</string>
+    <string name="RegramSettingsLayout">Main settings items</string>
+    <string name="RegramSettingsLayoutInfo">Uncheck to hide a row. Hold and drag to reorder the rows above.</string>
 </resources>

@@ -7411,10 +7411,19 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     View feedbackView;
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && com.regram.messenger.RegramPrefs.getFullScreen()) {
+            com.regram.messenger.FullScreen.apply(this); // dialogs and other windows bring the bar back
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         WidgetMedia.onAppPaused(false);
         isResumed = true;
+        com.regram.messenger.FullScreen.apply(this);
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
