@@ -1682,9 +1682,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return false;
         }
 
+        private final NotificationCenter.NotificationCenterDelegate regramTrackObserver = (id, account, args) -> {
+            invalidate();
+            postInvalidateDelayed(500); // the cover is read after the track starts
+        };
+
         @Override
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
+            NotificationCenter.getInstance(currentAccount).addObserver(regramTrackObserver, NotificationCenter.messagePlayingDidStart);
+            NotificationCenter.getInstance(currentAccount).addObserver(regramTrackObserver, NotificationCenter.messagePlayingDidReset);
             if (statusDrawable != null) {
                 statusDrawable.attach();
             }
@@ -1693,6 +1700,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         @Override
         protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
+            NotificationCenter.getInstance(currentAccount).removeObserver(regramTrackObserver, NotificationCenter.messagePlayingDidStart);
+            NotificationCenter.getInstance(currentAccount).removeObserver(regramTrackObserver, NotificationCenter.messagePlayingDidReset);
             if (statusDrawable != null) {
                 statusDrawable.detach();
             }

@@ -16,6 +16,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.ImageReceiver
+import org.telegram.messenger.MediaController
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.ui.Components.AnimatedFileDrawable
@@ -33,7 +34,8 @@ object Banner {
     private var checked = false
     private var exists = false
 
-    // still picture
+    // still picture or music cover
+    private var file1: Bitmap? = null
     private var source: Bitmap? = null
     private var shown: Bitmap? = null
     private var shownBlur = -1
@@ -53,12 +55,20 @@ object Banner {
     @JvmStatic
     val isSet: Boolean
         get() {
+            if (cover() != null) return true
             if (!checked) {
                 checked = true
                 exists = file.exists()
             }
             return exists
         }
+
+    private fun cover(): Bitmap? {
+        if (!RegramPrefs.coverBanner) return null
+        val player = MediaController.getInstance()
+        if (player.playingMessageObject?.isMusic != true) return null
+        return player.audioInfo?.cover?.takeUnless { it.isRecycled }
+    }
 
     fun set(uri: Uri): Boolean = try {
         val resolver = ApplicationLoader.applicationContext.contentResolver
@@ -95,6 +105,7 @@ object Banner {
 
     private fun reload() {
         checked = false
+        file1 = null
         source = null
         shown = null
         shownBlur = -1
@@ -144,11 +155,12 @@ object Banner {
         rect.offset((width - rect.width()) / 2f, (height - rect.height()) / 2f)
     }
 
-    private fun drawStill(canvas: Canvas, width: Int) {
-        val original = source ?: decode(file)?.also {
-            source = it
-            measureLuminance(it)
-        } ?: return
+    private fun drawStill(canvas: Canvas, width: Int, original: Bitmap) {
+        if (source !== original) {
+            source = original
+            shown = null
+            measureLuminance(original)
+        }
         val blur = RegramPrefs.bannerBlur
         if (shown == null || shownBlur != blur) {
             shownBlur = blur
@@ -226,7 +238,18 @@ object Banner {
             canvas.save()
             canvas.clipRect(0f, 0f, width.toFloat(), bottom)
             paint.alpha = (alpha * 255).toInt()
-            if (RegramPrefs.bannerAnimated) drawAnimated(view, canvas, width, alpha) else drawStill(canvas, width)
+            val cover = cover()
+            when {
+                cover != null -> drawStill(canvas, width, cover)
+                RegramPrefs.bannerAnimated -> {
+                    if (source != null) {
+                        source = null
+                        luminance = -1f
+                    }
+                    drawAnimated(view, canvas, width, alpha)
+                }
+                else -> drawStill(canvas, width, file1 ?: decode(file)?.also { file1 = it } ?: return canvas.restore())
+            }
             val dim = (alpha * RegramPrefs.bannerDim * 2.55f).toInt().coerceIn(0, 255)
             canvas.drawColor(ColorUtils.setAlphaComponent(backgroundColor, dim), PorterDuff.Mode.SRC_OVER)
             if (fadeColor != backgroundColor || fadeBottom != bottom) {

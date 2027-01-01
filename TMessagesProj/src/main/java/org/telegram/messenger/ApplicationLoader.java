@@ -546,6 +546,7 @@ public class ApplicationLoader extends Application implements Provider {
         if (context == null) {
             return;
         }
+        com.regram.messenger.QueueWatchdog.start();
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
         final boolean enabled = preferences.getBoolean("pushService", true);
         if (enabled) {

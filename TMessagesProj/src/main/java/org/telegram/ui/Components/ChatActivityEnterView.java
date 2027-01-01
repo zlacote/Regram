@@ -7668,18 +7668,38 @@ public class ChatActivityEnterView extends FrameLayout implements
     private float botEmojiOffset;
     private android.view.TouchDelegate movedEmojiTouch;
 
+    private boolean emojiMoved;
+
+    /** The text takes the corner that the moved emoji button and the hidden AI button left. */
+    private void updateMovedTextMargin() {
+        if (messageEditText == null || botCommandsMenuButton != null && botCommandsMenuButton.getVisibility() == VISIBLE) {
+            return;
+        }
+        final MarginLayoutParams params = (MarginLayoutParams) messageEditText.getLayoutParams();
+        final int usual = dp(SIDE_MARGIN + DEFAULT_HEIGHT + SIDE_MARGIN);
+        final int wide = dp(14);
+        final int margin = emojiMoved && !ExteraConfig.getTelegramAiEditor() ? wide : usual;
+        if (params.leftMargin != margin && (params.leftMargin == usual || params.leftMargin == wide)) {
+            params.leftMargin = margin;
+            messageEditText.post(messageEditText::requestLayout);
+        }
+    }
+
     /** A tall field keeps the emoji button above the send button instead of the bottom left corner. */
     private void placeEmojiButton() {
         if (emojiButton == null || emojiButton.getWidth() == 0) {
             return;
         }
+        // a wider text has fewer lines, so the way back has a lower threshold
         final boolean moved = com.regram.messenger.RegramPrefs.getMoveEmoji() && botEmojiOffset == 0
-                && textFieldContainer.getHeight() >= dp(3 * DEFAULT_HEIGHT);
+                && textFieldContainer.getHeight() >= (emojiMoved ? dp(110) : dp(3 * DEFAULT_HEIGHT));
+        emojiMoved = moved;
+        updateMovedTextMargin();
         float x = botEmojiOffset;
         float y = 0;
         if (moved) {
             // over the send button, whose column starts 2 * SIDE_MARGIN from the right edge
-            final int centerX = textFieldContainer.getWidth() - dp(2 * SIDE_MARGIN) - dp(DEFAULT_HEIGHT) / 2;
+            final int centerX = textFieldContainer.getWidth() - dp(2 * SIDE_MARGIN) - dp(20); // the middle of the 40dp send circle
             x = centerX - (messageEditTextContainer.getLeft() + emojiButton.getLeft() + emojiButton.getWidth() / 2f);
             y = -dp(DEFAULT_HEIGHT);
             // the button is now outside its parent, which gets no touches there

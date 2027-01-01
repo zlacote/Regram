@@ -109,10 +109,16 @@ object MonetUtils {
             var colorValue = ApplicationLoader.applicationContext.getColor(resId)
 
             // Regram: the system accents are too loud over the whole app
-            if (colorKey.length > 2 && colorKey[0] == 'a') {
-                val neutral = COLOR_MAP["n1" + colorKey.substring(2)]
-                if (neutral != null && neutral != 0) {
-                    colorValue = ColorUtils.blendARGB(colorValue, ApplicationLoader.applicationContext.getColor(neutral), 0.35f)
+            if (colorKey.length > 2 && colorKey[0] == 'a' && com.regram.messenger.RegramPrefs.mutedColors) {
+                // the bright tone of dark themes goes one step darker
+                val tone = colorKey.substring(3).let { if (it == "200") "300" else it }
+                val accent = COLOR_MAP[colorKey.substring(0, 3) + tone]
+                val neutral = COLOR_MAP["n1_$tone"]
+                if (accent != null && accent != 0 && neutral != null && neutral != 0) {
+                    colorValue = ColorUtils.blendARGB(
+                        ApplicationLoader.applicationContext.getColor(accent),
+                        ApplicationLoader.applicationContext.getColor(neutral), 0.45f
+                    )
                 }
             }
 

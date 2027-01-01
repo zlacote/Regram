@@ -1494,4 +1494,8 @@
     <string name="RegramMoveEmoji">Move the emoji button up</string>
     <string name="RegramMoveEmojiInfo">In a tall message field the emoji button goes above the send button.</string>
     <string name="RegramCopyLink">Copy link</string>
+    <string name="RegramMutedColors">Muted colours</string>
+    <string name="RegramCoverBanner">Cover of the playing music</string>
+    <string name="RegramAnimationSpeed">Animation speed</string>
+    <string name="RegramShareReport">Share the hang report</string>
 </resources>

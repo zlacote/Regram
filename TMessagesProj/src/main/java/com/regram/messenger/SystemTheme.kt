@@ -14,6 +14,14 @@ object SystemTheme {
 
     private val nightName: String get() = if (RegramPrefs.amoled) BLACK else DARK
 
+    /** Reads the system colours again, for the theme on screen. */
+    fun reload() {
+        Theme.refreshMonetColors()
+        if (Theme.isCurrentThemeMonet() || Theme.isCurrentAccentMonet()) {
+            Theme.applyTheme(Theme.getActiveTheme(), Theme.isCurrentThemeNight())
+        }
+    }
+
     /** Switches the night theme between the grey and the black one. */
     fun setAmoled(amoled: Boolean) {
         val wasEnabled = isEnabled

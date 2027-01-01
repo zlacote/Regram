@@ -98,8 +98,6 @@ public class FileLoaderPriorityQueue {
                 ? com.exteragram.messenger.ExteraConfig.getLargeQueueMaxActiveOperations()
                 : com.exteragram.messenger.ExteraConfig.getSmallQueueMaxActiveOperations();
         int max = chosen > 0 ? chosen : type == TYPE_LARGE ? MessagesController.getInstance(currentAccount).config.largeQueueMaxActiveOperations.get() : MessagesController.getInstance(currentAccount).config.smallQueueMaxActiveOperations.get();
-        int baseMax = max;
-        int stalledSlots = 0;
         boolean hasActive = false;
         tmpListOperations.clear();
         // Until the visible story can be shown, other large downloads wait, as they would share its bandwidth.
@@ -142,14 +140,10 @@ public class FileLoaderPriorityQueue {
             } else if (!pauseAllNextOperations && i < max && isStalled(operation)) {
                 // A started operation without progress must not hold its slot; let the next one start and restart it.
                 long now = System.currentTimeMillis();
-                if (now - operation.lastStallRestartTime > 15000) {
+                if (now - operation.lastStallRestartTime > 90000) {
                     operation.lastStallRestartTime = now;
                     operation.stallCheckTime = now;
                     operation.restartStalled();
-                }
-                if (stalledSlots < baseMax) {
-                    max++;
-                    stalledSlots++;
                 }
                 hasActive = true;
                 tmpListOperations.add(operation);
@@ -191,7 +185,7 @@ public class FileLoaderPriorityQueue {
             operation.stallCheckTime = now;
             return false;
         }
-        return now - operation.stallCheckTime > 8000;
+        return now - operation.stallCheckTime > 30000;
     }
 
     public boolean remove(FileLoadOperation operation) {

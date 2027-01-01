@@ -1,6 +1,7 @@
 package com.regram.messenger
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.view.View
 import com.exteragram.messenger.continueLists
@@ -50,6 +51,9 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
             items.add(UItem.asButton(HIDE_NOTIFICATION, R.drawable.msg_mute, getString(R.string.RegramHideNotification)))
         }
         items.add(UItem.asShadow(getString(R.string.RegramBackgroundInfo)))
+        if (QueueWatchdog.report.exists()) {
+            items.add(UItem.asButton(REPORT, R.drawable.msg_share, getString(R.string.RegramShareReport)))
+        }
         items.add(UItem.asButton(DEBUG, R.drawable.msg_log, getString(R.string.RegramDebugMenu)))
         items.add(UItem.asShadow())
         items.add(UItem.asHeader(getString(R.string.Links)))
@@ -72,10 +76,18 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
             }
             BATTERY -> BackgroundWork.askUnrestricted(parentActivity)
             HIDE_NOTIFICATION -> BackgroundWork.openNotificationSettings(parentActivity)
+            REPORT -> shareReport()
             DEBUG -> presentFragment(DebugSettingsActivity())
             SOURCE -> Browser.openUrl(parentActivity, "https://github.com/zlacote/regram")
             BASED_ON -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
         }
+    }
+
+    // plain text: the stack traces of the app's own threads
+    private fun shareReport() {
+        val text = QueueWatchdog.report.readText().takeLast(60_000)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        parentActivity?.startActivity(Intent.createChooser(send, getString(R.string.RegramShareReport)))
     }
 
     override fun getListTopPadding(topInset: Int): Int =
@@ -91,5 +103,6 @@ class RegramPreferencesActivity : BasePreferencesActivity() {
         const val BATTERY = 7
         const val HIDE_NOTIFICATION = 8
         const val DEBUG = 9
+        const val REPORT = 10
     }
 }

@@ -31,6 +31,20 @@ object RegramPrefs {
         get() = prefs.getBoolean("regramMoveEmoji", true)
         set(value) = prefs.edit().putBoolean("regramMoveEmoji", value).apply()
 
+    /** tenths: 1..20, 10 is normal */
+    var animationSpeed: Int
+        get() = prefs.getInt("regramAnimationSpeed", 10).coerceIn(1, 20)
+        set(value) = prefs.edit().putInt("regramAnimationSpeed", value).apply()
+
+    @JvmStatic
+    var mutedColors: Boolean
+        get() = prefs.getBoolean("regramMutedColors", true)
+        set(value) = prefs.edit().putBoolean("regramMutedColors", value).apply()
+
+    var coverBanner: Boolean
+        get() = prefs.getBoolean("regramCoverBanner", false)
+        set(value) = prefs.edit().putBoolean("regramCoverBanner", value).apply()
+
     var amoled: Boolean
         get() = prefs.getBoolean("regramAmoled", false)
         set(value) = prefs.edit().putBoolean("regramAmoled", value).apply()

@@ -906,13 +906,6 @@ public class FileLoadOperation {
                     ConnectionsManager.getInstance(currentAccount).failNotRunningRequest(requestInfos.get(i).requestToken);
                 }
             }
-            if (downloadGuard != null) {
-                synchronized (FileLoadOperation.this) {
-                    if (!writingToFilePartsStream) {
-                        downloadGuard.sync(fileOutputStream, filePartsStream, preloadStream, fiv);
-                    }
-                }
-            }
         });
     }
 
@@ -2432,20 +2425,15 @@ public class FileLoadOperation {
         scheduleReferenceRetry(requestInfo, attempt, 0);
     }
 
+    // One request; only a reference that never comes fails the operation.
     private void scheduleReferenceRetry(final RequestInfo requestInfo, final int attempt, final int elapsedMs) {
         Utilities.stageQueue.postRunnable(() -> {
             if (!requestingReference || attempt != referenceAttempt || state != stateDownloading) {
                 return;
             }
-            int nextElapsed = elapsedMs + 2000;
-            if (nextElapsed >= 10000) {
-                requestingReference = false;
-                onFail(false, 0);
-            } else {
-                FileRefController.getInstance(currentAccount).requestReference(parentObject, location, this, requestInfo);
-                scheduleReferenceRetry(requestInfo, attempt, nextElapsed);
-            }
-        }, 2000);
+            requestingReference = false;
+            onFail(false, 0);
+        }, 60_000);
     }
 
     private int referenceAttempt;

@@ -18,11 +18,17 @@ public class ListContinuation implements TextWatcher {
     // the space is required, so that a line starting with a phone number is not taken for an item
     private static final Pattern ITEM = Pattern.compile("^(?:\\+|(\\d{1,4})([.)])) (.*)$");
 
+    private static final Pattern MARKER = Pattern.compile("^(?:\\+|\\d{1,4}[.)])$");
+
     private int newLineAt = -1;
+    private boolean spaceDeleted;
     private boolean editing;
 
     @Override
     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        if (!editing) {
+            spaceDeleted = count - after == 1 && s.charAt(start + count - 1) == ' ';
+        }
     }
 
     @Override
@@ -39,6 +45,11 @@ public class ListContinuation implements TextWatcher {
     public void afterTextChanged(Editable s) {
         final int at = newLineAt;
         newLineAt = -1;
+        if (!editing && spaceDeleted) {
+            spaceDeleted = false;
+            removeMarker(s);
+            return;
+        }
         if (editing || at < 0 || !ExteraConfig.getContinueLists() || Selection.getSelectionStart(s) != at + 1) {
             return;
         }
@@ -60,6 +71,25 @@ public class ListContinuation implements TextWatcher {
             }
         } finally {
             editing = false;
+        }
+    }
+
+    private void removeMarker(Editable s) {
+        final int cursor = Selection.getSelectionStart(s);
+        if (!ExteraConfig.getContinueLists() || cursor <= 0 || cursor < s.length() && s.charAt(cursor) != '\n') {
+            return;
+        }
+        int lineStart = cursor;
+        while (lineStart > 0 && s.charAt(lineStart - 1) != '\n') {
+            lineStart--;
+        }
+        if (MARKER.matcher(s.subSequence(lineStart, cursor)).matches()) {
+            editing = true;
+            try {
+                s.delete(lineStart, cursor);
+            } finally {
+                editing = false;
+            }
         }
     }
 }

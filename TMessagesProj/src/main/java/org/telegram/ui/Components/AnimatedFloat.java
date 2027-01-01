@@ -164,7 +164,7 @@ public class AnimatedFloat {
     public float getValue() {
         if (transition) {
             final long now = SystemClock.elapsedRealtime();
-            final float t = MathUtils.clamp((now - transitionStart - transitionDelay) / (float) transitionDuration, 0, 1);
+            final float t = MathUtils.clamp((now - transitionStart - transitionDelay) / (float) com.regram.messenger.AnimationSpeed.duration(transitionDuration), 0, 1);
             if (now - transitionStart >= transitionDelay) {
                 if (transitionInterpolator == null) {
                     value = AndroidUtilities.lerp(startValue, targetValue, t);

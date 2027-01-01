@@ -21,6 +21,9 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
             if (SystemTheme.isSupported) R.string.RegramSystemThemeInfo else R.string.RegramSystemThemeUnsupported
         )))
 
+        if (SystemTheme.isEnabled) {
+            items.add(UItem.asCheck(MUTED, getString(R.string.RegramMutedColors)).setChecked(RegramPrefs.mutedColors))
+        }
         items.add(UItem.asCheck(AMOLED, getString(R.string.RegramAmoled)).setChecked(RegramPrefs.amoled))
         items.add(UItem.asShadow(getString(R.string.RegramAmoledInfo)))
 
@@ -31,9 +34,17 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         items.add(UItem.asCheck(MOVE_EMOJI, getString(R.string.RegramMoveEmoji)).setChecked(RegramPrefs.moveEmoji))
         items.add(UItem.asShadow(getString(R.string.RegramMoveEmojiInfo)))
 
+        items.add(UItem.asHeader(getString(R.string.RegramAnimationSpeed)))
+        items.add(UItem.asIntSlideView(1, 1, RegramPrefs.animationSpeed, 20, { "${it / 10}.${it % 10}x" }, {
+            RegramPrefs.animationSpeed = it
+            AnimationSpeed.apply()
+        }).apply { id = SPEED })
+        items.add(UItem.asShadow(null))
+
         items.add(UItem.asHeader(getString(R.string.RegramBanner)))
+        items.add(UItem.asCheck(COVER, getString(R.string.RegramCoverBanner)).setChecked(RegramPrefs.coverBanner))
         items.add(UItem.asButton(BANNER_PICK, R.drawable.msg_photos, getString(R.string.RegramBannerPick)))
-        if (Banner.isSet) {
+        if (Banner.isSet || RegramPrefs.coverBanner) {
             items.add(UItem.asButton(BANNER_REMOVE, R.drawable.msg_delete, getString(R.string.RegramBannerRemove)))
             items.add(UItem.asHeader(getString(R.string.RegramBannerBlur)))
             items.add(UItem.asIntSlideView(1, 0, RegramPrefs.bannerBlur, 25, { "$it" }, { RegramPrefs.bannerBlur = it }).apply {
@@ -55,6 +66,11 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
             SYSTEM_THEME -> if (SystemTheme.isSupported) SystemTheme.setEnabled(!SystemTheme.isEnabled)
             AI_BUTTON -> telegramAiEditor = !telegramAiEditor
             MOVE_EMOJI -> RegramPrefs.moveEmoji = !RegramPrefs.moveEmoji
+            MUTED -> {
+                RegramPrefs.mutedColors = !RegramPrefs.mutedColors
+                SystemTheme.reload()
+            }
+            COVER -> RegramPrefs.coverBanner = !RegramPrefs.coverBanner
             AMOLED -> SystemTheme.setAmoled(!RegramPrefs.amoled)
             FULL_SCREEN -> {
                 RegramPrefs.fullScreen = !RegramPrefs.fullScreen
@@ -89,6 +105,9 @@ class RegramAppearanceActivity : BasePreferencesActivity() {
         const val BANNER_DIM = 6
         const val SETTINGS_LAYOUT = 7
         const val AMOLED = 8
+        const val MUTED = 11
+        const val COVER = 12
+        const val SPEED = 13
         const val AI_BUTTON = 9
         const val MOVE_EMOJI = 10
     }

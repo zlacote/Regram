@@ -7424,6 +7424,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         com.regram.messenger.FullScreen.apply(this);
+        com.regram.messenger.AnimationSpeed.apply();
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
